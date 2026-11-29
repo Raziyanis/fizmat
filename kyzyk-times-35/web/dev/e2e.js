@@ -22,7 +22,8 @@ const ok = (c, m) => { if (!c) throw new Error('CHECK FAILED: ' + m); console.lo
   await C.click('#tabJoin'); await C.fill('#jName', 'Тұлпарлар'); await C.fill('#jCode', codeA); await C.click('#joinBtn'); await C.waitForSelector('.code');
   ok(true, 'register + join by code');
 
-  await J.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'page=jury'); await J.waitForSelector('#main:not([hidden])');
+  const Q = BASE.includes('?') ? '&' : '?';
+  await J.goto(BASE + Q + 'page=secretary'); await J.waitForSelector('#main:not([hidden])');
   await J.click('#stages button[data-s="r1"]');
   await A.waitForSelector('#cur', { timeout: 8000 });
   ok(await A.$$eval('.qrow.wait', e => e.length) === 9, 'only question 1 open, 9 waiting');
@@ -88,6 +89,39 @@ const ok = (c, m) => { if (!c) throw new Error('CHECK FAILED: ' + m); console.lo
   await A.waitForSelector('#sendYes'); await A.click('#sendYes'); await A.waitForSelector('.status.ok');
   ok(await A.$eval('#iTitle', e => e.disabled) && !(await A.$('#sendBtn')), 'idea locked after sending');
 
+  // ---- jurors: each picks self and scores rounds 5 and 6 independently
+  await J.click('#stages button[data-s="r5"]'); await sleep(600);
+  const jur = [];
+  for (let k = 0; k < 3; k++) {
+    const P = await mk(1280, 900); await P.goto(BASE + Q + 'page=jury');
+    await P.waitForSelector('#jurorList button'); const btns = await P.$$('#jurorList button'); await btns[k].click();
+    await P.waitForSelector('#main:not([hidden])'); jur.push(P);
+  }
+  ok((await jur[1].textContent('#me')).includes('Кабланбекова'), 'juror 2 picked self');
+  const r5 = [[2, 2, 1], [2, 1, 1], [1, 1, 1]];
+  for (let k = 0; k < 3; k++) {
+    const P = jur[k]; await P.waitForSelector('.tcard');
+    const f = ['fit', 'orig', 'team'];
+    for (let c = 0; c < 3; c++) { await P.click(`.tcard:first-child [data-f="${f[c]}"][data-v="${r5[k][c]}"]`); await sleep(500); }
+  }
+  ok((await jur[0].textContent('.tcard:first-child .tot')).startsWith('5 / 5'), 'juror 1 sees own total 5/5');
+  for (const [k, vals] of [[0, [3, 4, 4, 4]], [2, [2, 3, 3, 2]]]) {
+    const P = jur[k]; await P.click('#tabs button[data-t="r6"]'); await sleep(300);
+    const f = ['actual', 'orig', 'real', 'pres'];
+    for (let c = 0; c < 4; c++) { await P.click(`.tcard:first-child [data-f="${f[c]}"][data-v="${vals[c]}"]`); await sleep(500); }
+  }
+  await jur[0].click('#tabs button[data-t="noms"]'); await sleep(300);
+  await jur[0].selectOption('select[data-vote="captain"]', { index: 1 }); await sleep(700);
+  await jur[0].click('#tabs button[data-t="r6"]'); await sleep(300);
+  await jur[0].screenshot({ path: 'shots/jury_r6.png', fullPage: true });
+  await J.click('#tabs button[data-t="r5"]'); await sleep(4500);
+  const r5txt = await J.textContent('#view');
+  ok(r5txt.includes('3/3 қазы') && r5txt.includes('4 / 5'), 'secretary: r5 average 4 from 3 jurors');
+  await J.click('#tabs button[data-t="r6"]'); await sleep(400);
+  ok((await J.textContent('#view')).includes('12,5 / 15'), 'secretary: r6 average 12,5 from 2 jurors');
+  await J.screenshot({ path: 'shots/sec_r6.png', fullPage: true });
+  await J.click('#tabs button[data-t="results"]'); await sleep(400);
+  ok((await J.textContent('#view')).includes('Игілік Б.Т.: Тұлпарлар'), 'secretary sees juror vote');
   await J.click('#stages button[data-s="final"]'); await sleep(600);
   await J.click('#resYes'); await sleep(4000);
   const fin = await A.textContent('#app');

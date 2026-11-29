@@ -96,47 +96,63 @@
   .toast { position: fixed; right: 16px; bottom: 16px; background: var(--ink); color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 14px; }
   .legend { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; font-size: 13px; color: var(--ink-2); align-items: center; }
 </style>
+
 </head>
 <body>
-<div class="wrap" id="root">
-  <div class="login" id="login">
+<style>
+  .jurors { display: grid; gap: 10px; margin-top: 14px; }
+  .jurors button { text-align: left; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-size: 18px; font-weight: 700; color: var(--ink); cursor: pointer; }
+  .jurors button:hover { border-color: var(--sky); background: var(--sky-l); }
+  .who { display: flex; align-items: center; gap: 10px; margin-left: auto; font-weight: 700; }
+  .who .lnk { border: 0; background: none; color: var(--sky-d); text-decoration: underline; cursor: pointer; font: inherit; font-size: 13px; }
+  .stagechip { display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--gold); font-weight: 800; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; }
+  .tcard { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: #fff; }
+  .tcard.done { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok-l); }
+  .tcard h3 { margin: 0 0 4px; font-size: 18px; display: flex; justify-content: space-between; gap: 8px; }
+  .tcard h3 .tot { font-variant-numeric: tabular-nums; }
+  .crow { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px dashed var(--line); }
+  .crow .cl { font-size: 14px; }
+  .pts { display: inline-flex; gap: 4px; }
+  .pts button { min-width: 38px; height: 38px; border-radius: 9px; border: 1.5px solid var(--line); background: #fff; font: inherit; font-weight: 800; cursor: pointer; color: var(--ink); }
+  .pts button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .idea p { margin: 4px 0; font-size: 14px; white-space: pre-wrap; }
+  .ro .mark { cursor: default; }
+  .vote { display: grid; gap: 6px; margin-bottom: 14px; }
+</style>
+<div class="wrap">
+  <div class="login" id="pick" hidden>
     <img src="%%LOGO%%" alt="Қызық Times · Тәуелсіздікке 35 жыл" style="width:100%">
-    <h2>Қазылар панелі · Панель жюри</h2>
-    <div id="loginMsg"><div class="msg warn">Жүктелуде… · Загрузка…</div></div>
+    <h2>Қазылар · Жюри</h2>
+    <p class="muted">Өзіңізді таңдаңыз · Выберите себя</p>
+    <div class="jurors" id="jurorList"><div class="msg warn">Жүктелуде… · Загрузка…</div></div>
   </div>
   <div id="main" hidden>
     <header>
       <img src="%%LOGO%%" alt="">
-      <h1>Қазылар панелі · Панель жюри</h1>
-      <span class="upd" id="upd"></span>
+      <h1>Қазы · Член жюри</h1>
+      <span class="stagechip" id="stage"></span>
+      <div class="who"><span id="me"></span><button class="lnk" type="button" id="switch">ауыстыру</button></div>
     </header>
-    <div class="bar">
-      <span class="lbl">Кезең · Этап</span>
-      <div class="stages" id="stages"></div>
-      <span style="display:inline-flex;gap:8px;align-items:center;white-space:nowrap"><span class="lbl" style="margin-left:6px">Нәтиже · Итоги</span>
-      <div class="seg" id="resSeg" role="group" aria-label="Нәтижені көрсету">
-        <button type="button" id="resNo">Жасырын</button><button type="button" id="resYes">Көрсету</button>
-      </div></span>
-    </div>
     <div class="tabs" id="tabs"></div>
     <section id="view"></section>
+    <p class="muted" id="upd" style="margin-top:18px"></p>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
-  var STAGES = [['teams', 'Командалар'], ['r1', '1 · Бәйге'], ['r2', '2 · Көр де тап'], ['r3', '3 · Әуенді тап'], ['r4', '4 · AI'], ['r5', '5 · Қызық тапсырма'], ['r6', '6 · Болашақ'], ['final', 'Қорытынды']];
-  var TABS = [['teams', 'Командалар'], ['r1', '1'], ['r2', '2'], ['r3', '3'], ['r4', '4'], ['r5', '5'], ['r6', '6'], ['results', 'Нәтиже'], ['settings', 'Баптау']];
+  var STAGE_NAME = { teams: 'Командалар', r1: '1 · Бәйге', r2: '2 · Көр де тап', r3: '3 · Әуенді тап', r4: '4 · AI', r5: '5 · Қызық тапсырма', r6: '6 · Болашақ', final: 'Қорытынды' };
+  var TABS = [['r5', 'Раунд 5 · бағалау'], ['r6', 'Раунд 6 · бағалау'], ['noms', 'Номинациялар'], ['answers', '1–4 раунд жауаптары'], ['results', 'Нәтиже']];
   var RT = {
-    r1: { title: 'Раунд 1 · БӘЙГЕ', n: 10, pts: 1, max: 10 }, r2: { title: 'Раунд 2 · КӨР ДЕ ТАП!', n: 5, pts: 2, max: 10 },
-    r3: { title: 'Раунд 3 · ӘУЕНДІ ТАП!', n: 5, pts: 2, max: 10 }, r4: { title: 'Раунд 4 · AI СЕНЕСІҢ БЕ?', n: 5, pts: 2, max: 10 },
     r5: { title: 'Раунд 5 · ҚЫЗЫҚ ТАПСЫРМА', max: 5, crit: [['fit', 'Тапсырмаға сәйкестік', 2], ['orig', 'Түпнұсқалық', 2], ['team', 'Команданың қатысуы', 1]] },
     r6: { title: 'Раунд 6 · БОЛАШАҚ ҚАЗАҚСТАН', max: 15, crit: [['actual', 'Мәселенің өзектілігі', 3], ['orig', 'Шешімнің түпнұсқалығы', 4], ['real', 'Шынайылығы мен пайдасы', 4], ['pres', 'Таныстыру және командалық жұмыс', 4]] }
   };
+  var QR = { r1: ['Бәйге', 10], r2: ['Көр де тап', 5], r3: ['Әуенді тап', 5], r4: ['AI сенесің бе?', 5] };
   var NOMS = [['tapqyr', '«Үздік тапқыр команда»'], ['creative', '«Ең креативті команда»'], ['captain', '«Үздік капитан»']];
-
-  var PIN = null, D = null, tab = null, pending = 0, confirmDel = null;
-  try { PIN = sessionStorage.getItem('kt35_pin'); } catch (e) {}
+  var PIN = (location.search.match(/[?&]pin=([^&]+)/) || [])[1] || '';
+  var D = null, tab = null, ansRound = 'r1', pending = 0, timer = null;
+  var ME = null; try { ME = localStorage.getItem('kt35_juror'); } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -171,281 +187,158 @@
   }
   var CONN_HELP = 'Скриптке қосылу мүмкін болмады · Нет связи со скриптом. Тексеріңіз: 1) редакторда жаңа Code.gs қойылып, «Управление развертываниями → Новая версия» жарияланған; 2) «У кого есть доступ: Все»; 3) интернет бар.';
   function errText(e) { return String(e && e.message || e).replace(/^(Error|Exception):\s*/, ''); }
-  function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2200); }
+  function toast(t) { var el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 1800); }
+  function fmt(x) { return String(Math.round((Number(x) || 0) * 10) / 10).replace('.', ','); }
+  function myName() { var j = (D.jurors || []).filter(function (x) { return x.id === ME; })[0]; return j ? j.name : ''; }
 
-  // ------------------------------------------------------------ вход
-  // ПИН-код отключён: панель открывается сразу (если в Code.gs задан JURY_PIN, ПИН можно добавить к ссылке: ?pin=…)
-  PIN = (location.search.match(/[?&]pin=([^&]+)/) || [])[1] || PIN || '';
+  // ------------------------------------------------------------ загрузка и выбор члена жюри
   function boot() {
-    call('j_all', PIN).then(start).catch(function (err) {
-      $('loginMsg').innerHTML = '<div class="msg err">' + esc(errText(err)) + '</div><p class="muted">5 секундтан кейін қайта қосылады.</p>';
+    call('j_all', PIN).then(function (d) {
+      D = d;
+      if (!D.jurors) { $('pick').hidden = false; $('jurorList').innerHTML = '<div class="msg err">Скриптте ескі Code.gs тұр. Жаңа Code.gs қойып, «Управление развертываниями → ✏️ → Новая версия → Развернуть» арқылы жариялаңыз.</div>'; setTimeout(boot, 8000); return; }
+      if (ME && myName()) start(); else showPick();
+    }).catch(function (err) {
+      $('pick').hidden = false;
+      $('jurorList').innerHTML = '<div class="msg err">' + esc(errText(err)) + '</div><p class="muted">5 секундтан кейін қайта қосылады.</p>';
       setTimeout(boot, 5000);
     });
   }
-  function start(d) {
-    $('login').hidden = true; $('main').hidden = false;
-    D = d; tab = tab || (d.state.stage === 'final' ? 'results' : d.state.stage);
+  function showPick() {
+    $('main').hidden = true; $('pick').hidden = false;
+    $('jurorList').innerHTML = D.jurors.map(function (j) { return '<button type="button" data-j="' + j.id + '">' + esc(j.name) + '</button>'; }).join('');
+    $('jurorList').querySelectorAll('button').forEach(function (b) {
+      b.onclick = function () { ME = b.getAttribute('data-j'); try { localStorage.setItem('kt35_juror', ME); } catch (e) {} start(); };
+    });
+  }
+  function start() {
+    $('pick').hidden = true; $('main').hidden = false;
+    tab = tab || defaultTab();
     renderAll();
-    setInterval(refresh, 4000);
+    if (!timer) timer = setInterval(refresh, 4000);
   }
-  boot();
-
-  function busyEditing() {
-    var a = document.activeElement;
-    return pending > 0 || (a && $('view').contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName));
+  $('switch').onclick = function () { ME = null; try { localStorage.removeItem('kt35_juror'); } catch (e) {} showPick(); };
+  function defaultTab() {
+    var s = D.state.stage;
+    if (s === 'r5' || s === 'r6') return s;
+    if (s === 'final') return 'noms';
+    if (/^r[1-4]$/.test(s)) { ansRound = s; return 'answers'; }
+    return 'r5';
   }
+  function busyEditing() { var a = document.activeElement; return pending > 0 || (a && $('view').contains(a) && /SELECT/.test(a.tagName)); }
   function refresh() {
-    if (busyEditing()) return;
-    call('j_all', PIN).then(function (d) { if (busyEditing()) return; D = d; renderAll(); })
-      .catch(function () { $('upd').textContent = 'Байланыс жоқ · Нет связи'; });
+    if (!ME || busyEditing()) return;
+    var before = D.state.stage;
+    call('j_all', PIN).then(function (d) {
+      if (busyEditing()) return;
+      D = d;
+      if (D.state.stage !== before) tab = defaultTab();   // этап сменился — открываем нужную вкладку
+      renderAll();
+    }).catch(function () { $('upd').textContent = 'Байланыс жоқ · Нет связи'; });
   }
-  /** Вызов изменения на сервере: сервер возвращает полные данные. */
   function act(fn, args, okText) {
     pending++;
-    return call.apply(null, [fn, PIN].concat(args)).then(function (d) {
-      D = d; if (okText) toast(okText);
-    }).catch(function (err) { toast(errText(err)); })
+    return call.apply(null, [fn, PIN].concat(args)).then(function (d) { D = d; if (okText) toast(okText); })
+      .catch(function (err) { toast(errText(err)); })
       .then(function () { pending--; renderAll(); });
   }
 
-  // ------------------------------------------------------------ верхняя панель
+  // ------------------------------------------------------------ отрисовка
   function renderAll() {
-    if (!D) return;
-    var st = D.state;
+    $('me').textContent = myName();
+    $('stage').textContent = 'Кезең: ' + (STAGE_NAME[D.state.stage] || D.state.stage);
     $('upd').textContent = 'Жаңартылды · Обновлено ' + new Date().toLocaleTimeString('kk-KZ') + ' · командалар: ' + D.teams.length;
-    $('stages').innerHTML = STAGES.map(function (s) {
-      return '<button type="button" data-s="' + s[0] + '" class="' + (st.stage === s[0] ? 'on' : '') + '">' + s[1] + '</button>';
-    }).join('');
-    $('stages').querySelectorAll('button').forEach(function (b) {
-      b.onclick = function () {
-        var s = b.getAttribute('data-s');
-        act('j_setState', [{ stage: s, open: true }], 'Кезең: ' + b.textContent).then(function () { tab = s === 'final' ? 'results' : s; renderAll(); });
-      };
-    });
-    // приём ответов всегда открыт (кнопки «Ашық / Жабық» убраны); если раньше закрыли — открываем
-    if (!st.open && !pending && !renderAll.reopening) {
-      renderAll.reopening = true;
-      act('j_setState', [{ open: true }]).then(function () { renderAll.reopening = false; });
-    }
-    $('resYes').className = st.showResults ? 'on-info' : '';
-    $('resNo').className = st.showResults ? '' : 'on-mute';
-    $('resYes').onclick = function () { if (!st.showResults) act('j_setState', [{ showResults: true }], 'Нәтиже қатысушыларға көрінеді'); };
-    $('resNo').onclick = function () { if (st.showResults) act('j_setState', [{ showResults: false }], 'Нәтиже жасырылды'); };
     $('tabs').innerHTML = TABS.map(function (t) {
-      var live = (t[0] === st.stage) || (t[0] === 'results' && st.stage === 'final');
-      return '<button type="button" data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + (/^r\d$/.test(t[0]) ? 'Раунд ' : '') + t[1] + (live ? '<span class="dot" title="Қазіргі кезең"></span>' : '') + '</button>';
+      return '<button type="button" data-t="' + t[0] + '" class="' + (tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>';
     }).join('');
     $('tabs').querySelectorAll('button').forEach(function (b) { b.onclick = function () { tab = b.getAttribute('data-t'); renderAll(); }; });
-    renderView();
-  }
-
-  function compOf(id) { return D.computed.filter(function (c) { return c.id === id; })[0]; }
-
-  // ------------------------------------------------------------ вкладки
-  function renderView() {
     var v = $('view');
-    var oldServer = D.extra === undefined;   // в старом Code.gs нет синонимов
-    D.extra = D.extra || {};
-    var warn = oldServer ? '<div class="msg err" style="margin-bottom:12px"><b>Скриптте ескі Code.gs тұр. Редакторға жаңа Code.gs қойып, «Управление развертываниями → ✏️ → Новая версия → Развернуть» арқылы жариялаңыз. · В скрипте старый Code.gs — обновите и опубликуйте новую версию.</b></div>' : '';
-    try { renderViewInner(v); } catch (e) { v.innerHTML = '<div class="msg err">Бетті көрсету қатесі: ' + esc(e.message) + '</div>'; }
-    if (warn) v.insertAdjacentHTML('afterbegin', warn);
+    try {
+      if (tab === 'r5' || tab === 'r6') v.innerHTML = scoreView(tab);
+      else if (tab === 'noms') v.innerHTML = nomsView();
+      else if (tab === 'answers') v.innerHTML = answersView();
+      else v.innerHTML = resultsView();
+    } catch (e) { v.innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; }
+    bind();
   }
-  function renderViewInner(v) {
-    if (tab === 'teams') v.innerHTML = teamsView();
-    else if (tab === 'r1' || tab === 'r2' || tab === 'r3' || tab === 'r4') v.innerHTML = qView(tab);
-    else if (tab === 'r5') v.innerHTML = r5View();
-    else if (tab === 'r6') v.innerHTML = r6View();
-    else if (tab === 'results') v.innerHTML = resultsView();
-    else v.innerHTML = settingsView();
-    bindView();
-  }
+  function compOf(id) { return D.computed.filter(function (c) { return c.id === id; })[0] || { rounds: {}, marks: {}, jury: {} }; }
 
-  function teamsView() {
-    if (!D.teams.length) return '<h2>Командалар</h2><p class="muted">Әзірге тіркелген команда жоқ. Қатысушылар өз бетінде тіркеледі. · Пока нет команд.</p>';
-    var rows = D.teams.map(function (t, i) {
-      var a = D.answers[t.id] || {};
-      var subm = ['r1', 'r2', 'r3', 'r4', 'r6'].map(function (r) {
-        var n = RT[r].n, got = a[r] ? (n ? a[r].answers.length : 1) : 0, full = n ? got >= n : got > 0;
-        return '<span class="' + (got ? 'ok' : 'no') + '">' + r.slice(1) + (n ? ':' + got + '/' + n : (full ? '✓' : '·')) + '</span>';
-      }).join(' ');
-      var del = confirmDel === t.id
-        ? '<button class="btn danger" type="button" data-del-yes="' + t.id + '">Иә, жою</button> <button class="btn light" type="button" data-del-no="1">Жоқ</button>'
-        : '<button class="chipbtn" type="button" data-del="' + t.id + '">Жою</button>';
-      return '<tr><td>' + (i + 1) + '</td><td class="team">' + esc(t.name) + (t.cls ? ' <span class="muted">' + esc(t.cls) + '</span>' : '') + '</td><td><b>' + esc(t.code) + '</b></td><td>' + esc(t.captain) + '</td><td>' + esc(t.motto) + '</td><td>' + (t.members || []).map(esc).join(', ') + '</td><td>' + subm + '</td><td>' + del + '</td></tr>';
-    }).join('');
-    return '<h2>Командалар · ' + D.teams.length + '</h2><p class="sub">Код — басқа құрылғыдан кіру үшін. Жауаптар: ✓ жіберілген раундтар.</p>' +
-      '<div class="scroll"><table><thead><tr><th>№</th><th>Команда</th><th>Код</th><th>Капитан</th><th>Ұраны</th><th>Мүшелері</th><th>Жауаптар</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-  }
-
-  function keyLabel(rd, i) {
-    if (rd === 'r4') return D.key.r4[i] === 'true' ? 'Ақиқат' : 'Жалған';
-    if (rd === 'r3') return D.key.r3[i] ? D.key.r3[i].split(';')[0] : '— кілт жоқ —';
-    return D.key[rd][i][0];
-  }
-  function ansLabel(rd, a) {
-    if (rd === 'r4') return a === 'true' ? 'Ақиқат' : a === 'false' ? 'Жалған' : '';
-    return a;
-  }
-  var unlockAsk = null;
-  function unlockBtn(teamId, rd) {
-    var k = teamId + ':' + rd;
-    return unlockAsk === k
-      ? '<div class="unlock"><button class="chipbtn" type="button" data-unlock-yes="' + rd + '" data-t="' + teamId + '" style="background:#FDE9E3">Растау: жауапты өшіру</button> <button class="chipbtn" type="button" data-unlock-no="1">Жоқ</button></div>'
-      : '<div class="unlock"><button class="chipbtn" type="button" data-unlock="' + rd + '" data-t="' + teamId + '" title="Команда жауапты қайта жібере алады">Қайта ашу</button></div>';
-  }
-  function qView(rd) {
+  function scoreView(rd) {
     var R = RT[rd];
-    var head = '<h2>' + R.title + '</h2><p class="sub">Дұрыс жауап — ' + R.pts + ' ұпай. Жауапты қолмен бағалау: ✓ / ✗. «+ кілт» — жауапты синоним ретінде кілтке қосу (сол жауапты жазған барлық командаға есептеледі). «± түзету» — раунд ұпайын қолмен өзгерту.</p>';
-    var keyEdit = '';
-    if (rd === 'r3') {
-      keyEdit = '<div class="keyedit"><b>Жауап кілті (әндер) · Ключ ответов</b><span class="muted">Әр әуенге дұрыс нұсқаларды «;» арқылы жазыңыз: мысалы «Димаш; Dimash; Махаббат бер маған». Кілт болмаса — белгіні қолмен қойыңыз.</span>' +
-        [0, 1, 2, 3, 4].map(function (i) { return '<div class="row"><b>' + (i + 1) + '</b><input type="text" id="k3_' + i + '" value="' + esc(D.key.r3[i]) + '"></div>'; }).join('') +
-        '<div><button class="btn" type="button" id="saveK3">Кілтті сақтау</button></div></div>';
-    }
-    if (!D.teams.length) return head + keyEdit + '<p class="muted">Команда жоқ.</p>';
+    var head = '<h2>' + R.title + '</h2><p class="sub">Сіздің бағаңыз · Ваша оценка. Бағаны басу жеткілікті, ол бірден сақталады. Раунд ұпайы — үш қазының орташа бағасы.</p>';
+    if (!D.teams.length) return head + '<p class="muted">Команда жоқ.</p>';
+    return head + '<div class="cards">' + D.teams.map(function (t) {
+      var sc = (((D.jscores[ME] || {})[t.id]) || {})[rd] || {};
+      var my = 0, filled = 0;
+      var rows = R.crit.map(function (c) {
+        var v = sc[c[0]];
+        if (v != null) { my += Number(v); filled++; }
+        var btns = '';
+        for (var p = 0; p <= c[2]; p++) btns += '<button type="button" class="' + (v === p ? 'on' : '') + '" data-score="' + rd + '" data-t="' + t.id + '" data-f="' + c[0] + '" data-v="' + p + '">' + p + '</button>';
+        return '<div class="crow"><span class="cl">' + c[1] + '</span><span class="pts">' + btns + '</span></div>';
+      }).join('');
+      var idea = '';
+      if (rd === 'r6') {
+        var a = ((D.answers[t.id] || {}).r6 || {}).answers;
+        idea = a ? '<div class="idea"><p><b>' + esc(a.title || '') + '</b></p>' + (a.problem ? '<p><b>Мәселе:</b> ' + esc(a.problem) + '</p>' : '') + (a.solution ? '<p><b>Шешім:</b> ' + esc(a.solution) + '</p>' : '') + (a.benefit ? '<p><b>Пайдасы:</b> ' + esc(a.benefit) + '</p>' : '') + '</div>'
+          : '<p class="muted">Идея жазбаша жіберілмеді — ауызша таныстыру бойынша бағалаңыз.</p>';
+      }
+      var done = filled === R.crit.length;
+      return '<div class="tcard' + (done ? ' done' : '') + '"><h3><span>' + esc(t.name) + '</span><span class="tot">' + my + ' / ' + R.max + (done ? ' ✓' : '') + '</span></h3>' + idea + rows + '</div>';
+    }).join('') + '</div>';
+  }
+
+  function nomsView() {
+    var votes = D.votes[ME] || {};
+    var opts = function (sel) { return '<option value="">—</option>' + D.teams.map(function (t) { return '<option value="' + t.id + '"' + (sel === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join(''); };
+    return '<h2>Номинациялар · Сіздің дауысыңыз</h2><p class="sub">Хатшы барлық қазының дауысын көріп, соңғы шешімді бекітеді.</p>' +
+      NOMS.map(function (n) { return '<label class="vote"><b>' + n[1] + '</b><select data-vote="' + n[0] + '">' + opts(votes[n[0]]) + '</select></label>'; }).join('');
+  }
+
+  function answersView() {
+    var info = QR[ansRound];
+    var sw = '<div class="tabs" style="margin-top:0">' + Object.keys(QR).map(function (r) {
+      return '<button type="button" data-ar="' + r + '" class="' + (r === ansRound ? 'on' : '') + '">' + r.slice(1) + ' · ' + QR[r][0] + '</button>';
+    }).join('') + '</div>';
+    var head = '<h2>1–4 раунд жауаптары</h2><p class="sub">Тек қарау үшін · Только просмотр. Бұл раундтарды хатшы тексереді.</p>' + sw;
+    if (!D.teams.length) return head + '<p class="muted">Команда жоқ.</p>';
     var th = '<th>Команда</th>';
-    for (var i = 0; i < R.n; i++) {
-      var syn = ((D.extra[rd] || {})[i] || []).map(function (v) { return '<span class="syn">' + esc(v) + '<button type="button" title="Синонимді алып тастау" data-unsyn="' + i + '" data-v="' + esc(v) + '">×</button></span>'; }).join('');
-      th += '<th class="cell">' + (i + 1) + '<span class="key">' + esc(keyLabel(rd, i)) + '</span>' + syn + '</th>';
-    }
+    for (var i = 0; i < info[1]; i++) th += '<th class="cell">' + (i + 1) + '</th>';
     th += '<th class="sum">Ұпай</th>';
     var rows = D.teams.map(function (t) {
-      var c = compOf(t.id) || { marks: {}, rounds: {} };
-      var sub = (D.answers[t.id] || {})[rd];
-      var ans = sub ? sub.answers : [];
+      var c = compOf(t.id), ans = (((D.answers[t.id] || {})[ansRound]) || {}).answers || [];
       var tds = '';
-      for (var j = 0; j < R.n; j++) {
-        var m = (c.marks[rd] || [])[j] || { final: false };
-        var a = ansLabel(rd, ans[j]);
-        var canSyn = rd !== 'r4' && ans[j] && String(ans[j]).trim() && m.final !== true;
-        tds += '<td class="cell"><span class="ans' + (a ? '' : ' empty') + '">' + (a ? esc(a) : 'жауап жоқ') + '</span><div class="mk">' +
-          '<button type="button" class="y' + (m.final === true ? ' on' : '') + '" data-mark="true" data-t="' + t.id + '" data-i="' + j + '" title="Дұрыс">✓</button>' +
-          '<button type="button" class="n' + (m.final === false ? ' on' : '') + '" data-mark="false" data-t="' + t.id + '" data-i="' + j + '" title="Қате">✗</button>' +
-          (m.final === null ? '<span class="ov">кілт жоқ</span>' : '') +
-          (m.override ? '<button type="button" class="lnk" data-mark="auto" data-t="' + t.id + '" data-i="' + j + '" title="Автотексеруге қайтару">авто</button>' : '') +
-          (canSyn ? '<button type="button" class="lnk" data-syn="' + j + '" data-v="' + esc(ans[j]) + '" title="Осы жауапты дұрыс синоним ретінде қосу">+ кілт</button>' : '') +
-          '</div></td>';
+      for (var j = 0; j < info[1]; j++) {
+        var a = ans[j]; if (ansRound === 'r4') a = a === 'true' ? 'Ақиқат' : a === 'false' ? 'Жалған' : '';
+        var m = ((c.marks || {})[ansRound] || [])[j] || {};
+        var ic = m.final === true ? '<span class="ok">✓</span>' : m.final === false ? '<span style="color:var(--bad);font-weight:800">✗</span>' : '<span class="muted">?</span>';
+        tds += '<td class="cell"><span class="ans' + (a ? '' : ' empty') + '">' + (a ? esc(a) : '—') + '</span>' + ic + '</td>';
       }
-      var adj = (c.adj || {})[rd] || 0;
-      return '<tr><td class="team">' + esc(t.name) + (sub ? '<div class="muted">' + new Date(sub.at).toLocaleTimeString('kk-KZ') + '</div>' + unlockBtn(t.id, rd) : '<div class="muted">жіберілмеді</div>') + '</td>' + tds +
-        '<td class="sum">' + (c.rounds[rd] || 0) + ' / ' + R.max + '<label class="adj">± түзету<input type="number" step="1" min="-20" max="20" data-adj="' + rd + '" data-t="' + t.id + '" value="' + (adj || '') + '" placeholder="0"></label></td></tr>';
+      return '<tr><td class="team">' + esc(t.name) + '</td>' + tds + '<td class="sum">' + fmt(c.rounds[ansRound]) + '</td></tr>';
     }).join('');
-    return head + keyEdit + '<div class="scroll"><table data-round="' + rd + '"><thead><tr>' + th + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
-  }
-
-  function critInputs(rd, t) {
-    var sc = (D.scores[t.id] || {})[rd] || {};
-    return RT[rd].crit.map(function (c) {
-      var v = sc[c[0]] == null ? '' : sc[c[0]];
-      return '<label>' + c[1] + ' (0–' + c[2] + ')<input type="number" min="0" max="' + c[2] + '" step="1" data-score="' + rd + '" data-t="' + t.id + '" data-f="' + c[0] + '" value="' + esc(v) + '"></label>';
-    }).join('');
-  }
-  function r5View() {
-    var R = RT.r5;
-    var head = '<h2>' + R.title + '</h2><p class="sub">Тапсырма сахнада орындалады. Әр команданы критерийлер бойынша бағалаңыз (барлығы 5 ұпай).</p>';
-    if (!D.teams.length) return head + '<p class="muted">Команда жоқ.</p>';
-    var rows = D.teams.map(function (t) {
-      var c = compOf(t.id) || { rounds: {} };
-      return '<tr><td class="team">' + esc(t.name) + '</td><td><div class="crit" style="display:flex;gap:14px;flex-wrap:wrap">' + critInputs('r5', t) + '</div></td><td class="sum">' + (c.rounds.r5 || 0) + ' / 5</td></tr>';
-    }).join('');
-    return head + '<div class="scroll"><table><thead><tr><th>Команда</th><th>Критерийлер</th><th class="sum">Ұпай</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
-  }
-  function r6View() {
-    var R = RT.r6;
-    var head = '<h2>' + R.title + '</h2><p class="sub">Командалардың идеялары. Таныстырылымнан кейін критерийлер бойынша бағалаңыз (барлығы 15 ұпай).</p>';
-    if (!D.teams.length) return head + '<p class="muted">Команда жоқ.</p>';
-    return head + '<div class="grid2">' + D.teams.map(function (t) {
-      var c = compOf(t.id) || { rounds: {} };
-      var a = ((D.answers[t.id] || {}).r6 || {}).answers;
-      var body = a ? '<h3>' + esc(a.title || 'Атаусыз идея') + '</h3>' +
-        (a.problem ? '<p><b>Мәселе:</b> ' + esc(a.problem) + '</p>' : '') +
-        (a.solution ? '<p><b>Шешім:</b> ' + esc(a.solution) + '</p>' : '') +
-        (a.benefit ? '<p><b>Пайдасы:</b> ' + esc(a.benefit) + '</p>' : '')
-        : '<p class="muted">Идея жіберілмеді (ауызша таныстыруды бағалауға болады).</p>';
-      return '<div class="idea"><div class="muted">' + esc(t.name) + '</div>' + (a ? unlockBtn(t.id, 'r6') : '') + body + '<div class="crit">' + critInputs('r6', t) + '<div style="margin-left:auto;align-self:end;font-weight:800;font-size:18px">' + (c.rounds.r6 || 0) + ' / 15</div></div></div>';
-    }).join('') + '</div>';
+    return head + '<div class="scroll"><table><thead><tr>' + th + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   function resultsView() {
     var rows = D.computed.slice().sort(function (a, b) { return a.place - b.place; });
-    var tr = rows.map(function (r) {
-      return '<tr><td><span class="place p' + r.place + '">' + r.place + '</span></td><td class="team">' + esc(r.name) + '</td>' +
-        ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'].map(function (k) { return '<td>' + r.rounds[k] + '</td>'; }).join('') + '<td class="sum">' + r.total + '</td></tr>';
-    }).join('');
-    var opts = function (sel) {
-      return '<option value="">—</option>' + D.teams.map(function (t) { return '<option value="' + t.id + '"' + (sel === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('');
-    };
-    var noms = NOMS.map(function (n) {
-      return '<label style="display:grid;gap:4px;font-weight:600">' + n[1] + '<select data-nom="' + n[0] + '">' + opts(D.noms[n[0]]) + '</select></label>';
-    }).join('');
-    var tie = rows.length > 1 && rows[0].total === rows[1].total && rows[0].total > 0;
-    return '<h2>Нәтиже · Итоги</h2><p class="sub">Ұпайлар автоматты түрде есептеледі. Сол нәтиже Google Таблицаның «Нәтиже» парағына да жазылады.</p>' +
-      (tie ? '<div class="msg warn">Бірінші орынға тең ұпай! Қазылар шешімі керек.</div>' : '') +
-      '<div class="scroll"><table><thead><tr><th>Орын</th><th>Команда</th><th>Бәйге /10</th><th>Көр де тап /10</th><th>Әуен /10</th><th>AI /10</th><th>Қызық /5</th><th>Болашақ /15</th><th class="sum">Барлығы /60</th></tr></thead><tbody>' +
-      (tr || '<tr><td colspan="9" class="muted">Команда жоқ</td></tr>') + '</tbody></table></div>' +
-      '<h2 style="margin-top:20px">Номинациялар</h2><div class="grid2">' + noms + '</div>' +
-      '<p class="muted" style="margin-top:14px">«Нәтиже: Көрсету» батырмасын бассаңыз, қорытынды кезеңде нәтиже мен номинациялар қатысушылардың экранында көрінеді.</p>';
+    return '<h2>Нәтиже · Итоги</h2><p class="sub">Ағымдағы ұпайлар (5–6-раундтар — қазылардың орташа бағасы).</p><div class="scroll"><table><thead><tr><th>Орын</th><th>Команда</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th class="sum">Барлығы</th></tr></thead><tbody>' +
+      (rows.map(function (r) {
+        return '<tr><td><span class="place p' + r.place + '">' + r.place + '</span></td><td class="team">' + esc(r.name) + '</td>' +
+          ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'].map(function (k) { return '<td>' + fmt(r.rounds[k]) + '</td>'; }).join('') + '<td class="sum">' + fmt(r.total) + '</td></tr>';
+      }).join('') || '<tr><td colspan="9" class="muted">Команда жоқ</td></tr>') + '</tbody></table></div>';
   }
 
-  function settingsView() {
-    return '<h2>Баптау · Настройки</h2>' +
-      '<p>Репетициядан кейін барлық командаларды, жауаптарды және ұпайларды өшіру:</p>' +
-      (confirmDel === '__reset'
-        ? '<div class="msg warn">Барлық дерек өшіріледі, қайтару мүмкін емес. Сенімдісіз бе? <button class="btn danger" type="button" id="resetYes">Иә, бәрін өшіру</button> <button class="btn light" type="button" id="resetNo">Жоқ</button></div>'
-        : '<button class="btn danger" type="button" id="reset">Барлығын тазалау · Очистить всё</button>') +
-      '<h2 style="margin-top:22px">Қатысушылар сілтемесі · Ссылка для участников</h2>' +
-      '<p><input type="text" id="plink" readonly value="' + esc(SCRIPT_URL) + '" style="width:100%;max-width:760px"> <button class="btn light" type="button" id="copyLink">Көшіру · Копировать</button></p>' +
-      '<p class="muted">Қазылар беті: осы сілтеме + <b>?page=jury</b>. QR код презентацияның 3-слайдында.</p>' +
-      '<p class="muted" style="margin-top:18px">Жауап кілттері (1, 2, 4-раундтар) Code.gs файлында өзгертіледі.</p>';
-  }
-
-  // ------------------------------------------------------------ события
-  function bindView() {
+  function bind() {
     var v = $('view');
-    v.querySelectorAll('[data-mark]').forEach(function (b) {
+    v.querySelectorAll('[data-score]').forEach(function (b) {
       b.onclick = function () {
-        var m = b.getAttribute('data-mark'), val = m === 'true' ? true : m === 'false' ? false : null;
-        act('j_mark', [b.getAttribute('data-t'), b.closest('table').getAttribute('data-round'), Number(b.getAttribute('data-i')), val]);
+        act('j_juror', [ME, b.getAttribute('data-t'), b.getAttribute('data-score'), b.getAttribute('data-f'), Number(b.getAttribute('data-v'))], 'Сақталды');
       };
     });
-    v.querySelectorAll('[data-syn]').forEach(function (b) {
-      b.onclick = function () { act('j_variant', [b.closest('table').getAttribute('data-round'), Number(b.getAttribute('data-syn')), b.getAttribute('data-v'), false], 'Синоним кілтке қосылды'); };
-    });
-    v.querySelectorAll('[data-unsyn]').forEach(function (b) {
-      b.onclick = function () { act('j_variant', [b.closest('table').getAttribute('data-round'), Number(b.getAttribute('data-unsyn')), b.getAttribute('data-v'), true], 'Синоним алынды'); };
-    });
-    v.querySelectorAll('input[data-adj]').forEach(function (inp) {
-      inp.onchange = function () { act('j_adj', [inp.getAttribute('data-t'), inp.getAttribute('data-adj'), inp.value], 'Түзету сақталды'); };
-    });
-    v.querySelectorAll('[data-unlock]').forEach(function (b) { b.onclick = function () { unlockAsk = b.getAttribute('data-t') + ':' + b.getAttribute('data-unlock'); renderView(); }; });
-    v.querySelectorAll('[data-unlock-no]').forEach(function (b) { b.onclick = function () { unlockAsk = null; renderView(); }; });
-    v.querySelectorAll('[data-unlock-yes]').forEach(function (b) {
-      b.onclick = function () { unlockAsk = null; act('j_unlock', [b.getAttribute('data-t'), b.getAttribute('data-unlock-yes')], 'Команда жауапты қайта жібере алады'); };
-    });
-    v.querySelectorAll('input[data-score]').forEach(function (inp) {
-      inp.onchange = function () {
-        act('j_score', [inp.getAttribute('data-t'), inp.getAttribute('data-score'), inp.getAttribute('data-f'), inp.value], 'Сақталды');
-      };
-    });
-    v.querySelectorAll('select[data-nom]').forEach(function (s) {
-      s.onchange = function () { act('j_setNom', [s.getAttribute('data-nom'), s.value], 'Сақталды'); };
-    });
-    if ($('saveK3')) $('saveK3').onclick = function () {
-      act('j_setR3Key', [[0, 1, 2, 3, 4].map(function (i) { return $('k3_' + i).value; })], 'Кілт сақталды');
-    };
-    v.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { confirmDel = b.getAttribute('data-del'); renderView(); }; });
-    v.querySelectorAll('[data-del-no]').forEach(function (b) { b.onclick = function () { confirmDel = null; renderView(); }; });
-    v.querySelectorAll('[data-del-yes]').forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-del-yes'); confirmDel = null; act('j_deleteTeam', [id], 'Команда жойылды'); }; });
-    if ($('reset')) $('reset').onclick = function () { confirmDel = '__reset'; renderView(); };
-    if ($('resetNo')) $('resetNo').onclick = function () { confirmDel = null; renderView(); };
-    if ($('copyLink')) $('copyLink').onclick = function () {
-      var inp = $('plink');
-      var done = function () { toast('Көшірілді'); };
-      try { navigator.clipboard.writeText(inp.value).then(done, function () { inp.select(); document.execCommand('copy'); done(); }); }
-      catch (e) { inp.select(); document.execCommand('copy'); done(); }
-    };
-    if ($('resetYes')) $('resetYes').onclick = function () { confirmDel = null; act('j_reset', [], 'Тазаланды'); };
+    v.querySelectorAll('select[data-vote]').forEach(function (s) { s.onchange = function () { act('j_vote', [ME, s.getAttribute('data-vote'), s.value], 'Дауыс сақталды'); }; });
+    v.querySelectorAll('[data-ar]').forEach(function (b) { b.onclick = function () { ansRound = b.getAttribute('data-ar'); renderAll(); }; });
   }
+
+  boot();
 </script>
 </body>
 </html>

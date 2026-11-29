@@ -25,10 +25,10 @@ http.createServer((req,res)=>{
   if(req.url.startsWith('/exec?')){ const q=new URL('http://x'+req.url).searchParams; const o=ctx.doGet({parameter:Object.fromEntries(q)}); res.setHeader('content-type','application/javascript'); res.end(o._t); return; }
   if(req.url.startsWith('/exec') && req.method==='POST' && process.env.NOPOST){ res.statusCode=500; res.end('no'); return; }
   if(req.url.startsWith('/exec') && req.method==='POST'){ let b=''; req.on('data',c=>b+=c); req.on('end',()=>{ const o=ctx.doPost({postData:{contents:b}}); res.setHeader('content-type','application/json'); res.end(o._t); }); return; }
-  if(req.url.startsWith('/standalone')){ const page=req.url.includes('jury')?'Jury':'Participant'; res.setHeader('content-type','text/html; charset=utf-8');
+  if(req.url.startsWith('/standalone')){ const page=(req.url.includes('secretary')?'Secretary':req.url.includes('jury')?'Jury':'Participant'); res.setHeader('content-type','text/html; charset=utf-8');
     res.end(fs.readFileSync(__dirname+'/../'+page+'.html','utf8').replace(/var SCRIPT_URL = '[^']*'/,"var SCRIPT_URL = 'http://localhost:8765/exec'")); return; }
   if(req.url==='/dump'){ res.end(JSON.stringify(Object.values(sheetsStore).map(ss=>ss.getSheets().map(s=>({n:s.getName(),rows:s._s.rows}))))); return; }
-  const page=req.url.includes('jury')?'Jury':'Participant';
+  const page=(req.url.includes('secretary')?'Secretary':req.url.includes('jury')?'Jury':'Participant');
   res.setHeader('content-type','text/html; charset=utf-8');
   res.end(fs.readFileSync(__dirname+'/../'+page+'.html','utf8').replace('<head>','<head>'+shim));
 }).listen(8765,()=>console.log('up'));

@@ -43,7 +43,13 @@ var CRITERIA = {
   r6: [['actual', 3], ['orig', 4], ['real', 4], ['pres', 4]]
 };
 var NOMINATIONS = ['tapqyr', 'creative', 'captain'];
-var SERVER_VERSION = 3;   // страницы проверяют версию и предупреждают, если Code.gs устарел
+var SERVER_VERSION = 4;
+// Жюри: каждый член жюри выбирает себя на странице Jury и оценивает раунды 5–6 независимо (итог — среднее)
+var JURORS = [
+  { id: 'igilik', name: 'Игілік Б.Т.' },
+  { id: 'kablanbekova', name: 'Кабланбекова Б.А.' },
+  { id: 'agadilova', name: 'Агадилова М.А.' }
+];   // страницы проверяют версию и предупреждают, если Code.gs устарел
 
 // ---------------------------------------------------------------- веб-приложение
 function doGet(e) {
@@ -52,13 +58,14 @@ function doGet(e) {
     try { args = JSON.parse(e.parameter.args || '[]'); } catch (err) {}
     return api_(e.parameter.api, args, e.parameter.callback);
   }
-  var page = (e && e.parameter && e.parameter.page === 'jury') ? 'Jury' : 'Participant';
+  var p = e && e.parameter && e.parameter.page;
+  var page = p === 'jury' ? 'Jury' : p === 'secretary' ? 'Secretary' : 'Participant';
   try { HtmlService.createHtmlOutputFromFile(page); } catch (err) {
     // HTML-файлы в проект не добавлены: страницы раздаются как отдельные файлы — сервер при этом работает
-    return HtmlService.createHtmlOutput('<p style="font:16px Arial;padding:24px">Қызық Times 35: сервер жұмыс істеп тұр ✓<br>Сервер работает. Откройте файл Participant.html или Jury.html.</p>');
+    return HtmlService.createHtmlOutput('<p style="font:16px Arial;padding:24px">Қызық Times 35: сервер жұмыс істеп тұр ✓<br>Сервер работает. Откройте файл Participant.html, Jury.html или Secretary.html.</p>');
   }
   return HtmlService.createHtmlOutputFromFile(page)
-    .setTitle(page === 'Jury' ? 'Қызық Times 35 · Қазылар' : 'Қызық Times 35 · Қатысушылар')
+    .setTitle(page === 'Jury' ? 'Қызық Times 35 · Қазылар' : page === 'Secretary' ? 'Қызық Times 35 · Хатшы' : 'Қызық Times 35 · Қатысушылар')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -82,6 +89,8 @@ var API_ = {
   j_adj: function (a) { return j_adj(a[0], a[1], a[2], a[3]); },
   j_variant: function (a) { return j_variant(a[0], a[1], a[2], a[3], a[4]); },
   j_unlock: function (a) { return j_unlock(a[0], a[1], a[2]); },
+  j_juror: function (a) { return j_juror(a[0], a[1], a[2], a[3], a[4], a[5]); },
+  j_vote: function (a) { return j_vote(a[0], a[1], a[2], a[3]); },
   j_setNom: function (a) { return j_setNom(a[0], a[1], a[2]); },
   j_editTeam: function (a) { return j_editTeam(a[0], a[1], a[2]); },
   j_deleteTeam: function (a) { return j_deleteTeam(a[0], a[1]); },
@@ -269,15 +278,26 @@ function compute_(d) {
       r.adj[rd] = adj;
       r.rounds[rd] = Math.max(0, Math.min(COUNT[rd] * POINTS[rd], pts + adj));
     });
+    r.jury = {};
     ['r5', 'r6'].forEach(function (rd) {
-      var c = sc[rd] || {}, pts = 0;
-      CRITERIA[rd].forEach(function (cr) {
-        var v = Number(c[cr[0]]);
-        if (!isNaN(v)) pts += Math.max(0, Math.min(cr[1], v));
+      var max = CRITERIA[rd].reduce(function (s2, cr) { return s2 + cr[1]; }, 0);
+      var per = {}, sum = 0, n = 0;
+      JURORS.forEach(function (j) {
+        var c = ((d['jscore:' + j.id + ':' + t.id] || {})[rd]) || {};
+        var got = 0, any = false;
+        CRITERIA[rd].forEach(function (cr) {
+          var v = Number(c[cr[0]]);
+          if (c[cr[0]] !== undefined && c[cr[0]] !== '' && !isNaN(v)) { got += Math.max(0, Math.min(cr[1], v)); any = true; }
+        });
+        if (any) { per[j.id] = got; sum += got; n++; }
       });
-      r.rounds[rd] = pts;
+      var avg = n ? Math.round(sum / n * 10) / 10 : 0;     // среднее по членам жюри, 1 знак после запятой
+      var adj = Number((sc[rd] || {}).adj) || 0;
+      r.jury[rd] = { per: per, avg: avg, count: n };
+      r.adj[rd] = adj;
+      r.rounds[rd] = Math.max(0, Math.min(max, Math.round((avg + adj) * 10) / 10));
     });
-    r.total = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6'].reduce(function (s, k) { return s + r.rounds[k]; }, 0);
+    r.total = Math.round(['r1', 'r2', 'r3', 'r4', 'r5', 'r6'].reduce(function (s, k) { return s + r.rounds[k]; }, 0) * 10) / 10;
     return r;
   });
   var sorted = rows.slice().sort(function (a, b) { return b.total - a.total; });
@@ -428,6 +448,9 @@ function j_all(pin) {
     key: { r1: KEY.r1, r2: KEY.r2, r4: KEY.r4, r3: r3Key_(d) },
     extra: d.extra || {},
     version: SERVER_VERSION,
+    jurors: JURORS,
+    jscores: jscores_(d, list),
+    votes: votes_(d),
     noms: d.noms || {},
     now: Date.now()
   };
@@ -476,15 +499,63 @@ function j_score(pin, teamId, round, field, value) {
   return j_all(pin);
 }
 
+function jscores_(d, list) {
+  var out = {};
+  JURORS.forEach(function (j) {
+    out[j.id] = {};
+    list.forEach(function (t) { out[j.id][t.id] = d['jscore:' + j.id + ':' + t.id] || {}; });
+  });
+  return out;
+}
+function votes_(d) {
+  var out = {};
+  JURORS.forEach(function (j) { out[j.id] = d['jvote:' + j.id] || {}; });
+  return out;
+}
+function checkJuror_(jurorId) {
+  if (!JURORS.some(function (j) { return j.id === jurorId; })) throw new Error('Қазы табылмады · Член жюри не найден');
+}
+
+/** Оценка члена жюри по критерию (раунды 5–6). value '' — убрать оценку. */
+function j_juror(pin, jurorId, teamId, round, field, value) {
+  checkPin_(pin);
+  checkJuror_(jurorId);
+  var crit = (CRITERIA[round] || []).filter(function (c) { return c[0] === field; })[0];
+  if (!crit) throw new Error('Белгісіз критерий');
+  var d = data_();
+  if (!d['team:' + teamId]) throw new Error('Команда табылмады');
+  var key = 'jscore:' + jurorId + ':' + teamId;
+  var sc = d[key] || {};
+  sc[round] = sc[round] || {};
+  if (value === '' || value === null || value === undefined) delete sc[round][field];
+  else sc[round][field] = Math.max(0, Math.min(crit[1], Math.round(Number(value) || 0)));
+  var ch = {}; ch[key] = sc;
+  writeResultsSheet_(dbWrite_(ch));
+  return j_all(pin);
+}
+
+/** Голос члена жюри за номинацию. */
+function j_vote(pin, jurorId, nom, teamId) {
+  checkPin_(pin);
+  checkJuror_(jurorId);
+  if (NOMINATIONS.indexOf(nom) < 0) throw new Error('Белгісіз номинация');
+  var d = data_();
+  var v = d['jvote:' + jurorId] || {};
+  if (teamId) v[nom] = teamId; else delete v[nom];
+  var ch = {}; ch['jvote:' + jurorId] = v;
+  dbWrite_(ch);
+  return j_all(pin);
+}
+
 /** Ручная поправка баллов раунда (может быть отрицательной). */
 function j_adj(pin, teamId, round, value) {
   checkPin_(pin);
-  if (['r1', 'r2', 'r3', 'r4'].indexOf(round) < 0) throw new Error('Белгісіз раунд');
+  if (['r1', 'r2', 'r3', 'r4', 'r5', 'r6'].indexOf(round) < 0) throw new Error('Белгісіз раунд');
   var d = data_();
   if (!d['team:' + teamId]) throw new Error('Команда табылмады');
   var sc = d['score:' + teamId] || {};
   sc[round] = sc[round] || {};
-  var v = Math.round(Number(value) || 0);
+  var v = Math.round((Number(value) || 0) * 2) / 2;   // шаг 0,5
   if (v) sc[round].adj = Math.max(-20, Math.min(20, v)); else delete sc[round].adj;
   var ch = {}; ch['score:' + teamId] = sc;
   writeResultsSheet_(dbWrite_(ch));
@@ -551,6 +622,7 @@ function j_deleteTeam(pin, teamId) {
   checkPin_(pin);
   var ch = {};
   ['team:', 'score:'].forEach(function (p) { ch[p + teamId] = null; });
+  JURORS.forEach(function (j) { ch['jscore:' + j.id + ':' + teamId] = null; });
   ['r1', 'r2', 'r3', 'r4', 'r6'].forEach(function (rd) { ch['ans:' + teamId + ':' + rd] = null; });
   writeResultsSheet_(dbWrite_(ch));
   return j_all(pin);
