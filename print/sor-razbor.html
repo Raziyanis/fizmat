@@ -1,0 +1,586 @@
+<title>Разбор СОР 8 класс</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* Layout: projector-first classroom console — question on the left, the class's answers on the right, one task per screen */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --ink:#16203A; --muted:#5B6580; --line:#D9DEEA;
+  --accent:#2347C7; --accent-soft:#E4EAFD; --ok:#13804A; --ok-soft:#DDF3E6; --bad:#C2391B; --bad-soft:#FBE4DD;
+  --code-bg:#EEF1F8; --warn:#9A6400; --warn-soft:#FFF1D2;
+  --f-display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:10px; color-scheme:light;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+
+/* top bar */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:18px;letter-spacing:.01em;margin-right:auto}
+.brand small{display:block;font-family:var(--f-body);font-weight:500;font-size:13px;color:var(--muted);letter-spacing:0}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}
+.iconbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:500}
+
+/* task strip */
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;min-width:48px;
+  font-weight:600;font-variant-numeric:tabular-nums;position:relative}
+.chip[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.chip .pct{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+.chip.sum{color:var(--muted)}
+
+/* main grid */
+.main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1100px;width:100%;margin:0 auto;gap:14px;align-items:start}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;min-width:0}
+
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:14px}
+.qnum{font-family:var(--f-display);font-weight:700;font-size:34px;line-height:1;color:var(--accent)}
+.qmeta{display:flex;flex-direction:column;gap:2px;margin-right:auto}
+.qmeta .skill{font-weight:600}
+.qmeta .goal{font-size:13px;color:var(--muted)}
+.pts{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vsw .seg button{padding:5px 12px}
+.vlabel{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:6px}
+
+.q{font-size:clamp(18px,1.55vw,23px);line-height:1.5}
+.q p{margin:0 0 12px}
+.q .ask{font-weight:600}
+pre.code{font-family:var(--f-mono);background:var(--code-bg);border-radius:8px;padding:14px 16px;margin:0 0 14px;overflow-x:auto;
+  font-size:clamp(16px,1.45vw,22px);line-height:1.5;tab-size:4}
+code{font-family:var(--f-mono);background:var(--code-bg);border-radius:4px;padding:1px 5px;font-size:.92em}
+code,pre.code,.formula,.row .t,input{font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0}
+pre code{background:none;padding:0;font-size:inherit}
+.formula{font-family:var(--f-mono);font-size:clamp(17px,1.5vw,23px);background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:10px 14px;margin:0 0 14px;overflow-x:auto;white-space:nowrap}
+.sheetwrap{overflow-x:auto;margin:0 0 14px}
+table.sheet{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(16px,1.35vw,20px)}
+table.sheet th,table.sheet td{border:1px solid var(--line);padding:5px 14px;text-align:left}
+table.sheet th{background:var(--code-bg);color:var(--muted);font-weight:600;font-size:.85em;text-align:center}
+table.sheet td.n{text-align:right}
+table.sheet td.empty{background:var(--accent-soft);min-width:90px}
+
+/* reveal */
+.reveal{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.revbtns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 16px;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.btn.okb{border-color:var(--ok);color:var(--ok)}
+.btn.badb{border-color:var(--bad);color:var(--bad)}
+.answer{border-left:5px solid var(--ok);background:var(--ok-soft);border-radius:0 8px 8px 0;padding:12px 16px;font-size:clamp(17px,1.4vw,21px)}
+.answer h3,.errs h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-family:var(--f-body)}
+.answer pre.code{background:var(--surface);margin:6px 0 0}
+.errs{border-left:5px solid var(--bad);background:var(--bad-soft);border-radius:0 8px 8px 0;padding:12px 16px}
+.errs ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.errs li{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:4px 14px;align-items:baseline}
+.errs .wa{font-family:var(--f-mono);font-weight:600;color:var(--bad);white-space:pre-wrap;word-break:break-word}
+.errs .why{color:var(--ink)}
+@media (max-width:600px){.errs li{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* class panel */
+.panel{display:flex;flex-direction:column;gap:16px}
+.steps{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:12px;color:var(--muted);margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;align-items:center;gap:4px}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:11px}
+.steps li:not(:last-child)::after{content:"→";margin-left:4px;color:var(--line)}
+
+.timer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.clock{font-family:var(--f-display);font-weight:700;font-size:44px;font-variant-numeric:tabular-nums;line-height:1;min-width:3.4em}
+.clock.low{color:var(--bad)}
+.presets{display:flex;gap:4px;flex-wrap:wrap}
+.presets button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 9px;font-size:13px;font-variant-numeric:tabular-nums}
+.presets button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.bar{height:6px;background:var(--code-bg);border-radius:999px;overflow:hidden;width:100%}
+.bar i{display:block;height:100%;background:var(--accent);width:100%;transition:width .25s linear}
+.show-btn{width:100%;font-family:var(--f-display);font-size:20px;font-weight:700;padding:14px;border-radius:10px;border:0;background:var(--accent);color:var(--surface);letter-spacing:.02em}
+
+.tally h2{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tally h2 span{font-weight:500;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.addrow{display:flex;gap:6px}
+.addrow input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 12px;font-family:var(--f-mono)}
+.addrow button{border:0;background:var(--ink);color:var(--surface);border-radius:8px;padding:0 16px;font-weight:600}
+.rows{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;position:relative;overflow:hidden}
+.row .fill{position:absolute;inset:0 auto 0 0;background:var(--code-bg);z-index:0;transition:width .2s}
+.row.ok{border-color:var(--ok)} .row.ok .fill{background:var(--ok-soft)}
+.row.bad{border-color:var(--bad)} .row.bad .fill{background:var(--bad-soft)}
+.row > *:not(.fill){position:relative;z-index:1}
+.row .t{font-family:var(--f-mono);font-size:16px;font-weight:600;word-break:break-word;white-space:pre-wrap}
+.cnt{display:flex;align-items:center;gap:2px}
+.cnt button{width:30px;height:30px;border:1px solid var(--line);background:var(--surface);border-radius:6px;font-weight:700;line-height:1}
+.cnt b{min-width:2ch;text-align:center;font-size:18px;font-variant-numeric:tabular-nums}
+.mark{display:flex;gap:2px}
+.mark button{width:30px;height:30px;border:1px solid var(--line);background:var(--surface);border-radius:6px;font-weight:700}
+.mark button.on-ok{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.mark button.on-bad{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.mark button.del{color:var(--muted)}
+.empty{font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:12px;margin-top:10px}
+details.prep{margin-top:10px;font-size:14px}
+details.prep summary{cursor:pointer;color:var(--muted);font-weight:500}
+.prepchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.prepchips button{border:1px dashed var(--line);background:var(--surface);border-radius:6px;padding:4px 8px;font-family:var(--f-mono);font-size:13px;text-align:left;max-width:100%;white-space:normal;word-break:break-word}
+.verdict{font-size:14px;border-radius:8px;padding:8px 12px;background:var(--code-bg)}
+.verdict b{font-variant-numeric:tabular-nums}
+
+/* nav */
+.nav{display:flex;justify-content:space-between;gap:10px;max-width:1100px;width:100%;margin:0 auto}
+.nav .btn{min-width:150px}
+
+/* overlay */
+.overlay{position:fixed;inset:0;background:var(--accent);color:var(--surface);display:grid;place-items:center;z-index:50;
+  font-family:var(--f-display);font-weight:700;text-align:center;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
+.overlay .big{font-size:min(38vw,320px);line-height:1}
+.overlay .big.word{font-size:min(11vw,120px)}
+.overlay small{display:block;font-family:var(--f-body);font-weight:500;font-size:18px;opacity:.8;margin-top:12px}
+@media (prefers-reduced-motion:no-preference){.overlay .big{animation:pop .35s ease-out}}
+@keyframes pop{from{transform:scale(.6);opacity:.2}to{transform:scale(1);opacity:1}}
+
+/* summary */
+.summary table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.summary th,.summary td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.summary th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.summary .meter{height:10px;background:var(--code-bg);border-radius:999px;overflow:hidden;min-width:120px}
+.summary .meter i{display:block;height:100%}
+.summary h2{font-family:var(--f-display);font-size:22px;margin:0 0 6px}
+.summary p{margin:0 0 14px;color:var(--muted)}
+.tbl{overflow-x:auto}
+.kbd{font-size:12px;color:var(--muted)}
+.kbd kbd{font-family:var(--f-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface)}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Разбор СОР <small>Информатика, 8 класс · все отвечают одновременно</small></div>
+    <div class="seg" role="group" aria-label="Работа" id="workSeg"></div>
+    <button class="iconbtn" id="fsBtn" type="button">На весь экран</button>
+  </header>
+
+  <nav class="strip" id="strip" aria-label="Задания"></nav>
+
+  <div id="view"></div>
+
+  <div class="kbd"><kbd>←</kbd> <kbd>→</kbd> задания · <kbd>О</kbd> ответ</div>
+</div>
+
+
+<script>
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const code = s => `<pre class="code"><code>${esc(s)}</code></pre>`;
+const c = s => `<code>${esc(s)}</code>`;
+const formula = s => `<div class="formula">${esc(s)}</div>`;
+const colA = vals => `<div class="sheetwrap"><table class="sheet"><tr><th></th><th>A</th></tr>${vals.map((v,i)=>`<tr><th>${i+1}</th><td class="n">${v}</td></tr>`).join("")}</table></div>`;
+const grid = (head, rows) => `<div class="sheetwrap"><table class="sheet"><tr><th></th>${["A","B","C","D"].map(x=>`<th>${x}</th>`).join("")}</tr>
+  <tr><th>1</th>${head.map(h=>`<td>${h}</td>`).join("")}</tr>
+  ${rows.map((r,i)=>`<tr><th>${i+2}</th><td>${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="empty"></td></tr>`).join("")}</table></div>`;
+
+/* ---------- СОР за раздел (20 баллов), 3 варианта ---------- */
+const T1 = {1:[-16,9,16,-2,5], 2:[-25,4,36,-3,2], 3:[-9,7,49,-6,4]};
+const T2 = {
+  1:{head:["Ученик","Работа 1","Работа 2","Итог"], rows:[["Айгерим",70,65],["Данияр",45,80],["Мадина",90,30]],
+     intro:"Учитель записал в таблицу баллы учеников за две работы. В ячейку D2 он ввёл формулу и скопировал её вниз:",
+     f:'=ЕСЛИ(И(B2>=50;C2>=50);"зачёт";"незачёт")'},
+  2:{head:["Ученик","Тест 1","Тест 2","Итог"], rows:[["Алихан",55,70],["Жанна",40,50],["Тимур",80,90]],
+     intro:"Учитель решает, допустить ли ученика к олимпиаде. В ячейку D2 он ввёл формулу и скопировал её вниз:",
+     f:'=ЕСЛИ(ИЛИ(B2>=60;C2>=60);"допущен";"не допущен")'},
+  3:{head:["Ученик","Тур 1","Тур 2","Итог"], rows:[["Арман",75,68],["Сауле",85,90],["Ербол",60,72]],
+     intro:"По итогам двух туров конкурса в ячейку D2 ввели формулу и скопировали её вниз:",
+     f:'=ЕСЛИ(И(B2>=70;C2>=70);"призёр";"участник")'}
+};
+const t2 = v => `<p>${T2[v].intro}</p>${formula(T2[v].f)}${grid(T2[v].head,T2[v].rows)}`;
+const t3 = v => `<p>Используйте таблицу из задания 2.</p>${grid(T2[v].head,T2[v].rows)}`;
+const t1 = (v,f) => `<p>В ячейках электронной таблицы записаны числа. Найдите значение формулы:</p>${colA(T1[v])}${formula(f)}`;
+
+const BIG = {
+  key:"big", name:"СОР за раздел", total:20, vars:["В1","В2","В3"],
+  items:[
+  {id:"1а", pts:1, skill:"Находит значение СУММЕСЛИ()", goal:"8.2.2.1 Математические функции", v:[
+    {q:t1(1,'=СУММЕСЛИ(A1:A5;">0")'), ans:"30", note:"9 + 16 + 5", prep:["30","12","3"],
+     errs:[["12","сложили все числа без условия"],["3","посчитали, сколько чисел подходит (как СЧЁТЕСЛИ), а не их сумму"]]},
+    {q:t1(2,'=СУММЕСЛИ(A1:A5;"<0")'), ans:"-28", note:"−25 + (−3)", prep:["-28","28","14","2"],
+     errs:[["28","потеряли знак минус"],["14","сложили все числа без условия"],["2","посчитали количество, а не сумму"]]},
+    {q:t1(3,'=СУММЕСЛИ(A1:A5;">5")'), ans:"56", note:"7 + 49", prep:["56","60","45","2"],
+     errs:[["60","прибавили и 4: условие прочитали как «больше 0»"],["45","сложили все числа без условия"],["2","посчитали количество, а не сумму"]]}]},
+  {id:"1б", pts:1, skill:"КОРЕНЬ() и ABS()", goal:"8.2.2.1 Математические функции", v:[
+    {q:t1(1,'=КОРЕНЬ(ABS(A1))'), ans:"4", note:"|−16| = 16, √16 = 4", prep:["4","#ЧИСЛО!","16","-4"],
+     errs:[["#ЧИСЛО!","извлекали корень из −16, не заметив ABS"],["16","нашли модуль, но забыли про корень"],["-4","решили, что знак «переходит» в ответ"]]},
+    {q:t1(2,'=КОРЕНЬ(ABS(A1))'), ans:"5", note:"|−25| = 25, √25 = 5", prep:["5","#ЧИСЛО!","25","-5"],
+     errs:[["#ЧИСЛО!","извлекали корень из −25, не заметив ABS"],["25","нашли модуль, но забыли про корень"],["-5","решили, что знак «переходит» в ответ"]]},
+    {q:t1(3,'=КОРЕНЬ(A3)+ABS(A4)'), ans:"13", note:"√49 + |−6| = 7 + 6", prep:["13","1","55"],
+     errs:[["1","не взяли модуль: 7 + (−6)"],["55","забыли корень: 49 + 6"]]}]},
+  {id:"1в", pts:1, skill:"СТЕПЕНЬ() и СУММ()", goal:"8.2.2.1 Математические функции", v:[
+    {q:t1(1,'=СТЕПЕНЬ(A5;2)+СУММ(A1:A2)'), ans:"18", note:"25 + (−16 + 9) = 25 − 7", prep:["18","3","32","50"],
+     errs:[["3","СТЕПЕНЬ(5;2) поняли как 5·2 = 10"],["32","потеряли знак: прибавили 7 вместо −7"],["50","сложили модули всех чисел"]]},
+    {q:t1(2,'=СТЕПЕНЬ(A5;3)+СУММ(A2:A3)'), ans:"48", note:"2³ + (4 + 36) = 8 + 40", prep:["48","46","44"],
+     errs:[["46","СТЕПЕНЬ(2;3) поняли как 2·3 = 6"],["44","возвели в квадрат, а не в куб"]]},
+    {q:t1(3,'=СТЕПЕНЬ(A5;2)-СУММ(A1:A2)'), ans:"18", note:"16 − (−9 + 7) = 16 − (−2)", prep:["18","14","10"],
+     errs:[["14","ошибка знака: 16 − 2 вместо 16 + 2"],["10","СТЕПЕНЬ(4;2) поняли как 4·2 = 8"]]}]},
+  {id:"2а", pts:1, skill:"ЕСЛИ() с логической функцией", goal:"8.2.2.2 Логические функции", v:[
+    {q:t2(1)+`<p class="ask">Какие значения появятся в D2, D3, D4?</p>`, ans:"зачёт; незачёт; незачёт", prep:["зачёт; незачёт; незачёт","зачёт; зачёт; зачёт","зачёт; зачёт; незачёт"],
+     errs:[["зачёт; зачёт; зачёт","работает как ИЛИ: хватило одной работы ≥ 50"],["зачёт; зачёт; незачёт","смотрели только на столбец C"]]},
+    {q:t2(2)+`<p class="ask">Какие значения появятся в D2, D3, D4?</p>`, ans:"допущен; не допущен; допущен", prep:["допущен; не допущен; допущен","не допущен; не допущен; допущен"],
+     errs:[["не допущен; не допущен; допущен","работает как И: потребовали оба теста ≥ 60"]]},
+    {q:t2(3)+`<p class="ask">Какие значения появятся в D2, D3, D4?</p>`, ans:"участник; призёр; участник", prep:["участник; призёр; участник","призёр; призёр; призёр"],
+     errs:[["призёр; призёр; призёр","работает как ИЛИ: хватило одного тура ≥ 70"]]}]},
+  {id:"2б", pts:1, skill:"Замена логической функции", goal:"8.2.2.2 Логические функции", v:[
+    {q:t2(1)+`<p class="ask">Какие значения появятся в столбце D, если заменить И на ИЛИ?</p>`, ans:"зачёт; зачёт; зачёт", prep:["зачёт; зачёт; зачёт","зачёт; незачёт; незачёт"],
+     errs:[["зачёт; незачёт; незачёт","ответ не изменился: не поняли, что ИЛИ достаточно одного условия"]]},
+    {q:t2(2)+`<p class="ask">Какие значения появятся в столбце D, если заменить ИЛИ на И?</p>`, ans:"не допущен; не допущен; допущен", prep:["не допущен; не допущен; допущен","допущен; не допущен; допущен"],
+     errs:[["допущен; не допущен; допущен","ответ не изменился: у Алихана тест 1 = 55 < 60, при И он не проходит"]]},
+    {q:t2(3)+`<p class="ask">Какие значения появятся в столбце D, если заменить И на ИЛИ?</p>`, ans:"призёр; призёр; призёр", prep:["призёр; призёр; призёр","участник; призёр; участник"],
+     errs:[["участник; призёр; участник","ответ не изменился: у Армана 75 и у Ербола 72 — одного тура хватает"]]}]},
+  {id:"2в", pts:1, skill:"Формула с ЕСЛИ() и НЕ()", goal:"8.2.2.2 Логические функции", v:[
+    {q:t2(1)+`<p class="ask">Напишите формулу для E2 с функцией НЕ: «пересдача», если за первую работу меньше 50 баллов, иначе «допущен».</p>`,
+     ans:c('=ЕСЛИ(НЕ(B2>=50);"пересдача";"допущен")'), note:"Засчитываются равносильные записи с НЕ()", prep:['НЕ(B2>=50) "пересдача";"допущен"','"допущен";"пересдача" переставлены','НЕ(B2<50)','без НЕ: B2<50'],
+     errs:[['…НЕ(B2>=50);"допущен";"пересдача"','переставили ответы: НЕ(B2>=50) истинно, когда баллов меньше 50'],['…НЕ(B2<50);"пересдача";…','двойное отрицание: НЕ(B2<50) означает B2 ≥ 50'],['=ЕСЛИ(B2<50;…)','условие верное, но без функции НЕ, а она требуется в задании']]},
+    {q:t2(2)+`<p class="ask">Напишите формулу для E2 с функцией НЕ: «повторить», если за второй тест меньше 60 баллов, иначе «молодец».</p>`,
+     ans:c('=ЕСЛИ(НЕ(C2>=60);"повторить";"молодец")'), note:"Засчитываются равносильные записи с НЕ()", prep:['НЕ(C2>=60) верно','B2 вместо C2','ответы переставлены','без НЕ'],
+     errs:[['…НЕ(B2>=60)…','взяли первый тест: второй тест в столбце C'],['…;"молодец";"повторить")','переставили ответы'],['=ЕСЛИ(C2<60;…)','без функции НЕ, а она требуется в задании']]},
+    {q:t2(3)+`<p class="ask">Напишите формулу для E2 с функцией НЕ: «второй тур», если за первый тур не меньше 70 баллов, иначе «выбыл». Используйте знак «&lt;».</p>`,
+     ans:c('=ЕСЛИ(НЕ(B2<70);"второй тур";"выбыл")'), note:"Засчитываются равносильные записи с НЕ()", prep:['НЕ(B2<70) верно','ответы переставлены','B2>=70 без НЕ'],
+     errs:[['…НЕ(B2<70);"выбыл";"второй тур"','переставили ответы: НЕ(B2<70) — это «не меньше 70»'],['=ЕСЛИ(B2>=70;…)','условие верное, но нет НЕ и знака «<»']]}]},
+  {id:"3а", pts:1, skill:"СУММЕСЛИ() с диапазоном суммирования", goal:"8.2.2.1 / 8.2.2.2", v:[
+    {q:t3(1)+`<p class="ask">Формула для B5: сумма баллов за работу 1 только у тех, у кого за работу 2 не меньше 50.</p>`,
+     ans:c('=СУММЕСЛИ(C2:C4;">=50";B2:B4)')+" → 115", note:"Условие проверяем в C, суммируем B: 70 + 45", prep:["C2:C4;\">=50\";B2:B4 → 115","B2:B4;\">=50\";C2:C4 → 95","без 3-го аргумента → 145"],
+     errs:[['=СУММЕСЛИ(B2:B4;">=50";C2:C4) → 95','перепутали диапазон условия и диапазон суммирования'],['=СУММЕСЛИ(C2:C4;">=50") → 145','забыли диапазон суммирования: сложились баллы за работу 2'],['">50"','строгий знак: «не меньше» — это >=']]},
+    {q:t3(2)+`<p class="ask">Формула для C5: сумма баллов за тест 2 только у тех, у кого за тест 1 не меньше 50.</p>`,
+     ans:c('=СУММЕСЛИ(B2:B4;">=50";C2:C4)')+" → 160", note:"Условие в B, суммируем C: 70 + 90", prep:["B2:B4;\">=50\";C2:C4 → 160","C2:C4;\">=50\";B2:B4 → 175","без 3-го аргумента → 135"],
+     errs:[['=СУММЕСЛИ(C2:C4;">=50";B2:B4) → 175','перепутали диапазоны'],['=СУММЕСЛИ(B2:B4;">=50") → 135','забыли диапазон суммирования: сложились баллы за тест 1'],['">50"','здесь число совпало (160), но условие записано неверно: «не меньше» — это >=']]},
+    {q:t3(3)+`<p class="ask">Формула для C5: сумма баллов за тур 2 только у тех, у кого за тур 1 больше 70.</p>`,
+     ans:c('=СУММЕСЛИ(B2:B4;">70";C2:C4)')+" → 158", note:"Условие в B, суммируем C: 68 + 90", prep:["B2:B4;\">70\";C2:C4 → 158","C2:C4;\">70\";B2:B4 → 145","без 3-го аргумента → 160"],
+     errs:[['=СУММЕСЛИ(C2:C4;">70";B2:B4) → 145','перепутали диапазоны'],['=СУММЕСЛИ(B2:B4;">70") → 160','забыли диапазон суммирования: сложились баллы за тур 1']]}]},
+  {id:"3б", pts:1, skill:"Формула с ЕСЛИ() и И()/ИЛИ()", goal:"8.2.2.2 Логические функции", v:[
+    {q:t3(1)+`<p class="ask">Формула для E2 с ЕСЛИ() и ИЛИ(): «отлично», если хотя бы за одну работу больше 85 баллов, иначе «хорошо».</p>`,
+     ans:c('=ЕСЛИ(ИЛИ(B2>85;C2>85);"отлично";"хорошо")'), prep:["ИЛИ(B2>85;C2>85) верно","И вместо ИЛИ","ответы переставлены"],
+     errs:[['=ЕСЛИ(И(B2>85;C2>85);…)','«хотя бы одна» — это ИЛИ, а не И'],['ИЛИ(B2>85;C2>85);"хорошо";"отлично"','переставили ответы']]},
+    {q:t3(2)+`<p class="ask">Формула для E2 с ЕСЛИ() и И(): «высокий», если за каждый из двух тестов больше 75 баллов, иначе «средний».</p>`,
+     ans:c('=ЕСЛИ(И(B2>75;C2>75);"высокий";"средний")'), prep:["И(B2>75;C2>75) верно","ИЛИ вместо И","ответы переставлены"],
+     errs:[['=ЕСЛИ(ИЛИ(B2>75;C2>75);…)','«за каждый» — это И'],['И(B2>75;C2>75);"средний";"высокий"','переставили ответы']]},
+    {q:t3(3)+`<p class="ask">Формула для E2 с ЕСЛИ() и ИЛИ(): «лидер», если хотя бы в одном туре больше 80 баллов, иначе «без награды».</p>`,
+     ans:c('=ЕСЛИ(ИЛИ(B2>80;C2>80);"лидер";"без награды")'), prep:["ИЛИ(B2>80;C2>80) верно","И вместо ИЛИ","ответы переставлены"],
+     errs:[['=ЕСЛИ(И(B2>80;C2>80);…)','«хотя бы в одном» — это ИЛИ'],['ИЛИ(…);"без награды";"лидер"','переставили ответы']]}]},
+  {id:"4а", pts:1, skill:"Методы списка", goal:"8.2.1.2 Списки", v:[
+    {q:`<p>Дан список ${c("a = [5, 3, 8, 1]")}.</p><p class="ask">Добавьте в конец 7, вставьте в начало 2, удалите число 8, отсортируйте по возрастанию и выведите список.</p>`,
+     ans:code("a.append(7)\na.insert(0, 2)\na.remove(8)\na.sort()\nprint(a)   # [1, 2, 3, 5, 7]"), prep:["[1, 2, 3, 5, 7]","[0, 1, 3, 5, 7]","[2, 5, 3, 1, 7]","IndexError"],
+     errs:[["a.insert(2, 0) → [0, 1, 3, 5, 7]","перепутали порядок: сначала индекс, потом значение"],["a.pop(8) → IndexError","pop удаляет по индексу, а remove — по значению"],["sorted(a) → [2, 5, 3, 1, 7]","sorted() создаёт новый список, а a не меняется"]]},
+    {q:`<p>Дан список ${c("a = [9, 4, 6, 2]")}.</p><p class="ask">Добавьте в конец 5, вставьте 1 на позицию с индексом 2, удалите число 9, отсортируйте по убыванию и выведите список.</p>`,
+     ans:code("a.append(5)\na.insert(2, 1)\na.remove(9)\na.sort(reverse=True)\nprint(a)   # [6, 5, 4, 2, 1]"), prep:["[6, 5, 4, 2, 1]","[6, 5, 4, 2, 2]","[5, 2, 6, 1, 4]","[1, 2, 4, 5, 6]"],
+     errs:[["a.insert(1, 2) → [6, 5, 4, 2, 2]","перепутали индекс и значение"],["a.reverse() → [5, 2, 6, 1, 4]","reverse() разворачивает, но не сортирует"],["a.sort() → [1, 2, 4, 5, 6]","забыли reverse=True"]]},
+    {q:`<p>Дан список ${c("a = [7, 2, 9, 4]")}.</p><p class="ask">Добавьте в конец 3, вставьте 8 на позицию с индексом 1, удалите число 9, расположите элементы в обратном порядке и выведите список.</p>`,
+     ans:code("a.append(3)\na.insert(1, 8)\na.remove(9)\na.reverse()\nprint(a)   # [3, 4, 2, 8, 7]"), prep:["[3, 4, 2, 8, 7]","[8, 7, 4, 3, 2]","[1, 3, 4, 2, 7]"],
+     errs:[["a.sort(reverse=True) → [8, 7, 4, 3, 2]","«в обратном порядке» — это reverse(), а не сортировка по убыванию"],["a.insert(8, 1) → [1, 3, 4, 2, 7]","перепутали индекс и значение; индекс 8 больше длины, поэтому 1 встала в конец"]]}]},
+  {id:"4б", pts:2, long:true, skill:"Ввод списка и обработка", goal:"8.2.1.2 Списки", v:[
+    {q:`<p class="ask">Напишите программу, которая вводит n, затем n целых чисел в список и выводит количество чётных элементов и максимальный элемент.</p>`,
+     ans:code("n = int(input())\na = []\nfor i in range(n):\n    a.append(int(input()))\nk = 0\nfor x in a:\n    if x % 2 == 0:\n        k += 1\nprint(k, max(a))"), prep:["без int()","print внутри цикла","a % 2 вместо x % 2"],
+     errs:[["a.append(input())","без int() в списке строки: проверка x % 2 даст ошибку"],["if a % 2 == 0:","проверяют весь список вместо элемента x"],["print(k, max(a)) внутри цикла","ответ печатается на каждом шаге"]]},
+    {q:`<p class="ask">Напишите программу, которая вводит n, затем n целых чисел в список и выводит количество отрицательных элементов и минимальный элемент.</p>`,
+     ans:code("n = int(input())\na = []\nfor i in range(n):\n    a.append(int(input()))\nk = 0\nfor x in a:\n    if x < 0:\n        k += 1\nprint(k, min(a))"), prep:["без int()","x <= 0","print внутри цикла"],
+     errs:[["a.append(input())","без int() строки сравниваются с числом: ошибка"],["if x <= 0:","ноль не отрицательный"],["k = x","вместо счётчика запоминают сам элемент"]]},
+    {q:`<p class="ask">Напишите программу, которая вводит n, затем n целых чисел в список и выводит сумму элементов больше 10 и минимальный элемент.</p>`,
+     ans:code("n = int(input())\na = []\nfor i in range(n):\n    a.append(int(input()))\ns = 0\nfor x in a:\n    if x > 10:\n        s += x\nprint(s, min(a))"), prep:["без int()","s += 1","print внутри цикла"],
+     errs:[["a.append(input())","без int() сравнение со строкой даст ошибку"],["s += 1","это подсчёт количества, а нужна сумма"],["sum(a)","сложили все элементы без условия"]]}]},
+  {id:"5а", pts:1, skill:"Обращение к кортежу, методы", goal:"8.2.1.4 Кортежи", v:[
+    {q:code("t = (4, 7, 2, 7, 9)\nprint(t[1], t[-1])\nprint(t.count(7), t.index(2))")+`<p class="ask">Что выведут две команды print?</p>`,
+     ans:code("7 9\n2 2"), prep:["7 9 / 2 2","4 9 / 2 3","7 9 / 2 3"],
+     errs:[["4 9","считали индексы с 1"],["2 3","index() — номер позиции с нуля, а не «по счёту»"]]},
+    {q:code("t = (3, 8, 5, 8, 8, 1)\nprint(t[2], t[-2])\nprint(t.count(8), t.index(1))")+`<p class="ask">Что выведут две команды print?</p>`,
+     ans:code("5 8\n3 5"), prep:["5 8 / 3 5","8 8 / 3 6","5 1 / 3 5","5 8 / 3 8"],
+     errs:[["8 … / 3 6","считали индексы с 1"],["5 1","t[-2] приняли за последний элемент"],["3 8","index(1) спутали с t[1]: метод ищет значение 1"]]},
+    {q:code('t = ("пн", "вт", "ср", "чт", "пт")\nprint(t[0], t[-1])\nprint(t.count("вт"), t.index("ср"))')+`<p class="ask">Что выведут две команды print?</p>`,
+     ans:code("пн пт\n1 2"), prep:["пн пт / 1 2","пн пт / 1 3","пн чт / 1 2"],
+     errs:[["1 3","index() считает с нуля"],["пн чт","t[-1] — это последний элемент, а не предпоследний"]]}]},
+  {id:"5б", pts:1, skill:"Неизменяемость кортежа", goal:"8.2.1.4 Кортежи", v:[
+    {q:code("t = (4, 7, 2, 7, 9)\nt[0] = 10")+`<p class="ask">Почему строка вызывает ошибку? Приведите пример, когда лучше использовать кортеж, а не список.</p>`,
+     ans:"Кортеж неизменяем: элементу нельзя присвоить новое значение (TypeError). Пример: координаты точки, дата, дни недели.", note:"Нужны и объяснение, и пример",
+     errs:[["только объяснение","без примера балл не ставится"],["«нет индекса 0»","индекс есть, ошибка в том, что кортеж менять нельзя"]]},
+    {q:code("t = (3, 8, 5, 8, 8, 1)\nt.append(4)")+`<p class="ask">Почему строка вызывает ошибку? Приведите пример, когда лучше использовать кортеж, а не список.</p>`,
+     ans:"Кортеж неизменяем: у него нет метода append, добавить элемент нельзя (AttributeError). Пример: координаты точки, дата, размеры экрана.", note:"Нужны и объяснение, и пример",
+     errs:[["только объяснение","без примера балл не ставится"],["«append пишется по-другому»","метод верный для списка, но у кортежа его нет"]]},
+    {q:code('t = ("пн", "вт", "ср", "чт", "пт")\ndel t[1]')+`<p class="ask">Почему строка вызывает ошибку? Приведите пример, когда лучше использовать кортеж, а не список.</p>`,
+     ans:"Кортеж неизменяем: удалить из него элемент нельзя (TypeError). Пример: дни недели, месяцы, координаты точки.", note:"Нужны и объяснение, и пример",
+     errs:[["только объяснение","без примера балл не ставится"],["«del удаляет переменную»","del t удалил бы переменную, а del t[1] — попытка изменить кортеж"]]}]},
+  {id:"6а", pts:1, skill:"Операции над множествами", goal:"8.2.1.5 Множества", v:[
+    {q:code("A = {1, 2, 3, 4, 5}\nB = {4, 5, 6, 7}\nprint(A | B)\nprint(A & B)\nprint(A - B)")+`<p class="ask">Что выведет программа?</p>`,
+     ans:code("{1, 2, 3, 4, 5, 6, 7}\n{4, 5}\n{1, 2, 3}"), note:"Порядок элементов в множестве не важен", prep:["{1..7} / {4, 5} / {1, 2, 3}","A - B = {6, 7}","A - B = {1, 2, 3, 6, 7}"],
+     errs:[["A - B → {6, 7}","вычли в обратную сторону (B - A)"],["A - B → {1, 2, 3, 6, 7}","спутали разность с симметрической разностью ^"],["{1, 2, 3, 4, 5, 4, 5, 6, 7}","в множестве нет повторов"]]},
+    {q:code("A = {2, 4, 6, 8, 10}\nB = {6, 8, 12}\nprint(A | B)\nprint(A & B)\nprint(B - A)")+`<p class="ask">Что выведет программа?</p>`,
+     ans:code("{2, 4, 6, 8, 10, 12}\n{6, 8}\n{12}"), note:"Порядок элементов в множестве не важен", prep:["… / {6, 8} / {12}","B - A = {2, 4, 10}"],
+     errs:[["B - A → {2, 4, 10}","вычли в обратную сторону (A - B)"],["с повторами 6 и 8","в множестве нет повторов"]]},
+    {q:code("A = set([3, 5, 3, 7, 5, 9])\nB = {5, 9, 11}\nprint(A)\nprint(A & B)\nprint(A - B)")+`<p class="ask">Что выведет программа?</p>`,
+     ans:code("{3, 5, 7, 9}\n{5, 9}\n{3, 7}"), note:"Порядок не важен: Python может вывести {9, 3, 5, 7}", prep:["{3, 5, 7, 9} / {5, 9} / {3, 7}","{3, 5, 3, 7, 5, 9}","A - B = {11}"],
+     errs:[["{3, 5, 3, 7, 5, 9}","set() убирает повторы"],["A - B → {11}","вычли в обратную сторону"]]}]},
+  {id:"6б", pts:1, skill:"Добавление и удаление в множестве", goal:"8.2.1.5 Множества", v:[
+    {q:code("A = {1, 2, 3, 4, 5}")+`<p class="ask">Добавьте в A число 10, удалите число 1 и выведите A.</p>`,
+     ans:code("A.add(10)\nA.discard(1)   # или A.remove(1)\nprint(A)      # {2, 3, 4, 5, 10}"), prep:["add / discard","append","pop(1)"],
+     errs:[["A.append(10)","у множества нет append → AttributeError"],["A.pop(1)","pop() у множества без аргумента → TypeError"],["A[0] = 10","у множества нет индексов"]]},
+    {q:code("A = {2, 4, 6, 8, 10}")+`<p class="ask">Добавьте в A число 3, удалите число 10 и выведите A.</p>`,
+     ans:code("A.add(3)\nA.discard(10)  # или A.remove(10)\nprint(A)       # {2, 3, 4, 6, 8}"), prep:["add / discard","append","pop(10)"],
+     errs:[["A.append(3)","у множества нет append → AttributeError"],["A.pop(10)","pop() у множества без аргумента → TypeError"]]},
+    {q:code("A = set([3, 5, 3, 7, 5, 9])")+`<p class="ask">Добавьте в A число 1, удалите число 3 и выведите A.</p>`,
+     ans:code("A.add(1)\nA.remove(3)    # или A.discard(3)\nprint(A)       # {1, 5, 7, 9}"), prep:["add / remove","append","удалили только одну 3"],
+     errs:[["A.append(1)","у множества нет append → AttributeError"],["«надо удалить 3 два раза»","в множестве 3 встречается один раз"]]}]},
+  {id:"7а", pts:1, skill:"Словарь из списка и кортежа", goal:"8.2.1.6 Словари", v:[
+    {q:code('countries = ["Казахстан", "Франция", "Япония"]\ncapitals = ("Астана", "Париж", "Токио")')+`<p class="ask">Создайте словарь d (страна → столица), добавьте пару "Италия": "Рим" и выведите d.</p>`,
+     ans:code('d = dict(zip(countries, capitals))\nd["Италия"] = "Рим"\nprint(d)'), note:"Засчитывается и заполнение в цикле", prep:["zip","dict(a, b)","{countries: capitals}","append"],
+     errs:[["dict(countries, capitals)","dict() не принимает два списка → TypeError; нужен zip"],["d = {countries: capitals}","список не может быть ключом → TypeError"],['d.append("Италия", "Рим")',"у словаря нет append: пишем d[ключ] = значение"]]},
+    {q:code('fruits = ["яблоко", "банан", "груша"]\nprices = (350, 200, 400)')+`<p class="ask">Создайте словарь d (фрукт → цена), добавьте пару "киви": 500 и выведите d.</p>`,
+     ans:code('d = dict(zip(fruits, prices))\nd["киви"] = 500\nprint(d)'), note:"Засчитывается и заполнение в цикле", prep:["zip","dict(a, b)","append"],
+     errs:[["dict(fruits, prices)","dict() не принимает два списка → TypeError; нужен zip"],['d.add("киви", 500)',"у словаря нет add: пишем d[ключ] = значение"]]},
+    {q:code('subjects = ["математика", "физика", "информатика"]\nhours = (5, 3, 2)')+`<p class="ask">Создайте словарь d (предмет → часы), добавьте пару "химия": 2 и выведите d.</p>`,
+     ans:code('d = dict(zip(subjects, hours))\nd["химия"] = 2\nprint(d)'), note:"Засчитывается и заполнение в цикле", prep:["zip","dict(a, b)","append"],
+     errs:[["dict(subjects, hours)","dict() не принимает два списка → TypeError; нужен zip"],['d.append(…)',"у словаря нет append"]]}]},
+  {id:"7б", pts:1, skill:"Список пар → словарь", goal:"8.2.1.6 Словари", v:[
+    {q:code('students = [("Али", 85), ("Дана", 92), ("Ерлан", 78)]')+`<p class="ask">Преобразуйте список в словарь и выведите балл Даны.</p>`,
+     ans:code('d = dict(students)\nprint(d["Дана"])   # 92'), prep:["92","d[1]","d[Дана]"],
+     errs:[["print(d[1])","обращение по номеру: в словаре нужен ключ → KeyError"],["print(d[Дана])","без кавычек Python ищет переменную → NameError"]]},
+    {q:code('goods = [("ручка", 150), ("тетрадь", 300), ("линейка", 250)]')+`<p class="ask">Преобразуйте список в словарь и выведите цену тетради.</p>`,
+     ans:code('d = dict(goods)\nprint(d["тетрадь"])   # 300'), prep:["300","d[1]","без кавычек"],
+     errs:[["print(d[1])","обращение по номеру → KeyError"],["print(d[тетрадь])","без кавычек → NameError"]]},
+    {q:code('ages = [["Асель", 17], ["Нурлан", 16], ["Айжан", 18]]')+`<p class="ask">Преобразуйте список в словарь и выведите возраст Нурлана.</p>`,
+     ans:code('d = dict(ages)\nprint(d["Нурлан"])   # 16'), prep:["16","d[1]","без кавычек"],
+     errs:[["print(d[1])","обращение по номеру → KeyError"],["print(d[Нурлан])","без кавычек → NameError"]]}]},
+  {id:"8а", pts:1, skill:"Число различных элементов", goal:"8.2.1.5 Множества", v:[
+    {q:code("grades = [5, 4, 5, 3, 4, 5, 2]")+`<p class="ask">С помощью множества определите, сколько различных оценок в списке, и выведите это число.</p>`,
+     ans:code("print(len(set(grades)))   # 4"), prep:["4","7","{2, 3, 4, 5}"],
+     errs:[["7 — len(grades)","забыли set(): посчитали все элементы"],["print(set(grades))","вывели само множество, а нужно число"]]},
+    {q:code('colors = ["красный", "синий", "красный", "зелёный", "синий", "красный"]')+`<p class="ask">С помощью множества определите, сколько различных цветов в списке, и выведите это число.</p>`,
+     ans:code("print(len(set(colors)))   # 3"), prep:["3","6","множество"],
+     errs:[["6 — len(colors)","забыли set()"],["print(set(colors))","вывели множество, а не число"]]},
+    {q:code("tasks = [3, 7, 3, 9, 7, 3, 1]")+`<p class="ask">С помощью множества определите, сколько различных задач решено, и выведите это число.</p>`,
+     ans:code("print(len(set(tasks)))   # 4"), prep:["4","7","множество"],
+     errs:[["7 — len(tasks)","забыли set()"],["print(set(tasks))","вывели множество, а не число"]]}]},
+  {id:"8б", pts:2, long:true, skill:"Подсчёт повторений словарём", goal:"8.2.1.6 Словари", v:[
+    {q:code("grades = [5, 4, 5, 3, 4, 5, 2]")+`<p class="ask">Создайте словарь count (оценка → сколько раз встречается) и выведите его.</p>`,
+     ans:code("count = {}\nfor x in grades:\n    if x in count:\n        count[x] += 1\n    else:\n        count[x] = 1\nprint(count)   # {5: 3, 4: 2, 3: 1, 2: 1}"), note:"Засчитывается решение с count(); порядок пар не важен", prep:["{5: 3, 4: 2, 3: 1, 2: 1}","KeyError","все значения 1"],
+     errs:[["count[x] += 1 без проверки","первого ключа ещё нет → KeyError"],["{5: 1, 4: 1, 3: 1, 2: 1}","всегда писали count[x] = 1: значение перезаписывается"],["print внутри цикла","словарь печатается много раз"]]},
+    {q:code('colors = ["красный", "синий", "красный", "зелёный", "синий", "красный"]')+`<p class="ask">Создайте словарь count (цвет → сколько раз встречается) и выведите его.</p>`,
+     ans:code("count = {}\nfor x in colors:\n    if x in count:\n        count[x] += 1\n    else:\n        count[x] = 1\nprint(count)   # {'красный': 3, 'синий': 2, 'зелёный': 1}"), note:"Засчитывается решение с count(); порядок пар не важен", prep:["верный словарь","KeyError","все значения 1"],
+     errs:[["count[x] += 1 без проверки","первого ключа ещё нет → KeyError"],["все значения равны 1","всегда писали count[x] = 1"]]},
+    {q:code("tasks = [3, 7, 3, 9, 7, 3, 1]")+`<p class="ask">Создайте словарь count (номер задачи → сколько раз встречается) и выведите его.</p>`,
+     ans:code("count = {}\nfor x in tasks:\n    if x in count:\n        count[x] += 1\n    else:\n        count[x] = 1\nprint(count)   # {3: 3, 7: 2, 9: 1, 1: 1}"), note:"Засчитывается решение с count(); порядок пар не важен", prep:["{3: 3, 7: 2, 9: 1, 1: 1}","KeyError","все значения 1"],
+     errs:[["count[x] += 1 без проверки","первого ключа ещё нет → KeyError"],["{3: 1, 7: 1, 9: 1, 1: 1}","всегда писали count[x] = 1"]]}]}
+  ]
+};
+
+/* ---------- СОР «Множества и словари» (10 баллов), 2 варианта ---------- */
+const ask = `<p class="ask">Определите, что выведет программа.</p>`;
+const SMALL = {
+  key:"small", name:"Множества и словари", total:10, vars:["В1","В2"],
+  items:[
+  {id:"1", pts:2, skill:"Число элементов, проверка in", goal:"8.2.1.5 Множества", v:[
+    {q:code("nums = [4, 2, 7, 2, 4, 9, 7]\ns = set(nums)\nprint(len(s))\nprint(7 in s, 5 in s)")+ask, ans:code("4\nTrue False"), prep:["4 / True False","7"],
+     errs:[["7","посчитали длину списка, а не множества"],["True True / False True","in проверяет, есть ли элемент в множестве"]]},
+    {q:code("nums = [5, 1, 5, 8, 1, 3, 8, 5]\ns = set(nums)\nprint(len(s))\nprint(1 in s, 6 in s)")+ask, ans:code("4\nTrue False"), prep:["4 / True False","8"],
+     errs:[["8","посчитали длину списка, а не множества"],["True True","6 в списке нет"]]}]},
+  {id:"2", pts:2, skill:"| & − ^", goal:"8.2.1.5 Множества", v:[
+    {q:code("A = {1, 3, 5, 7, 9}\nB = {3, 6, 9, 12}\nprint(sorted(A | B))\nprint(sorted(A & B))\nprint(sorted(A - B))\nprint(sorted(A ^ B))")+ask,
+     ans:code("[1, 3, 5, 6, 7, 9, 12]\n[3, 9]\n[1, 5, 7]\n[1, 5, 6, 7, 12]"), note:"Балл за пару строк", prep:["верно","A - B = [6, 12]","A ^ B как A | B"],
+     errs:[["A - B → [6, 12]","вычли в обратную сторону"],["A ^ B → [1, 3, 5, 6, 7, 9, 12]","спутали симметрическую разность с объединением: ^ убирает общие"],["[1, 3, 3, 5, …]","в множестве нет повторов"]]},
+    {q:code("A = {2, 4, 6, 8, 10}\nB = {1, 2, 3, 4, 5}\nprint(sorted(A | B))\nprint(sorted(A & B))\nprint(sorted(B - A))\nprint(sorted(A ^ B))")+ask,
+     ans:code("[1, 2, 3, 4, 5, 6, 8, 10]\n[2, 4]\n[1, 3, 5]\n[1, 3, 5, 6, 8, 10]"), note:"Балл за пару строк", prep:["верно","B - A = [6, 8, 10]","A ^ B как A | B"],
+     errs:[["B - A → [6, 8, 10]","вычли в обратную сторону"],["A ^ B → объединение","^ убирает общие элементы 2 и 4"]]}]},
+  {id:"3", pts:1, skill:"add, discard, remove", goal:"8.2.1.5 Множества", v:[
+    {q:code('fruits = {"яблоко", "груша"}\nfruits.add("слива")\nfruits.add("груша")\nfruits.discard("киви")\nfruits.remove("яблоко")\nprint(len(fruits))\nprint(sorted(fruits))')+ask,
+     ans:code("2\n['груша', 'слива']"), prep:["2","3","Ошибка"],
+     errs:[["3","решили, что «груша» добавится второй раз"],["Ошибка (KeyError)","discard не даёт ошибку, если элемента нет; ошибку дал бы remove"]]},
+    {q:code('colors = {"красный", "синий"}\ncolors.add("зелёный")\ncolors.add("синий")\ncolors.discard("белый")\ncolors.remove("красный")\nprint(len(colors))\nprint(sorted(colors))')+ask,
+     ans:code("2\n['зелёный', 'синий']"), prep:["2","3","Ошибка"],
+     errs:[["3","решили, что «синий» добавится второй раз"],["Ошибка (KeyError)","discard не даёт ошибку, если элемента нет"]]}]},
+  {id:"4", pts:2, skill:"Ключ, get(), len, in", goal:"8.2.1.6 Словари", v:[
+    {q:code('capitals = {"Казахстан": "Астана", "Франция": "Париж", "Япония": "Токио"}\nprint(capitals["Франция"])\nprint(capitals.get("Италия", "нет данных"))\nprint(len(capitals), "Япония" in capitals)')+ask,
+     ans:code("Париж\nнет данных\n3 True"), prep:["верно","None","KeyError","6"],
+     errs:[["None","get() возвращает второй аргумент, если ключа нет"],["Ошибка KeyError","get() не вызывает ошибку, в отличие от capitals[\"Италия\"]"],["6","len считает пары, а не ключи и значения отдельно"]]},
+    {q:code('prices = {"хлеб": 150, "молоко": 320, "сыр": 900}\nprint(prices["молоко"])\nprint(prices.get("чай", 0))\nprint(len(prices), "сыр" in prices)')+ask,
+     ans:code("320\n0\n3 True"), prep:["верно","None","KeyError","6"],
+     errs:[["None","get() возвращает второй аргумент (0), если ключа нет"],["Ошибка KeyError","get() не вызывает ошибку"],["6","len считает пары"]]}]},
+  {id:"5", pts:2, skill:"Изменение словаря, pop()", goal:"8.2.1.6 Словари", v:[
+    {q:code('stock = {"ручка": 10, "тетрадь": 5}\nstock["тетрадь"] = 8\nstock["линейка"] = 3\nstock["ручка"] += 2\nx = stock.pop("тетрадь")\nprint(x)\nprint(stock)')+ask,
+     ans:code("8\n{'ручка': 12, 'линейка': 3}"), prep:["8","5","ручка 10","тетрадь осталась"],
+     errs:[["5","взяли старое значение: перед pop тетрадь уже равна 8"],["{'ручка': 10, …}","не учли += 2"],["{…, 'тетрадь': 8, …}","pop() удаляет пару из словаря"]]},
+    {q:code('ages = {"Асель": 15, "Нурлан": 14}\nages["Нурлан"] = 15\nages["Айжан"] = 13\nages["Асель"] += 1\ny = ages.pop("Нурлан")\nprint(y)\nprint(ages)')+ask,
+     ans:code("15\n{'Асель': 16, 'Айжан': 13}"), prep:["15","14","Асель 15","Нурлан остался"],
+     errs:[["14","взяли старое значение: перед pop Нурлану уже 15"],["{'Асель': 15, …}","не учли += 1"],["{…, 'Нурлан': 15, …}","pop() удаляет пару"]]}]},
+  {id:"6", pts:1, skill:"Перебор items() с условием", goal:"8.2.1.6 Словари", v:[
+    {q:code('scores = {"Али": 85, "Дана": 92, "Ерлан": 78, "Мира": 95}\ncount = 0\nfor name, score in scores.items():\n    if score >= 90:\n        count += 1\n        print(name)\nprint(count)')+ask,
+     ans:code("Дана\nМира\n2"), prep:["Дана / Мира / 2","92 / 95 / 2","… / 4","… / 187"],
+     errs:[["92 / 95","печатается name, а не score"],["4","count растёт только внутри if"],["187","это была бы сумма, а здесь count += 1"]]},
+    {q:code('temps = {"пн": 12, "вт": 18, "ср": 9, "чт": 21}\ntotal = 0\nfor day, t in temps.items():\n    if t > 10:\n        total += t\n        print(day)\nprint(total)')+ask,
+     ans:code("пн\nвт\nчт\n51"), prep:["пн / вт / чт / 51","60","12 / 18 / 21","3"],
+     errs:[["60","прибавили и 9: условие t > 10"],["12 / 18 / 21","печатается day, а не t"],["3","total — это сумма, а не количество"]]}]}
+  ]
+};
+const WORKS = {big:BIG, small:SMALL};
+
+/* ---------- state ---------- */
+const LS = "sor-razbor-v1";
+let S = {work:"big", idx:0, vsel:{}, tallies:{}, dur:90};
+try{ const s = JSON.parse(localStorage.getItem(LS)||"null"); if(s) S = Object.assign(S, s); }catch(e){}
+const save = () => { try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} };
+let ui = {showAns:false, showErr:false};
+let timer = {left:S.dur, running:false, h:null};
+
+const W = () => WORKS[S.work];
+const isSummary = () => S.idx >= W().items.length;
+const defVar = i => i % W().vars.length;         // чередуем варианты по умолчанию
+const curVar = () => { const it = W().items[S.idx]; const k = S.work+"|"+it.id; return (k in S.vsel) ? S.vsel[k] : defVar(S.idx); };
+const tkey = (id, v) => `${S.work}|${id}|${v}`;
+const rowsOf = (id, v) => S.tallies[tkey(id,v)] || (S.tallies[tkey(id,v)] = []);
+
+function itemStats(it){
+  let ok=0, all=0, marked=false;
+  W().vars.forEach((_,v)=>{ (S.tallies[tkey(it.id,v)]||[]).forEach(r=>{ all+=r.n; if(r.ok===true){ok+=r.n; marked=true} if(r.ok===false) marked=true; }); });
+  return {ok, all, pct: (all && marked) ? Math.round(ok*100/all) : null};
+}
+
+/* ---------- render ---------- */
+const $ = s => document.querySelector(s);
+function renderTop(){
+  $("#workSeg").innerHTML = Object.values(WORKS).map(w=>`<button type="button" data-work="${w.key}" aria-pressed="${S.work===w.key}">${w.name} · ${w.total} б.</button>`).join("");
+  const items = W().items;
+  $("#strip").innerHTML = items.map((it,i)=>{     return `<button type="button" class="chip" data-go="${i}" aria-current="${S.idx===i}">${it.id}</button>`; }).join("");
+  const cur = $("#strip [aria-current=true]"); if(cur) cur.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+
+function renderView(){
+  if(isSummary()) return renderSummary();
+  const it = W().items[S.idx], v = curVar(), d = it.v[v], rows = rowsOf(it.id, v);
+  const total = rows.reduce((a,r)=>a+r.n,0);
+  const max = Math.max(1, ...rows.map(r=>r.n));
+  const okN = rows.filter(r=>r.ok===true).reduce((a,r)=>a+r.n,0);
+  const anyMarked = rows.some(r=>r.ok!==null && r.ok!==undefined);
+  const mm = String(Math.floor(timer.left/60)), ss = String(timer.left%60).padStart(2,"0");
+
+  $("#view").innerHTML = `
+  <div class="main">
+    <section class="card" aria-label="Задание">
+      <div class="qhead">
+        <div class="qnum">${it.id}</div>
+        <div class="qmeta"><span class="skill">${it.skill}</span><span class="goal">${it.goal}</span></div>
+        <span class="pts">${it.pts} ${it.pts===1?"балл":"балла"}</span>
+        <div class="vsw"><span class="vlabel">Вариант</span><div class="seg" role="group" aria-label="Вариант">
+          ${W().vars.map((n,i)=>`<button type="button" data-var="${i}" aria-pressed="${i===v}">${n}</button>`).join("")}</div></div>
+      </div>
+      <div class="q">${d.q}</div>
+      <div class="reveal">
+        <div class="revbtns">
+          <button type="button" class="btn okb" id="ansBtn">${ui.showAns?"Скрыть ответ":"Показать верный ответ"}</button>
+        </div>
+        ${ui.showAns ? `<div class="answer"><h3>Верный ответ</h3>${d.ans}${d.note?`<div class="note">${esc(d.note)}</div>`:""}</div>`:""}
+      </div>
+    </section>
+
+  </div>
+  <div style="height:14px"></div>
+  <div class="nav">
+    <button type="button" class="btn" id="prevBtn" ${S.idx===0?"disabled":""}>← Назад</button>
+    <button type="button" class="btn primary" id="nextBtn" ${S.idx===W().items.length-1?"disabled":""}>Следующее →</button>
+  </div>`;
+}
+function plural(n){ const a=n%10,b=n%100; if(a===1&&b!==11) return "лист"; if(a>=2&&a<=4&&(b<12||b>14)) return "листа"; return "листов"; }
+
+function renderSummary(){
+  const items = W().items;
+  const colorFor = p => p===null ? "var(--line)" : p>=70 ? "var(--ok)" : p>=40 ? "var(--warn)" : "var(--bad)";
+  $("#view").innerHTML = `<section class="card summary">
+    <h2>Итог разбора: ${W().name}</h2>
+    <p>Доля верных ответов по каждому заданию, по всем вариантам. Считаются только ответы, отмеченные ✓ или ✗. Задания ниже 40% стоит дать на дом как работу над ошибками по другому варианту.</p>
+    <div class="tbl"><table>
+      <tr><th>№</th><th>Умение</th><th>Листов</th><th>Верно</th><th style="width:30%">Доля</th></tr>
+      ${items.map((it,i)=>{const s=itemStats(it); return `<tr>
+        <td><button type="button" class="chip" data-go="${i}">${it.id}</button></td><td>${it.skill}</td>
+        <td>${s.all||"—"}</td><td>${s.pct===null?"—":s.pct+"%"}</td>
+        <td><div class="meter"><i style="width:${s.pct??0}%;background:${colorFor(s.pct)}"></i></div></td></tr>`}).join("")}
+    </table></div>
+    <div style="height:14px"></div>
+    <div class="revbtns"><button type="button" class="btn" id="prevBtn">← К последнему заданию</button>
+    <button type="button" class="btn badb" id="resetAll">Очистить все ответы этой работы</button><span id="resetAsk"></span></div>
+  </section>`;
+}
+
+function render(){ renderTop(); renderView(); }
+
+/* ---------- timer & overlay ---------- */
+function tick(){
+  timer.left--;
+  const cl=$("#clock"), b=$("#tbar");
+  if(cl){ cl.textContent = `${Math.floor(timer.left/60)}:${String(timer.left%60).padStart(2,"0")}`; cl.classList.toggle("low", timer.left<=10); }
+  if(b) b.style.width = Math.round(timer.left*100/S.dur)+"%";
+  if(timer.left<=0){ stopTimer(); timer.left=S.dur; showCountdown(); }
+}
+function startTimer(){ if(timer.left<=0) timer.left=S.dur; timer.running=true; clearInterval(timer.h); timer.h=setInterval(tick,1000); renderView(); }
+function stopTimer(){ timer.running=false; clearInterval(timer.h); if(!isSummary()) renderView(); }
+let actx=null;
+function beep(f,d){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(), g=actx.createGain();
+  o.frequency.value=f; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(.15,actx.currentTime); g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d); o.start(); o.stop(actx.currentTime+d);}catch(e){} }
+function showCountdown(){
+  if(timer.running) stopTimer();
+  const ov=$("#overlay"), n=$("#ovNum"), sub=$("#ovSub"); ov.hidden=false;
+  const seq=[["3","Приготовились…"],["2","Ответ на листе"],["1","Без подсказок"],["Показали!","Поднимите листы"]];
+  let i=0; const step=()=>{ n.textContent=seq[i][0]; n.className="big"+(i===3?" word":""); sub.textContent=seq[i][1];
+    beep(i===3?880:520, i===3?.45:.15); i++; if(i<seq.length) setTimeout(step,800); else setTimeout(()=>{ov.hidden=true;},1600); };
+  step();
+}
+
+/* ---------- events ---------- */
+function go(i){ S.idx=Math.max(0,Math.min(i,W().items.length-1)); ui={showAns:false,showErr:false}; save(); render(); }
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  const ds=t.dataset;
+  if(ds.work){ S.work=ds.work; S.idx=0; ui={showAns:false,showErr:false}; save(); return render(); }
+  if(ds.go!==undefined) return go(+ds.go);
+  if(ds.var!==undefined){ const it=W().items[S.idx]; S.vsel[S.work+"|"+it.id]=+ds.var; ui={showAns:false,showErr:false}; save(); return render(); }
+  if(ds.dur){ S.dur=+ds.dur; timer.left=S.dur; save(); return renderView(); }
+  const it = isSummary()?null:W().items[S.idx]; const rows = it?rowsOf(it.id,curVar()):null;
+  if(ds.inc!==undefined){ rows[+ds.inc].n++; save(); return render(); }
+  if(ds.dec!==undefined){ rows[+ds.dec].n=Math.max(0,rows[+ds.dec].n-1); save(); return render(); }
+  if(ds.ok!==undefined){ const r=rows[+ds.ok]; r.ok = r.ok===true?null:true; save(); return render(); }
+  if(ds.bad!==undefined){ const r=rows[+ds.bad]; r.ok = r.ok===false?null:false; save(); return render(); }
+  if(ds.del!==undefined){ rows.splice(+ds.del,1); save(); return render(); }
+  if(ds.prep){ addAnswer(ds.prep); return; }
+  switch(t.id){
+    case "ansBtn": ui.showAns=!ui.showAns; return renderView();
+    case "errBtn": ui.showErr=!ui.showErr; return renderView();
+    case "tBtn": return timer.running?stopTimer():startTimer();
+    case "showBtn": return showCountdown();
+    case "prevBtn": return go(S.idx-1);
+    case "nextBtn": return go(S.idx+1);
+    case "clearBtn": S.tallies[tkey(it.id,curVar())]=[]; save(); return render();
+    case "resetAll":
+      $("#resetAsk").innerHTML=`<button type="button" class="btn badb" id="resetYes">Да, очистить</button>`; return;
+    case "resetYes": Object.keys(S.tallies).forEach(k=>{ if(k.startsWith(S.work+"|")) delete S.tallies[k]; }); save(); return render();
+    case "fsBtn": try{ document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}); }catch(err){} return;
+  }
+});
+function addAnswer(txt){
+  txt=String(txt).trim(); if(!txt||isSummary()) return;
+  const it=W().items[S.idx], rows=rowsOf(it.id,curVar());
+  const ex=rows.find(r=>r.t.toLowerCase().replace(/\s+/g," ")===txt.toLowerCase().replace(/\s+/g," "));
+  if(ex) ex.n++; else rows.push({t:txt,n:1,ok:null});
+  save(); render(); const inp=$("#addInput"); if(inp) inp.focus();
+}
+document.addEventListener("submit",e=>{ if(e.target.id==="addForm"){ e.preventDefault(); addAnswer($("#addInput").value); }});
+document.addEventListener("keydown",e=>{
+  if(e.target.closest("input,textarea")) return;
+  const k=e.key.toLowerCase();
+  if(e.key==="ArrowRight") go(S.idx+1);
+  else if(e.key==="ArrowLeft") go(S.idx-1);
+  else if(isSummary()) return;
+  else if(k==="о"||k==="j"){ ui.showAns=!ui.showAns; renderView(); }
+});
+
+document.addEventListener("toggle",e=>{ if(e.target.classList&&e.target.classList.contains("prep")) ui.prepOpen=e.target.open; },true);
+if(S.idx>=W().items.length) S.idx=0;
+render();
+</script>
