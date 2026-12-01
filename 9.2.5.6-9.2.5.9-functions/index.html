@@ -1,0 +1,943 @@
+<title>Функциялар мен процедуралар</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column with a sticky section bar; code and scope "frames" are the only boxed objects.
+   Colour carries meaning: amber = global scope, teal = local scope. */
+:root {
+  --paper: #f2f5f8;
+  --surface: #ffffff;
+  --ink: #15243a;
+  --muted: #56657a;
+  --line: #d5dde7;
+  --accent: #1f5fa8;
+  --accent-soft: #e2ecf8;
+  --global: #a65d00;
+  --global-soft: #fdf0dc;
+  --local: #0b7a68;
+  --local-soft: #dcf4ef;
+  --ok: #1d7a3a;
+  --ok-soft: #e1f4e6;
+  --bad: #b3261e;
+  --bad-soft: #fbe5e3;
+  --code-bg: #f7f9fc;
+  --kw: #8a2c9e;
+  --str: #2f7a1f;
+  --num: #b4530b;
+  --fn: #1f5fa8;
+  --com: #7b8798;
+  --f-display: "Unbounded", "Segoe UI", Arial, sans-serif;
+  --f-body: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1622; --surface: #172131; --ink: #e5ebf3; --muted: #9aa8bb; --line: #2b384b;
+    --accent: #7fb2f0; --accent-soft: #1c2d45;
+    --global: #f0b25e; --global-soft: #3a2a12; --local: #5fd3bd; --local-soft: #123630;
+    --ok: #6fd18c; --ok-soft: #153422; --bad: #ff8a80; --bad-soft: #3d1a18;
+    --code-bg: #111a27; --kw: #d39bf0; --str: #9bd67f; --num: #f5a65b; --fn: #7fb2f0; --com: #7d8a9c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1622; --surface: #172131; --ink: #e5ebf3; --muted: #9aa8bb; --line: #2b384b;
+  --accent: #7fb2f0; --accent-soft: #1c2d45;
+  --global: #f0b25e; --global-soft: #3a2a12; --local: #5fd3bd; --local-soft: #123630;
+  --ok: #6fd18c; --ok-soft: #153422; --bad: #ff8a80; --bad-soft: #3d1a18;
+  --code-bg: #111a27; --kw: #d39bf0; --str: #9bd67f; --num: #f5a65b; --fn: #7fb2f0; --com: #7d8a9c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--f-body); font-size: 16px; line-height: 1.6;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap {
+  max-width: 960px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; line-height: 1.25; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4.5vw, 2.6rem); font-weight: 700; }
+h2 { font-size: clamp(1.25rem, 3vw, 1.6rem); font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 500; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--f-mono); font-size: .92em; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Header */
+header.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+header.top .wrap { padding-block: 2.2rem 1.8rem; display: grid; gap: 1.2rem; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.lede { color: var(--muted); font-size: 1.05rem; }
+.objectives { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .75rem; }
+.obj { display: grid; gap: .25rem; padding: .8rem .9rem; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); text-decoration: none; color: var(--ink); }
+.obj:hover { border-color: var(--accent); }
+.obj .code { font-family: var(--f-mono); font-size: .8rem; color: var(--accent); font-weight: 600; }
+.obj span:last-child { font-size: .92rem; line-height: 1.4; }
+
+/* Sticky nav */
+nav.sections { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+nav.sections .wrap { display: flex; gap: .3rem; overflow-x: auto; padding-block: .45rem; scrollbar-width: thin; }
+nav.sections a { flex: none; text-decoration: none; color: var(--muted); font-size: .88rem; font-weight: 600; padding: .35rem .7rem; border-radius: 999px; white-space: nowrap; }
+nav.sections a:hover, nav.sections a.active { background: var(--accent-soft); color: var(--accent); }
+
+main .wrap { display: grid; gap: 3.5rem; padding-block: 2.5rem 4rem; }
+section { display: grid; gap: 1.1rem; scroll-margin-top: 4rem; min-width: 0; }
+.sec-head { display: grid; gap: .35rem; }
+.tag { font-family: var(--f-mono); font-size: .8rem; color: var(--accent); font-weight: 600; }
+
+/* Code blocks */
+pre.code {
+  margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: .9rem 1rem; overflow-x: auto; font-family: var(--f-mono); font-size: .9rem; line-height: 1.55;
+}
+.t-kw { color: var(--kw); font-weight: 600; }
+.t-str { color: var(--str); }
+.t-num { color: var(--num); }
+.t-fn { color: var(--fn); }
+.t-com { color: var(--com); font-style: italic; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.cols > * { min-width: 0; }
+.col { display: grid; gap: .6rem; align-content: start; }
+.label { font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; color: var(--muted); }
+
+/* Callouts */
+.note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: .75rem 1rem; border-radius: 0 8px 8px 0; }
+.note.warn { border-color: var(--global); background: var(--global-soft); }
+.note p + p { margin-top: .4rem; }
+
+/* Tables */
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .94rem; }
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--paper); }
+tr:last-child td { border-bottom: 0; }
+
+/* Standard function explorer */
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chip { font-family: var(--f-mono); font-size: .88rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: .3rem .65rem; border-radius: 6px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.explorer { display: grid; gap: .7rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.result-line { font-family: var(--f-mono); font-size: .9rem; color: var(--muted); }
+.result-line b { color: var(--ink); }
+
+/* Scope visualiser */
+.viz { display: grid; gap: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.viz-tabs { display: flex; flex-wrap: wrap; gap: .4rem; }
+.viz-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; }
+@media (max-width: 720px) { .viz-body { grid-template-columns: 1fr; } }
+.lines { margin: 0; padding: .5rem 0; list-style: none; background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; font-family: var(--f-mono); font-size: .88rem; overflow-x: auto; }
+.lines li { display: flex; gap: .8rem; padding: .1rem .8rem; white-space: pre; border-left: 3px solid transparent; }
+.lines li .n { color: var(--com); width: 1.2rem; text-align: right; flex: none; user-select: none; }
+.lines li.cur { background: var(--accent-soft); border-left-color: var(--accent); }
+.frames { display: grid; gap: .7rem; align-content: start; }
+.frame { border: 1.5px solid; border-radius: 10px; padding: .6rem .75rem; display: grid; gap: .45rem; }
+.frame.g { border-color: var(--global); background: var(--global-soft); }
+.frame.l { border-color: var(--local); background: var(--local-soft); }
+.frame.gone { opacity: .45; border-style: dashed; }
+.frame h4 { margin: 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; }
+.frame.g h4 { color: var(--global); }
+.frame.l h4 { color: var(--local); }
+.vars { display: flex; flex-wrap: wrap; gap: .35rem; min-height: 1.9rem; }
+.var { font-family: var(--f-mono); font-size: .86rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: .15rem .5rem; }
+.var.changed { outline: 2px solid var(--accent); }
+.empty { font-size: .85rem; color: var(--muted); font-style: italic; }
+.stdout { font-family: var(--f-mono); font-size: .88rem; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: .4rem .7rem; min-height: 2rem; white-space: pre-wrap; }
+.viz-explain { min-height: 3.2rem; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.step-count { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+button.btn {
+  font: 600 .92rem var(--f-body); border-radius: 8px; padding: .5rem .95rem; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: var(--surface);
+}
+button.btn.ghost { background: transparent; color: var(--accent); }
+button.btn:disabled { opacity: .45; cursor: not-allowed; }
+.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .88rem; color: var(--muted); }
+.legend span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
+.legend .lg::before { background: var(--global); }
+.legend .ll::before { background: var(--local); }
+
+/* Efficiency demo */
+.eff { display: grid; gap: .8rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.eff-row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.eff input[type="number"] { width: 9rem; }
+.bars { display: grid; gap: .5rem; }
+.bar { display: grid; grid-template-columns: 11rem 1fr; gap: .6rem; align-items: center; font-size: .9rem; }
+@media (max-width: 520px) { .bar { grid-template-columns: 1fr; gap: .2rem; } }
+.bar-track { background: var(--paper); border-radius: 6px; height: 1.6rem; position: relative; overflow: hidden; border: 1px solid var(--line); }
+.bar-fill { height: 100%; border-radius: 5px; transition: width .4s; }
+.bar-fill.slow { background: var(--global); }
+.bar-fill.fast { background: var(--local); }
+.bar-val { position: absolute; inset: 0 .5rem 0 auto; display: flex; align-items: center; font-family: var(--f-mono); font-size: .82rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+
+input[type="number"], input[type="text"], textarea {
+  font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .45rem .6rem;
+}
+
+/* Practice */
+.task-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+.task-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: .45rem .75rem; cursor: pointer; font: 600 .88rem var(--f-body); display: inline-flex; gap: .4rem; align-items: center; }
+.task-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.task-btn .dot { width: .55rem; height: .55rem; border-radius: 50%; background: var(--line); }
+.task-btn.done .dot { background: var(--ok); }
+.ide { display: grid; gap: .8rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.ide textarea#editor {
+  width: 100%; min-height: 16rem; resize: vertical; font-family: var(--f-mono); font-size: .9rem; line-height: 1.55;
+  background: var(--code-bg); tab-size: 4; white-space: pre; overflow-x: auto;
+}
+.ide-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .8rem; }
+@media (max-width: 720px) { .ide-out { grid-template-columns: 1fr; } }
+.console { font-family: var(--f-mono); font-size: .86rem; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: .6rem .75rem; min-height: 6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.console .err { color: var(--bad); }
+.console .hint { color: var(--global); font-family: var(--f-body); }
+.tests { display: grid; gap: .35rem; align-content: start; }
+.test { font-size: .86rem; display: grid; grid-template-columns: 1.4rem 1fr; gap: .3rem; padding: .3rem .5rem; border-radius: 6px; }
+.test.ok { background: var(--ok-soft); }
+.test.no { background: var(--bad-soft); }
+.test .ic { font-weight: 700; }
+.test.ok .ic { color: var(--ok); }
+.test.no .ic { color: var(--bad); }
+.test code { overflow-wrap: anywhere; }
+.status { font-weight: 600; }
+.status.ok { color: var(--ok); }
+.status.no { color: var(--bad); }
+textarea#stdin { width: 100%; min-height: 2.6rem; font-family: var(--f-mono); font-size: .86rem; }
+details.sol summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details.sol pre { margin-top: .6rem; }
+
+/* Quiz */
+.quiz { display: grid; gap: 1rem; }
+.q { border: 1px solid var(--line); border-radius: 12px; padding: 1rem; background: var(--surface); display: grid; gap: .6rem; }
+.q-title { font-weight: 600; }
+.q-title .qn { font-family: var(--f-mono); color: var(--accent); margin-right: .4rem; }
+.opts { display: grid; gap: .4rem; }
+.opt { text-align: left; font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; background: var(--paper); padding: .5rem .75rem; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; }
+.opt.right { background: var(--ok-soft); border-color: var(--ok); }
+.opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.explain { font-size: .92rem; color: var(--muted); }
+.score { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: 1rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.score b { font-family: var(--f-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+
+.criteria { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.criteria li { display: grid; grid-template-columns: auto 1fr; gap: .7rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.criteria label { display: contents; cursor: pointer; }
+.criteria input { width: 1.1rem; height: 1.1rem; margin-top: .2rem; accent-color: var(--ok); }
+
+footer .wrap { padding-block: 1.5rem 2.5rem; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Информатика · 9-сынып · Python</div>
+    <h1>Функциялар мен процедуралар</h1>
+    <p class="lede">Кіші бағдарламаларды жазу, шақыру және ажырату. Айнымалылардың көріну аймағы. Көмекші алгоритмдер арқылы тиімді бағдарлама құру.</p>
+    <div class="objectives">
+      <a class="obj" href="#scope"><span class="code">9.2.5.6</span><span>Жергілікті және ғаламдық айнымалылар арасындағы айырмашылықты түсіндіру</span></a>
+      <a class="obj" href="#standard"><span class="code">9.2.5.7</span><span>Бағдарламада стандартты және пайдаланушы функцияларын қолдану</span></a>
+      <a class="obj" href="#subprograms"><span class="code">9.2.5.8</span><span>Кіші бағдарламалардың түрлерін (функциялар мен рәсімдерді) ажырату</span></a>
+      <a class="obj" href="#helpers"><span class="code">9.2.5.9</span><span>Көмекші алгоритмдерді қамтитын тиімді алгоритмдерді жазу</span></a>
+    </div>
+  </div>
+</header>
+
+<nav class="sections" aria-label="Бөлімдер">
+  <div class="wrap">
+    <a href="#subprograms">1. Кіші бағдарламалар</a>
+    <a href="#standard">2. Стандартты функциялар</a>
+    <a href="#scope">3. Көріну аймағы</a>
+    <a href="#helpers">4. Көмекші алгоритмдер</a>
+    <a href="#practice">5. Практикум</a>
+    <a href="#quiz">6. Тест</a>
+    <a href="#reflection">7. Рефлексия</a>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+
+<!-- 1 -->
+<section id="subprograms">
+  <div class="sec-head">
+    <span class="tag">9.2.5.8</span>
+    <h2>Кіші бағдарлама: функция және процедура</h2>
+  </div>
+  <p><b>Кіші бағдарлама</b> – белгілі бір міндетті орындайтын, атауы бар бағдарлама бөлігі. Оны бір рет сипаттайды, ал қажет кезде атауы арқылы <b>шақырады</b>. Python тілінде кез келген кіші бағдарлама <code>def</code> кілт сөзімен сипатталады.</p>
+  <pre class="code" data-hl>def атауы(параметр1, параметр2):
+    # кіші бағдарламаның денесі (4 бос орын шегініспен)
+    ...
+    return нәтиже   # тек функцияда</pre>
+  <p>Кіші бағдарламалардың екі түрі бар. Олардың айырмашылығы – шақырылғаннан кейін нәтиже <b>қайтара ма</b>, жоқ па.</p>
+
+  <div class="cols">
+    <div class="col">
+      <span class="label">Функция</span>
+      <p>Есептеу жүргізеді және <code>return</code> арқылы бір мәнді <b>қайтарады</b>. Шақыруды өрнектің ішінде қолдануға болады.</p>
+      <pre class="code" data-hl>def area(a, b):
+    return a * b
+
+s = area(3, 4) + 10   # s = 22
+print(area(5, 2))     # 10</pre>
+    </div>
+    <div class="col">
+      <span class="label">Процедура (рәсім)</span>
+      <p>Әрекет орындайды: экранға шығарады, тізімді өзгертеді. Мән <b>қайтармайды</b>. Python-да мұндай функция <code>None</code> қайтарады.</p>
+      <pre class="code" data-hl>def greet(name):
+    print("Сәлем,", name)
+
+greet("Айгерім")      # Сәлем, Айгерім
+r = greet("Нұр")      # r = None</pre>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Белгі</th><th>Функция</th><th>Процедура</th></tr></thead>
+      <tbody>
+        <tr><td>Мақсаты</td><td>Мәнді есептеу</td><td>Әрекетті орындау</td></tr>
+        <tr><td><code>return мән</code></td><td>Міндетті</td><td>Жоқ (немесе бос <code>return</code>)</td></tr>
+        <tr><td>Шақыру тәсілі</td><td>Өрнекте: <code>x = f(a)</code>, <code>print(f(a))</code></td><td>Жеке оператор: <code>p(a)</code></td></tr>
+        <tr><td>Python қайтаратын мән</td><td><code>return</code> кейінгі мән</td><td><code>None</code></td></tr>
+        <tr><td>Мысалдар</td><td><code>area()</code>, <code>is_even()</code>, <code>len()</code></td><td><code>greet()</code>, <code>draw_line()</code>, <code>print()</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+      <span class="label">Параметр мен аргумент</span>
+      <p><b>Формалды параметр</b> – сипаттамадағы айнымалы (<code>def area(a, b)</code> ішіндегі <code>a</code>, <code>b</code>). <b>Нақты аргумент</b> – шақыру кезінде берілетін мән (<code>area(3, 4)</code> ішіндегі <code>3</code>, <code>4</code>). Шақыру кезінде аргументтер параметрлерге ретімен меншіктеледі.</p>
+    </div>
+    <div class="col">
+      <span class="label">Неге кіші бағдарлама керек?</span>
+      <p>Бір кодты бірнеше рет қайталап жазбау; үлкен есепті шағын бөліктерге бөлу (декомпозиция); қатені бір жерде түзету; бағдарламаны оқуға жеңілдету.</p>
+    </div>
+  </div>
+  <div class="note"><p><b>Тексеріп көр:</b> <code>print(greet("Нұр"))</code> не шығарады? Алдымен «Сәлем, Нұр», содан кейін <code>None</code>, себебі процедура мән қайтармайды.</p></div>
+</section>
+
+<!-- 2 -->
+<section id="standard">
+  <div class="sec-head">
+    <span class="tag">9.2.5.7</span>
+    <h2>Стандартты және пайдаланушы функциялары</h2>
+  </div>
+  <p><b>Стандартты (кірістірілген) функциялар</b> тілдің өзінде дайын тұр, оларды сипаттамай-ақ шақыруға болады. Кейбірі модульде орналасқан, мысалы <code>math</code> модулін алдымен <code>import math</code> арқылы қосу керек. <b>Пайдаланушы функциясын</b> бағдарламашы өзі <code>def</code> арқылы жазады.</p>
+
+  <div class="explorer">
+    <span class="label">Функцияны таңда</span>
+    <div class="chips" id="std-chips"></div>
+    <pre class="code" id="std-code"></pre>
+    <div class="result-line" id="std-result"></div>
+    <p id="std-desc"></p>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+      <span class="label">Стандартты функцияларды пайдалану</span>
+      <pre class="code" data-hl>import math
+
+a = float(input("a = "))
+b = float(input("b = "))
+c = math.sqrt(a ** 2 + b ** 2)
+print("Гипотенуза:", round(c, 2))</pre>
+    </div>
+    <div class="col">
+      <span class="label">Өз функцияңды жазу</span>
+      <pre class="code" data-hl>import math
+
+def hypotenuse(a, b):
+    return round(math.sqrt(a ** 2 + b ** 2), 2)
+
+print(hypotenuse(3, 4))    # 5.0
+print(hypotenuse(6, 8))    # 10.0</pre>
+    </div>
+  </div>
+  <div class="note"><p>Пайдаланушы функциясының ішінде стандартты функцияларды шақыруға болады. Оң жақтағы <code>hypotenuse()</code> функциясы <code>math.sqrt()</code> мен <code>round()</code> функцияларын пайдаланады, ал өзі бағдарламада бірнеше рет шақырылады.</p></div>
+</section>
+
+<!-- 3 -->
+<section id="scope">
+  <div class="sec-head">
+    <span class="tag">9.2.5.6</span>
+    <h2>Жергілікті және ғаламдық айнымалылар</h2>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <span class="label" style="color:var(--global)">Ғаламдық айнымалы</span>
+      <p>Негізгі бағдарламада, кез келген функциядан тыс құрылады. Бағдарламаның барлық жерінде көрінеді, функцияның ішінен <b>оқуға</b> болады. Бағдарлама аяқталғанша сақталады.</p>
+    </div>
+    <div class="col">
+      <span class="label" style="color:var(--local)">Жергілікті айнымалы</span>
+      <p>Функцияның ішінде құрылады (параметрлер де жергілікті). Тек сол функцияның ішінде көрінеді. Функция шақырылғанда пайда болады, жұмысын аяқтағанда жойылады.</p>
+    </div>
+  </div>
+  <p>Айнымалы көрінетін бағдарлама бөлігі оның <b>көріну аймағы</b> (scope) деп аталады. Төмендегі визуализатордан бағдарламаны қадамдап орында және айнымалылардың қай аймақта пайда болатынын бақыла.</p>
+
+  <div class="viz">
+    <div class="viz-tabs" id="viz-tabs" role="group" aria-label="Мысалды таңдау"></div>
+    <div class="legend"><span class="lg">Ғаламдық аймақ</span><span class="ll">Жергілікті аймақ (функция ішінде)</span></div>
+    <div class="viz-body">
+      <ol class="lines" id="viz-lines"></ol>
+      <div class="frames" id="viz-frames"></div>
+    </div>
+    <div>
+      <span class="label">Экранға шығару</span>
+      <div class="stdout" id="viz-out"></div>
+    </div>
+    <p class="viz-explain" id="viz-explain"></p>
+    <div class="controls">
+      <button class="btn ghost" id="viz-prev" type="button">← Артқа</button>
+      <button class="btn" id="viz-next" type="button">Келесі қадам →</button>
+      <button class="btn ghost" id="viz-reset" type="button">Басынан</button>
+      <span class="step-count" id="viz-count"></span>
+    </div>
+  </div>
+
+  <div class="note warn">
+    <p><b>Жиі кездесетін қате.</b> Функция ішінде ғаламдық айнымалыға жаңа мән меншіктесең, Python оны жергілікті айнымалы деп санайды. Сондықтан <code>score = score + 1</code> жолы <code>UnboundLocalError</code> қатесін береді: жергілікті <code>score</code> әлі мән алмаған.</p>
+    <p>Шешімі: <code>global score</code> деп жариялау немесе (дұрысырақ) мәнді параметр арқылы беріп, нәтижені <code>return</code> арқылы қайтару.</p>
+  </div>
+  <div class="cols">
+    <div class="col">
+      <span class="label">global арқылы</span>
+      <pre class="code" data-hl>score = 0
+
+def add_points(p):
+    global score
+    score = score + p
+
+add_points(5)
+print(score)   # 5</pre>
+    </div>
+    <div class="col">
+      <span class="label">return арқылы (ұсынылады)</span>
+      <pre class="code" data-hl>def add_points(score, p):
+    return score + p
+
+score = 0
+score = add_points(score, 5)
+print(score)   # 5</pre>
+    </div>
+  </div>
+  <p>Ғаламдық айнымалыларды функция ішінде өзгерту бағдарламаны түсінуді қиындатады: кез келген функция мәнді байқатпай өзгертуі мүмкін. Сондықтан деректерді параметрлер арқылы беріп, нәтижені қайтарған жөн.</p>
+</section>
+
+<!-- 4 -->
+<section id="helpers">
+  <div class="sec-head">
+    <span class="tag">9.2.5.9</span>
+    <h2>Көмекші алгоритмдер және тиімділік</h2>
+  </div>
+  <p><b>Көмекші алгоритм</b> – басқа алгоритмнің ішінен шақырылатын, жеке шағын есепті шешетін кіші бағдарлама. Есепті бөліктерге бөлгенде әр бөлік жеке функцияға айналады, ал негізгі бағдарлама оларды тек шақырады.</p>
+  <div class="cols">
+    <div class="col">
+      <span class="label">Есеп: [a; b] аралығындағы жай сандар</span>
+      <pre class="code" data-hl>def is_prime(n):            # көмекші алгоритм
+    if n &lt; 2:
+        return False
+    d = 2
+    while d * d &lt;= n:        # тек √n-ге дейін
+        if n % d == 0:
+            return False
+        d += 1
+    return True
+
+def primes_between(a, b):   # негізгі алгоритм
+    result = []
+    for k in range(a, b + 1):
+        if is_prime(k):
+            result.append(k)
+    return result
+
+print(primes_between(10, 30))
+# [11, 13, 17, 19, 23, 29]</pre>
+    </div>
+    <div class="col">
+      <span class="label">Не ұтамыз?</span>
+      <p><code>is_prime()</code> бір рет жазылып, бірнеше рет шақырылады. Оны басқа есептерде де (егіз жай сандар, жай көбейткіштер) өзгертпей қолдануға болады.</p>
+      <p>Көмекші функцияны жеке тексеруге болады: <code>is_prime(97)</code> мәні <code>True</code> болса, негізгі алгоритмдегі қатені басқа жерден іздейміз.</p>
+      <p>Тиімділікті бір жерде жақсартамыз. Бөлгішті <code>n - 1</code>-ге дейін емес, <code>√n</code>-ге дейін тексерсек, <code>is_prime()</code> шақыратын барлық алгоритм бірден жылдамдайды.</p>
+    </div>
+  </div>
+
+  <div class="eff">
+    <span class="label">Тексерулер санын салыстыр</span>
+    <div class="eff-row">
+      <label for="eff-n">n санының ең нашар жағдайы (жай сан):</label>
+      <input type="number" id="eff-n" value="10007" min="2" max="100000000">
+    </div>
+    <div class="bars">
+      <div class="bar"><span>d = 2 … n−1</span><div class="bar-track"><div class="bar-fill slow" id="eff-slow"></div><span class="bar-val" id="eff-slow-v"></span></div></div>
+      <div class="bar"><span>d = 2 … √n</span><div class="bar-track"><div class="bar-fill fast" id="eff-fast"></div><span class="bar-val" id="eff-fast-v"></span></div></div>
+    </div>
+    <p class="explain" id="eff-text"></p>
+  </div>
+
+  <div class="cols">
+    <div class="col">
+      <span class="label">Тағы бір мысал: бөлшекті қысқарту</span>
+      <pre class="code" data-hl>def gcd(a, b):               # ЕҮОБ, Евклид алгоритмі
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+def reduce_fraction(a, b):
+    g = gcd(a, b)
+    return a // g, b // g
+
+print(reduce_fraction(12, 18))   # (2, 3)</pre>
+    </div>
+    <div class="col">
+      <span class="label">Тиімді алгоритм жазу ережелері</span>
+      <p>1) Әр функция бір ғана міндет атқарсын. 2) Атауы не істейтінін айтсын: <code>is_prime</code>, <code>gcd</code>. 3) Деректер параметр арқылы кіріп, нәтиже <code>return</code> арқылы шықсын. 4) Қайталанатын код көмекші функцияға шығарылсын. 5) Артық есептеулерден аулақ бол: Евклид алгоритмі ЕҮОБ-ты барлық бөлгіштерді тексермей-ақ табады.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="practice">
+  <div class="sec-head">
+    <span class="tag">9.2.5.6 – 9.2.5.9</span>
+    <h2>Практикум: кодты жаз да тексер</h2>
+  </div>
+  <p>Тапсырманы таңда, кодты редакторда жаз. «Іске қосу» бағдарламаны орындайды, «Тексеру» автоматты тесттерді жүргізеді. Код браузердің ішінде орындалады, ештеңе орнатудың қажеті жоқ.</p>
+  <div class="task-list" id="task-list" role="group" aria-label="Тапсырмалар"></div>
+  <div class="ide">
+    <div>
+      <h3 id="task-title"></h3>
+      <p id="task-text" style="margin-top:.4rem"></p>
+    </div>
+    <label class="label" for="editor">Код</label>
+    <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+    <details>
+      <summary class="label" style="cursor:pointer">Енгізу деректері (input() үшін, әр мән жаңа жолда)</summary>
+      <textarea id="stdin" spellcheck="false" style="margin-top:.4rem"></textarea>
+    </details>
+    <div class="controls">
+      <button class="btn" id="run" type="button">▶ Іске қосу</button>
+      <button class="btn" id="check" type="button">✓ Тексеру</button>
+      <button class="btn ghost" id="reset-code" type="button">Бастапқы код</button>
+      <span class="status" id="status" role="status"></span>
+    </div>
+    <div class="ide-out">
+      <div>
+        <span class="label">Нәтиже</span>
+        <div class="console" id="console" aria-live="polite"></div>
+      </div>
+      <div>
+        <span class="label">Тесттер</span>
+        <div class="tests" id="tests"><span class="empty">«Тексеру» батырмасын бас.</span></div>
+      </div>
+    </div>
+    <details class="sol" id="sol"><summary>Үлгі шешімді көрсету</summary><pre class="code" id="sol-code"></pre></details>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="quiz">
+  <div class="sec-head">
+    <span class="tag">Өзін-өзі тексеру</span>
+    <h2>Тест</h2>
+  </div>
+  <p>Әр сұраққа бір жауап таңда. Жауап бірден тексеріліп, түсіндірме шығады.</p>
+  <div class="quiz" id="quiz-box"></div>
+  <div class="score">
+    <span>Нәтиже: <b id="score">0 / 0</b></span>
+    <span class="explain" id="score-text"></span>
+    <button class="btn ghost" id="quiz-reset" type="button">Қайта бастау</button>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="reflection">
+  <div class="sec-head">
+    <span class="tag">Бағалау критерийлері</span>
+    <h2>Рефлексия: мен білемін және істей аламын</h2>
+  </div>
+  <ul class="criteria" id="criteria">
+    <li><label><input type="checkbox" id="c1"><span><b>9.2.5.6.</b> Жергілікті және ғаламдық айнымалының айырмашылығын мысалмен түсіндіре аламын; <code>UnboundLocalError</code> себебін білемін.</span></label></li>
+    <li><label><input type="checkbox" id="c2"><span><b>9.2.5.7.</b> Стандартты функцияларды (<code>len</code>, <code>abs</code>, <code>round</code>, <code>math.sqrt</code>) қолданамын және өз функциямды <code>def</code> арқылы сипаттаймын.</span></label></li>
+    <li><label><input type="checkbox" id="c3"><span><b>9.2.5.8.</b> Функция мен процедураны <code>return</code> бойынша ажыратамын; формалды параметр мен нақты аргументті айыра аламын.</span></label></li>
+    <li><label><input type="checkbox" id="c4"><span><b>9.2.5.9.</b> Есепті көмекші функцияларға бөліп, оларды негізгі алгоритмнен шақыратын бағдарлама жазамын.</span></label></li>
+  </ul>
+</section>
+
+</div>
+</main>
+
+<footer><div class="wrap">Информатика, 9-сынып. «Функциялар мен процедуралар» бөлімі (оқу мақсаттары 9.2.5.6–9.2.5.9). Python коды браузерде Skulpt интерпретаторы арқылы орындалады.</div></footer>
+
+<script>
+/* ---------- Highlighter ---------- */
+const KW = new Set("def return global nonlocal if elif else for while in import from as and or not True False None break continue pass".split(" "));
+const BI = new Set("print len abs max min round int float str input sum pow sorted range list append divmod".split(" "));
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function hl(src){
+  const re = /(#[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_][A-Za-z0-9_]*)/g;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index)); last = re.lastIndex;
+    if (m[1]) out += '<span class="t-com">' + esc(m[1]) + "</span>";
+    else if (m[2]) out += '<span class="t-str">' + esc(m[2]) + "</span>";
+    else if (m[3]) out += '<span class="t-num">' + m[3] + "</span>";
+    else if (KW.has(m[4])) out += '<span class="t-kw">' + m[4] + "</span>";
+    else if (BI.has(m[4]) || /^(sqrt|math|gcd|is_prime)$/.test(m[4])) out += '<span class="t-fn">' + m[4] + "</span>";
+    else out += m[4];
+  }
+  return out + esc(src.slice(last));
+}
+document.querySelectorAll("pre[data-hl]").forEach(p => { p.innerHTML = hl(p.textContent); });
+
+/* ---------- Standard function explorer ---------- */
+const STD = [
+  ["len()", 'print(len("Алматы"))\nprint(len([4, 8, 15]))', "6\n3", "Жолдағы символдар немесе тізімдегі элементтер санын қайтарады."],
+  ["abs()", "print(abs(-17))\nprint(abs(3.5))", "17\n3.5", "Санның модулін (абсолют шамасын) қайтарады."],
+  ["round()", "print(round(3.14159, 2))\nprint(round(7.6))", "3.14\n8", "Санды берілген ондық таңбаға дейін дөңгелектейді."],
+  ["max() / min()", "print(max(4, 19, 7))\nprint(min([12, 3, 8]))", "19\n3", "Ең үлкен немесе ең кіші мәнді қайтарады."],
+  ["sum()", "print(sum([5, 10, 15]))", "30", "Тізім элементтерінің қосындысын қайтарады."],
+  ["int() / float()", 'print(int("42") + 1)\nprint(float("2.5") * 2)', "43\n5.0", "Мәнді бүтін немесе нақты санға түрлендіреді. input() жолды қайтаратындықтан жиі қолданылады."],
+  ["pow()", "print(pow(2, 10))", "1024", "Дәрежеге шығарады: pow(a, b) = a ** b."],
+  ["math.sqrt()", "import math\nprint(math.sqrt(81))", "9.0", "Квадрат түбір. Алдымен math модулін қосу керек."],
+  ["math.floor() / ceil()", "import math\nprint(math.floor(4.7))\nprint(math.ceil(4.2))", "4\n5", "Төменге немесе жоғарыға қарай бүтінге дейін дөңгелектейді."],
+  ["print()", 'print("a", "b", sep="-")', "a-b", "Мәндерді экранға шығарады. Мән қайтармайды, яғни процедура сияқты жұмыс істейді."],
+];
+const chips = document.getElementById("std-chips");
+function showStd(i){
+  const [n, code, res, desc] = STD[i];
+  document.getElementById("std-code").innerHTML = hl(code);
+  document.getElementById("std-result").innerHTML = "Нәтиже: <b>" + esc(res).replace(/\n/g, " · ") + "</b>";
+  document.getElementById("std-desc").textContent = desc;
+  chips.querySelectorAll(".chip").forEach((c, j) => c.setAttribute("aria-pressed", String(i === j)));
+}
+STD.forEach((s, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = s[0]; b.onclick = () => showStd(i); chips.appendChild(b); });
+showStd(0);
+
+/* ---------- Scope visualiser ---------- */
+const VIZ = [
+  { name: "Жергілікті x", code: [
+      "x = 10", "def f(a):", "    y = a * 2", "    x = 3", "    return x + y", "", "z = f(5)", "print(x, z)"],
+    steps: [
+      { line: 1, g: { x: 10 }, ch: "x", say: "x айнымалысы функциядан тыс құрылды, демек ол ғаламдық." },
+      { line: 2, g: { x: 10, f: "функция" }, ch: "f", say: "f функциясы сипатталды, бірақ әлі орындалған жоқ." },
+      { line: 7, g: { x: 10, f: "функция" }, l: { a: 5 }, ch: "a", say: "f(5) шақырылды. Жергілікті аймақ ашылды: a параметрі 5 мәнін алды." },
+      { line: 3, g: { x: 10, f: "функция" }, l: { a: 5, y: 10 }, ch: "y", say: "y функцияның ішінде құрылды, ол жергілікті айнымалы." },
+      { line: 4, g: { x: 10, f: "функция" }, l: { a: 5, y: 10, x: 3 }, ch: "x", say: "Назар аудар: функция ішінде жаңа жергілікті x құрылды. Ғаламдық x = 10 өзгерген жоқ." },
+      { line: 5, g: { x: 10, f: "функция" }, l: { a: 5, y: 10, x: 3 }, gone: true, say: "Функция x + y = 13 мәнін қайтарады. Жұмысы аяқталған соң жергілікті a, y, x жойылады." },
+      { line: 7, g: { x: 10, f: "функция", z: 13 }, ch: "z", say: "Қайтарылған 13 мәні ғаламдық z айнымалысына меншіктелді." },
+      { line: 8, g: { x: 10, f: "функция", z: 13 }, out: "10 13", say: "Ғаламдық x бұрынғыдай 10-ға тең. Жергілікті x тек функция ішінде болды." },
+    ] },
+  { name: "global кілт сөзі", code: [
+      "count = 0", "def tick():", "    global count", "    count = count + 1", "", "tick()", "tick()", "print(count)"],
+    steps: [
+      { line: 1, g: { count: 0 }, ch: "count", say: "Ғаламдық count айнымалысы құрылды." },
+      { line: 2, g: { count: 0, tick: "функция" }, ch: "tick", say: "tick процедурасы сипатталды. Ол мән қайтармайды." },
+      { line: 6, g: { count: 0, tick: "функция" }, l: {}, say: "Бірінші шақыру. Жергілікті аймақ бос: tick() параметр қабылдамайды." },
+      { line: 3, g: { count: 0, tick: "функция" }, l: {}, say: "global count: функция ішіндегі count енді жаңа айнымалы емес, ғаламдық айнымалыны білдіреді." },
+      { line: 4, g: { count: 1, tick: "функция" }, l: {}, ch: "count", say: "Ғаламдық count өзгерді: 0 + 1 = 1." },
+      { line: 7, g: { count: 1, tick: "функция" }, l: {}, say: "Екінші шақыру. Жаңа жергілікті аймақ ашылды, ол да бос." },
+      { line: 4, g: { count: 2, tick: "функция" }, l: {}, ch: "count", say: "global count арқылы ғаламдық айнымалы тағы өзгерді: count = 2." },
+      { line: 8, g: { count: 2, tick: "функция" }, out: "2", say: "Экранға 2 шығады. global жазылмаса, 4-жолда UnboundLocalError қатесі болар еді." },
+    ] },
+  { name: "Параметр көшірмесі", code: [
+      "def double(n):", "    n = n * 2", "    return n", "", "n = 7", "m = double(n)", "print(n, m)"],
+    steps: [
+      { line: 1, g: { double: "функция" }, ch: "double", say: "double функциясы сипатталды." },
+      { line: 5, g: { double: "функция", n: 7 }, ch: "n", say: "Ғаламдық n = 7." },
+      { line: 6, g: { double: "функция", n: 7 }, l: { n: 7 }, ch: "n", say: "double(n) шақырылды. Параметр n – басқа, жергілікті айнымалы. Ол ғаламдық n мәнінің көшірмесін алды." },
+      { line: 2, g: { double: "функция", n: 7 }, l: { n: 14 }, ch: "n", say: "Жергілікті n өзгерді. Ғаламдық n әлі 7." },
+      { line: 3, g: { double: "функция", n: 7 }, l: { n: 14 }, gone: true, say: "14 мәні қайтарылады, жергілікті аймақ жойылады." },
+      { line: 6, g: { double: "функция", n: 7, m: 14 }, ch: "m", say: "m = 14." },
+      { line: 7, g: { double: "функция", n: 7, m: 14 }, out: "7 14", say: "Аттары бірдей болса да, ғаламдық n мен жергілікті n – екі түрлі айнымалы." },
+    ] },
+];
+let vi = 0, vs = 0;
+const vt = document.getElementById("viz-tabs");
+VIZ.forEach((v, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = v.name; b.onclick = () => { vi = i; vs = 0; drawViz(); }; vt.appendChild(b); });
+function varsHTML(obj, ch){
+  const keys = Object.keys(obj);
+  if (!keys.length) return '<span class="empty">айнымалы жоқ</span>';
+  return keys.map(k => '<span class="var' + (k === ch ? " changed" : "") + '">' + esc(k) + " = " + esc(String(obj[k])) + "</span>").join("");
+}
+function drawViz(){
+  const v = VIZ[vi], s = v.steps[vs];
+  vt.querySelectorAll(".chip").forEach((c, j) => c.setAttribute("aria-pressed", String(j === vi)));
+  document.getElementById("viz-lines").innerHTML = v.code.map((t, i) =>
+    '<li class="' + (i + 1 === s.line ? "cur" : "") + '"><span class="n">' + (i + 1) + "</span><span>" + (hl(t) || " ") + "</span></li>").join("");
+  const inLocal = !!(s.l && s.ch && s.ch in s.l);
+  let fr = '<div class="frame g"><h4>Ғаламдық аймақ</h4><div class="vars">' + varsHTML(s.g, inLocal ? null : s.ch) + "</div></div>";
+  if (s.l) {
+    const fname = v.code.find(c => c.startsWith("def ")).match(/def (\w+)/)[1];
+    fr += '<div class="frame l' + (s.gone ? " gone" : "") + '"><h4>Жергілікті аймақ: ' + fname + "()</h4><div class=\"vars\">" + varsHTML(s.l, inLocal ? s.ch : null) + "</div></div>";
+  }
+  document.getElementById("viz-frames").innerHTML = fr;
+  const outs = v.steps.slice(0, vs + 1).filter(x => x.out).map(x => x.out);
+  document.getElementById("viz-out").textContent = outs.join("\n");
+  document.getElementById("viz-explain").textContent = s.say;
+  document.getElementById("viz-count").textContent = "Қадам " + (vs + 1) + " / " + v.steps.length;
+  document.getElementById("viz-prev").disabled = vs === 0;
+  document.getElementById("viz-next").disabled = vs === v.steps.length - 1;
+}
+document.getElementById("viz-prev").onclick = () => { if (vs > 0) { vs--; drawViz(); } };
+document.getElementById("viz-next").onclick = () => { if (vs < VIZ[vi].steps.length - 1) { vs++; drawViz(); } };
+document.getElementById("viz-reset").onclick = () => { vs = 0; drawViz(); };
+drawViz();
+
+/* ---------- Efficiency demo ---------- */
+function fmt(n){ return Math.round(n).toLocaleString("ru-RU"); }
+function drawEff(){
+  let n = parseInt(document.getElementById("eff-n").value, 10);
+  if (!isFinite(n) || n < 2) n = 2;
+  const slow = Math.max(n - 2, 0), fast = Math.max(Math.floor(Math.sqrt(n)) - 1, 0);
+  document.getElementById("eff-slow").style.width = "100%";
+  document.getElementById("eff-fast").style.width = (slow ? Math.max(fast / slow * 100, .6) : 0) + "%";
+  document.getElementById("eff-slow-v").textContent = fmt(slow);
+  document.getElementById("eff-fast-v").textContent = fmt(fast);
+  document.getElementById("eff-text").textContent = slow
+    ? "n = " + fmt(n) + " жай сан болса, бірінші тәсіл " + fmt(slow) + " бөлуді, екіншісі тек " + fmt(fast) + " бөлуді орындайды. Айырмашылық шамамен " + fmt(slow / Math.max(fast, 1)) + " есе. Егер n-нің √n-нен үлкен бөлгіші болса, онда √n-нен кіші жұп бөлгіші де бар, сондықтан ары қарай тексеру артық."
+    : "n = 2 үшін бөлгіштерді тексерудің қажеті жоқ.";
+}
+document.getElementById("eff-n").addEventListener("input", drawEff);
+drawEff();
+
+/* ---------- Practice tasks ---------- */
+const TASKS = [
+  { id: "t1", tag: "9.2.5.7", title: "1. Гипотенуза",
+    text: "hypotenuse(a, b) функциясын жаз. Ол катеттері a және b болатын тікбұрышты үшбұрыштың гипотенузасын 2 ондық таңбаға дейін дөңгелектеп қайтарсын. math.sqrt() және round() стандартты функцияларын пайдалан.",
+    start: "import math\n\ndef hypotenuse(a, b):\n    # кодыңды осында жаз\n    pass\n\nprint(hypotenuse(3, 4))\n",
+    sol: "import math\n\ndef hypotenuse(a, b):\n    return round(math.sqrt(a ** 2 + b ** 2), 2)\n\nprint(hypotenuse(3, 4))",
+    tests: [["hypotenuse(3, 4)", "5.0"], ["hypotenuse(1, 1)", "1.41"], ["hypotenuse(5, 12)", "13.0"], ["hypotenuse(2.5, 6)", "6.5"]] },
+  { id: "t2", tag: "9.2.5.8", title: "2. Процедура: сызық",
+    text: "line(n, ch) процедурасын жаз. Ол ch символын n рет қатар шығарсын, мысалы line(5, '*') экранға ***** шығарады. Процедура мән қайтармауы керек (return жазба).",
+    start: "def line(n, ch):\n    # кодыңды осында жаз\n    pass\n\nline(5, '*')\nline(3, '#')\n",
+    sol: "def line(n, ch):\n    print(ch * n)\n\nline(5, '*')\nline(3, '#')",
+    proc: true,
+    tests: [["line(5, '*')", "*****"], ["line(3, '#')", "###"], ["line(1, '=')", "="]] },
+  { id: "t3", tag: "9.2.5.6", title: "3. Қатені түзет",
+    text: "Бағдарлама ұпайларды қосуы керек, бірақ UnboundLocalError қатесін береді. Себебін түсініп, бағдарламаны түзет: соңында 8 шығуы керек. global арқылы да, return арқылы да шешуге болады.",
+    start: "score = 0\n\ndef add_points(p):\n    score = score + p\n\nadd_points(5)\nadd_points(3)\nprint(score)\n",
+    sol: "# 1-тәсіл: global\nscore = 0\n\ndef add_points(p):\n    global score\n    score = score + p\n\nadd_points(5)\nadd_points(3)\nprint(score)\n\n# 2-тәсіл: return (ұсынылады)\n# def add_points(score, p):\n#     return score + p\n# score = 0\n# score = add_points(score, 5)\n# score = add_points(score, 3)\n# print(score)",
+    outputOnly: "8" },
+  { id: "t4", tag: "9.2.5.9", title: "4. Жай сандар",
+    text: "Көмекші функция is_prime(n) жаз: n жай сан болса True, әйтпесе False қайтарсын (бөлгіштерді √n-ге дейін тексер). Содан кейін count_primes(n) функциясы is_prime() көмегімен 2-ден n-ге дейінгі жай сандардың санын қайтарсын.",
+    start: "def is_prime(n):\n    # кодыңды осында жаз\n    pass\n\ndef count_primes(n):\n    # is_prime() функциясын шақыр\n    pass\n\nprint(count_primes(10))\n",
+    sol: "def is_prime(n):\n    if n < 2:\n        return False\n    d = 2\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 1\n    return True\n\ndef count_primes(n):\n    count = 0\n    for k in range(2, n + 1):\n        if is_prime(k):\n            count += 1\n    return count\n\nprint(count_primes(10))",
+    tests: [["is_prime(1)", "False"], ["is_prime(2)", "True"], ["is_prime(9)", "False"], ["is_prime(97)", "True"], ["count_primes(10)", "4"], ["count_primes(100)", "25"]] },
+  { id: "t5", tag: "9.2.5.9", title: "5. Бөлшекті қысқарт",
+    text: "gcd(a, b) көмекші функциясы Евклид алгоритмімен ЕҮОБ-ты қайтарсын. reduce_fraction(a, b) функциясы gcd() арқылы a/b бөлшегін қысқартып, (алым, бөлім) жұбын қайтарсын.",
+    start: "def gcd(a, b):\n    # Евклид алгоритмі\n    pass\n\ndef reduce_fraction(a, b):\n    # gcd() функциясын шақыр\n    pass\n\nprint(reduce_fraction(12, 18))\n",
+    sol: "def gcd(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a\n\ndef reduce_fraction(a, b):\n    g = gcd(a, b)\n    return a // g, b // g\n\nprint(reduce_fraction(12, 18))",
+    tests: [["gcd(12, 18)", "6"], ["gcd(17, 5)", "1"], ["reduce_fraction(12, 18)", "(2, 3)"], ["reduce_fraction(7, 13)", "(7, 13)"], ["reduce_fraction(100, 25)", "(4, 1)"]] },
+];
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e){} } };
+let ti = 0;
+const editor = document.getElementById("editor");
+const tl = document.getElementById("task-list");
+TASKS.forEach((t, i) => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "task-btn" + (store.get("done-" + t.id) ? " done" : "");
+  b.innerHTML = '<span class="dot"></span>' + esc(t.title); b.onclick = () => { saveDraft(); ti = i; loadTask(); }; tl.appendChild(b);
+});
+function saveDraft(){ store.set("code-" + TASKS[ti].id, editor.value); }
+function loadTask(){
+  const t = TASKS[ti];
+  tl.querySelectorAll(".task-btn").forEach((b, j) => b.setAttribute("aria-pressed", String(j === ti)));
+  document.getElementById("task-title").textContent = t.title + "  ·  " + t.tag;
+  document.getElementById("task-text").textContent = t.text;
+  editor.value = store.get("code-" + t.id) || t.start;
+  document.getElementById("console").textContent = "";
+  document.getElementById("tests").innerHTML = '<span class="empty">«Тексеру» батырмасын бас.</span>';
+  document.getElementById("status").textContent = ""; document.getElementById("status").className = "status";
+  document.getElementById("sol-code").innerHTML = hl(t.sol);
+  document.getElementById("sol").open = false;
+}
+editor.addEventListener("keydown", e => {
+  if (e.key === "Tab" && !e.shiftKey) {
+    e.preventDefault(); const s = editor.selectionStart, en = editor.selectionEnd;
+    editor.value = editor.value.slice(0, s) + "    " + editor.value.slice(en); editor.selectionStart = editor.selectionEnd = s + 4;
+  } else if (e.key === "Enter") {
+    const s = editor.selectionStart, before = editor.value.slice(0, s), lineStart = before.lastIndexOf("\n") + 1;
+    const cur = before.slice(lineStart); let ind = cur.match(/^ */)[0];
+    if (/:\s*$/.test(cur)) ind += "    ";
+    e.preventDefault(); editor.value = before + "\n" + ind + editor.value.slice(editor.selectionEnd);
+    editor.selectionStart = editor.selectionEnd = s + 1 + ind.length;
+  }
+});
+editor.addEventListener("input", saveDraft);
+document.getElementById("reset-code").onclick = () => { editor.value = TASKS[ti].start; saveDraft(); };
+
+/* Skulpt runner */
+function skReady(){ return typeof Sk !== "undefined" && Sk.builtinFiles; }
+function builtinRead(x){
+  if (Sk.builtinFiles === undefined || Sk.builtinFiles.files[x] === undefined) throw "Файл табылмады: " + x;
+  return Sk.builtinFiles.files[x];
+}
+function runPy(code, stdin){
+  return new Promise(resolve => {
+    let out = ""; const lines = (stdin || "").split("\n"); let li = 0;
+    Sk.configure({
+      output: t => { out += t; }, read: builtinRead, __future__: Sk.python3,
+      inputfun: p => { const v = li < lines.length ? lines[li++] : ""; out += (p || "") + v + "\n"; return v; },
+      inputfunTakesPrompt: true, execLimit: 4000
+    });
+    Sk.misceval.asyncToPromise(() => Sk.importMainWithBody("<stdin>", false, code, true))
+      .then(() => resolve({ out, err: null }), e => resolve({ out, err: e }));
+  });
+}
+function errText(e){
+  let s = e.toString();
+  if (e.traceback && e.traceback.length) { const ln = e.traceback[0].lineno; if (ln && !/line \d+/.test(s)) s += " (" + ln + "-жол)"; }
+  return s.replace(/ on line (\d+)/, " ($1-жол)");
+}
+function errHint(s){
+  if (/UnboundLocalError/.test(s)) return "Функция ішінде мән меншіктелген айнымалы жергілікті болып саналады. Ғаламдық айнымалыны өзгерту үшін global жаз немесе мәнді параметр арқылы бер.";
+  if (/NameError/.test(s)) return "Айнымалы немесе функция бұл жерде көрінбейді. Ол басқа функцияның жергілікті айнымалысы емес пе? Атауы дұрыс жазылған ба?";
+  if (/IndentationError|expected an indented block/i.test(s)) return "Шегіністі тексер: функция денесі def жолынан 4 бос орын ішкері тұруы керек.";
+  if (/SyntaxError/.test(s)) return "Синтаксистік қате: қос нүкте (:), жақшалар мен тырнақшаларды тексер.";
+  if (/TypeError/.test(s) && /NoneType/.test(s)) return "Функция None қайтарды. return жазуды ұмытқан жоқсың ба?";
+  if (/TypeError/.test(s)) return "Шақырудағы аргументтер саны немесе түрі сәйкес келмейді.";
+  if (/TimeLimitError|execution exceeded/i.test(s)) return "Бағдарлама тым ұзақ орындалды. Мүмкін, цикл ешқашан тоқтамайды.";
+  return "";
+}
+function showConsole(out, err){
+  const c = document.getElementById("console"); c.innerHTML = esc(out || "");
+  if (err) {
+    const t = errText(err); c.innerHTML += (out && !out.endsWith("\n") ? "\n" : "") + '<span class="err">' + esc(t) + "</span>";
+    const h = errHint(t); if (h) c.innerHTML += '\n<span class="hint">Кеңес: ' + esc(h) + "</span>";
+  }
+  if (!out && !err) c.innerHTML = '<span class="empty">Бағдарлама орындалды, бірақ ештеңе шығарған жоқ.</span>';
+}
+function setStatus(txt, cls){ const s = document.getElementById("status"); s.textContent = txt; s.className = "status " + (cls || ""); }
+function notReady(){ setStatus("Python интерпретаторы жүктелмеді. Интернетті тексеріп, бетті жаңарт.", "no"); }
+
+document.getElementById("run").onclick = async () => {
+  if (!skReady()) return notReady();
+  setStatus("Орындалуда…");
+  const r = await runPy(editor.value, document.getElementById("stdin").value);
+  showConsole(r.out, r.err); setStatus(r.err ? "Қате бар" : "Орындалды", r.err ? "no" : "ok");
+};
+
+const MARK = "@@T@@";
+document.getElementById("check").onclick = async () => {
+  if (!skReady()) return notReady();
+  const t = TASKS[ti]; setStatus("Тексерілуде…");
+  const box = document.getElementById("tests");
+  const res = [];
+  if (t.outputOnly) {
+    const r = await runPy(editor.value, "");
+    showConsole(r.out, r.err);
+    const last = (r.out || "").trim().split("\n").pop();
+    res.push([!r.err, "Бағдарлама қатесіз орындалады", r.err ? errText(r.err) : "қате жоқ"]);
+    res.push([!r.err && last === t.outputOnly, "Соңғы шығарылған мән " + t.outputOnly, "алынды: " + (last || "бос")]);
+  } else {
+    let harness = editor.value + "\n\nprint('" + MARK + "')\n";
+    t.tests.forEach(([call], k) => {
+      if (t.proc) harness += "try:\n    print('" + MARK + "S" + k + "')\n    __r = " + call + "\n    print('" + MARK + "R" + k + "|' + repr(__r))\nexcept Exception as __e:\n    print('" + MARK + "E" + k + "|' + str(type(__e).__name__) + ': ' + str(__e))\n";
+      else harness += "try:\n    print('" + MARK + "R" + k + "|' + repr(" + call + "))\nexcept Exception as __e:\n    print('" + MARK + "E" + k + "|' + str(type(__e).__name__) + ': ' + str(__e))\n";
+    });
+    const r = await runPy(harness, "");
+    const out = r.out || ""; const cut = out.indexOf(MARK + "\n");
+    showConsole(cut >= 0 ? out.slice(0, cut) : out, r.err);
+    const tail = cut >= 0 ? out.slice(cut + MARK.length + 1) : "";
+    if (r.err && cut < 0) res.push([false, "Бағдарлама қатесіз орындалады", errText(r.err)]);
+    else t.tests.forEach(([call, exp], k) => {
+      if (t.proc) {
+        const seg = tail.split(MARK + "S" + k + "\n")[1] || "";
+        const printed = seg.split(MARK)[0].replace(/\n$/, "");
+        const rm = tail.match(new RegExp(MARK + "R" + k + "\\|(.*)")), em = tail.match(new RegExp(MARK + "E" + k + "\\|(.*)"));
+        if (em) res.push([false, call + " → " + exp, "қате: " + em[1]]);
+        else {
+          res.push([printed === exp, call + " экранға " + exp + " шығарады", "алынды: " + (printed || "бос")]);
+          if (k === 0) res.push([rm && rm[1] === "None", "line() мән қайтармайды (процедура)", "қайтарды: " + (rm ? rm[1] : "?")]);
+        }
+      } else {
+        const rm = tail.match(new RegExp(MARK + "R" + k + "\\|(.*)")), em = tail.match(new RegExp(MARK + "E" + k + "\\|(.*)"));
+        if (em) res.push([false, call + " == " + exp, "қате: " + em[1]]);
+        else res.push([!!rm && rm[1] === exp, call + " == " + exp, "алынды: " + (rm ? rm[1] : "нәтиже жоқ")]);
+      }
+    });
+  }
+  box.innerHTML = res.map(([ok, what, got]) =>
+    '<div class="test ' + (ok ? "ok" : "no") + '"><span class="ic">' + (ok ? "✓" : "✗") + "</span><span><code>" + esc(what) + "</code>" + (ok ? "" : "<br><small>" + esc(got) + "</small>") + "</span></div>").join("");
+  const all = res.length && res.every(x => x[0]);
+  setStatus(all ? "Барлық тест өтті!" : res.filter(x => x[0]).length + " / " + res.length + " тест өтті", all ? "ok" : "no");
+  if (all) { store.set("done-" + t.id, "1"); tl.children[ti].classList.add("done"); }
+};
+loadTask();
+
+/* ---------- Quiz ---------- */
+const QUIZ = [
+  { q: "Функцияның процедурадан негізгі айырмашылығы қандай?", o: ["Функцияның параметрлері болады, процедураның болмайды", "Функция return арқылы мән қайтарады, процедура мән қайтармайды", "Функция def арқылы, процедура басқа кілт сөзбен сипатталады", "Функцияны тек бір рет шақыруға болады"], a: 1, e: "Екеуі де def арқылы сипатталады және параметр қабылдай алады. Айырмашылығы – қайтарылатын мәнде." },
+  { q: "Бағдарлама не шығарады?", code: "x = 5\ndef f():\n    x = 10\nf()\nprint(x)", o: ["10", "5", "None", "NameError қатесі"], a: 1, e: "Функция ішіндегі x = 10 жаңа жергілікті айнымалы құрады. Ғаламдық x өзгермейді." },
+  { q: "Төмендегілердің қайсысы стандартты (кірістірілген) функция?", o: ["area()", "is_prime()", "len()", "greet()"], a: 2, e: "len() Python-да дайын тұр. Қалғандарын бағдарламашы def арқылы өзі жазады." },
+  { q: "Жергілікті айнымалы қай жерде көрінеді?", o: ["Бағдарламаның барлық жерінде", "Тек өзі құрылған функцияның ішінде", "Тек негізгі бағдарламада", "Барлық функцияларда, бірақ негізгі бағдарламада емес"], a: 1, e: "Жергілікті айнымалының көріну аймағы – өзі құрылған функция. Функция аяқталғанда ол жойылады." },
+  { q: "global кілт сөзі не үшін қажет?", o: ["Жаңа функция сипаттау үшін", "Функция ішінде ғаламдық айнымалының мәнін өзгерту үшін", "Функциядан мән қайтару үшін", "Модульді қосу үшін"], a: 1, e: "global жазылмаса, функция ішіндегі меншіктеу жаңа жергілікті айнымалы құрады." },
+  { q: "Бағдарлама не шығарады?", code: "def p():\n    print(\"Сәлем\")\nr = p()\nprint(r)", o: ["Сәлем", "Сәлем, содан кейін None", "None", "Қате"], a: 1, e: "p() шақырылғанда «Сәлем» шығады. p() процедура, ол None қайтарады, сондықтан r = None." },
+  { q: "def area(a, b): жолындағы a және b – бұл…", o: ["нақты аргументтер", "ғаламдық айнымалылар", "формалды параметрлер", "стандартты функциялар"], a: 2, e: "Сипаттамадағы айнымалылар – формалды параметрлер. area(3, 4) шақыруындағы 3 пен 4 – нақты аргументтер." },
+  { q: "Бағдарлама не шығарады?", code: "def sq(n):\n    return n * n\nprint(sq(sq(2)))", o: ["4", "8", "16", "Қате"], a: 2, e: "Алдымен ішкі sq(2) = 4, содан кейін sq(4) = 16. Функция шақыруын өрнектің ішінде қолдануға болады." },
+  { q: "Бағдарлама не шығарады?", code: "def f(a):\n    a = a + 1\n    return a\na = 1\nprint(f(a), a)", o: ["2 2", "2 1", "1 1", "1 2"], a: 1, e: "Параметр a – жергілікті көшірме. Функция 2 қайтарады, ал ғаламдық a = 1 болып қалады." },
+  { q: "Бағдарлама орындалғанда қандай қате шығады?", code: "def f():\n    y = 3\nf()\nprint(y)", o: ["Қате жоқ, 3 шығады", "NameError", "SyntaxError", "IndentationError"], a: 1, e: "y – f() функциясының жергілікті айнымалысы. Негізгі бағдарламада ол көрінбейді, сондықтан NameError шығады." },
+  { q: "math.sqrt() функциясын қолданудан бұрын не істеу керек?", o: ["def sqrt() жазу", "import math жазу", "global math жазу", "Ештеңе істемеу керек"], a: 1, e: "sqrt() math модулінде орналасқан. Модульді import арқылы қосу керек." },
+  { q: "Көмекші алгоритмді пайдаланудың басты артықшылығы қандай?", o: ["Бағдарлама әрқашан қысқа болады", "Бір рет жазылған кодты бірнеше рет шақыруға және жеке тексеруге болады", "Айнымалылар қажет болмайды", "Бағдарлама қатесіз жұмыс істейді"], a: 1, e: "Көмекші функция қайталануды жояды, оны жеке тексеруге және басқа есептерде қолдануға болады. Бірақ ол қатесіздікке кепілдік бермейді." },
+];
+const qb = document.getElementById("quiz-box");
+let answered = 0, correct = 0;
+function shuffleIdx(n){ const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function buildQuiz(){
+  answered = 0; correct = 0; qb.innerHTML = "";
+  QUIZ.forEach((item, qi) => {
+    const d = document.createElement("div"); d.className = "q";
+    d.innerHTML = '<div class="q-title"><span class="qn">' + (qi + 1) + ".</span>" + esc(item.q) + "</div>" + (item.code ? '<pre class="code">' + hl(item.code) + "</pre>" : "");
+    const opts = document.createElement("div"); opts.className = "opts";
+    shuffleIdx(item.o.length).forEach(oi => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = item.o[oi];
+      b.onclick = () => {
+        opts.querySelectorAll(".opt").forEach(x => x.disabled = true);
+        b.classList.add(oi === item.a ? "right" : "wrong");
+        if (oi !== item.a) opts.querySelectorAll(".opt").forEach(x => { if (x.textContent === item.o[item.a]) x.classList.add("right"); });
+        const ex = document.createElement("p"); ex.className = "explain"; ex.textContent = (oi === item.a ? "Дұрыс. " : "Қате. ") + item.e; d.appendChild(ex);
+        answered++; if (oi === item.a) correct++; updScore();
+      };
+      opts.appendChild(b);
+    });
+    d.appendChild(opts); qb.appendChild(d);
+  });
+  updScore();
+}
+function updScore(){
+  document.getElementById("score").textContent = correct + " / " + QUIZ.length;
+  const t = document.getElementById("score-text");
+  if (answered < QUIZ.length) t.textContent = "Жауап берілді: " + answered + " / " + QUIZ.length;
+  else { const p = correct / QUIZ.length; t.textContent = p >= .85 ? "Өте жақсы! Тақырыпты меңгердің." : p >= .6 ? "Жақсы. Қате жіберген сұрақтардың түсіндірмесін қайта оқы." : "3-бөлімдегі визуализаторға және 1-бөлімдегі кестеге қайта оралып шық."; }
+}
+document.getElementById("quiz-reset").onclick = buildQuiz;
+buildQuiz();
+
+/* ---------- Reflection checkboxes (per viewer) ---------- */
+document.querySelectorAll("#criteria input").forEach(cb => {
+  cb.checked = store.get("crit-" + cb.id) === "1";
+  cb.addEventListener("change", () => store.set("crit-" + cb.id, cb.checked ? "1" : "0"));
+});
+
+/* ---------- Active nav link ---------- */
+const navLinks = [...document.querySelectorAll("nav.sections a")];
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
+  }), { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll("main section").forEach(s => io.observe(s));
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
