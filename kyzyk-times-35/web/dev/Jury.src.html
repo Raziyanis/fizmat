@@ -149,6 +149,12 @@
     r6: { title: 'Раунд 6 · БОЛАШАҚ ҚАЗАҚСТАН', max: 15, crit: [['actual', 'Мәселенің өзектілігі', 3], ['orig', 'Шешімнің түпнұсқалығы', 4], ['real', 'Шынайылығы мен пайдасы', 4], ['pres', 'Таныстыру және командалық жұмыс', 4]] }
   };
   var QR = { r1: ['Бәйге', 10], r2: ['Көр де тап', 5], r3: ['Әуенді тап', 5], r4: ['AI сенесің бе?', 5] };
+  // Шкала раунда 5 (одинакова для всех карточек «Тікелей эфир»)
+  var RUBRIC = {
+    fit: ['тапсырма орындалмады', 'бір шарт бұзылды (уақыт асты, оқиға/жыл айтылмады, тілек жоқ)', 'барлық шарт орындалды: оқиға мен жыл, 30 секунд, соңында тілек'],
+    orig: ['жаттанды не көшірме', 'қарапайым, бірақ өз идеясы бар', 'тың идея, әзіл, рөлдер ойластырылған'],
+    team: ['1–2 адам ғана қатысты', 'барлығы (не көпшілігі) рөл алды']
+  };
   var NOMS = [['tapqyr', '«Үздік тапқыр команда»'], ['creative', '«Ең креативті команда»'], ['captain', '«Үздік капитан»']];
   var PIN = (location.search.match(/[?&]pin=([^&]+)/) || [])[1] || '';
   var D = null, tab = null, ansRound = 'r1', pending = 0, timer = null;
@@ -264,7 +270,8 @@
 
   function scoreView(rd) {
     var R = RT[rd];
-    var head = '<h2>' + R.title + '</h2><p class="sub">Сіздің бағаңыз · Ваша оценка. Бағаны басу жеткілікті, ол бірден сақталады. Раунд ұпайы — үш қазының орташа бағасы.</p>';
+    var head = '<h2>' + R.title + '</h2><p class="sub">Сіздің бағаңыз · Ваша оценка. Бағаны басу жеткілікті, ол бірден сақталады. Раунд ұпайы — үш қазының орташа бағасы.</p>' +
+      (rd === 'r5' ? '<div class="msg warn" style="margin-bottom:12px">Барлық командада бір тапсырма: оқиға күнінен 30 секундтық «тікелей эфир», әркімнің рөлі бар, соңында 35 жылдыққа тілек. Командаларды бір-бірімен салыстырмай, шкала бойынша бағалаңыз. 30 секундтан асса — «сәйкестік» ең көбі 1.</div>' : '');
     if (!D.teams.length) return head + '<p class="muted">Команда жоқ.</p>';
     return head + '<div class="cards">' + D.teams.map(function (t) {
       var sc = (((D.jscores[ME] || {})[t.id]) || {})[rd] || {};
@@ -273,8 +280,10 @@
         var v = sc[c[0]];
         if (v != null) { my += Number(v); filled++; }
         var btns = '';
-        for (var p = 0; p <= c[2]; p++) btns += '<button type="button" class="' + (v === p ? 'on' : '') + '" data-score="' + rd + '" data-t="' + t.id + '" data-f="' + c[0] + '" data-v="' + p + '">' + p + '</button>';
-        return '<div class="crow"><span class="cl">' + c[1] + '</span><span class="pts">' + btns + '</span></div>';
+        var rub = rd === 'r5' ? RUBRIC[c[0]] : null;
+        for (var p = 0; p <= c[2]; p++) btns += '<button type="button" class="' + (v === p ? 'on' : '') + '" data-score="' + rd + '" data-t="' + t.id + '" data-f="' + c[0] + '" data-v="' + p + '"' + (rub ? ' title="' + p + ' — ' + esc(rub[p]) + '"' : '') + '>' + p + '</button>';
+        var hint = rub ? '<div class="muted" style="grid-column:1/-1;font-size:12px">' + (v != null ? '<b>' + v + ' — ' + esc(rub[v]) + '</b>' : rub.map(function (d, i) { return i + ' — ' + esc(d); }).reverse().join(' · ')) + '</div>' : '';
+        return '<div class="crow"><span class="cl">' + c[1] + '</span><span class="pts">' + btns + '</span>' + hint + '</div>';
       }).join('');
       var idea = '';
       if (rd === 'r6') {
