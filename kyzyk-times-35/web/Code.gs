@@ -34,10 +34,10 @@ var KEY = {
     ['абай', 'құнанбай', 'кунанбаев'],
     ['нұр әлем', 'нур алем', 'нурәлем', 'expo', 'экспо', 'сфера']
   ],
-  r4: ['true', 'false', 'true', 'false', 'false']
+  r4: ['true', 'false', 'true', 'true', 'false', 'false', 'true', 'false', 'false', 'true']
 };
-var POINTS = { r1: 1, r2: 2, r3: 2, r4: 2 };
-var COUNT = { r1: 10, r2: 5, r3: 5, r4: 5 };
+var POINTS = { r1: 1, r2: 2, r3: 2, r4: 1 };
+var COUNT = { r1: 10, r2: 5, r3: 5, r4: 10 };
 var CRITERIA = {
   r5: [['fit', 2], ['orig', 2], ['team', 1]],
   r6: [['actual', 3], ['orig', 4], ['real', 4], ['pres', 4]]

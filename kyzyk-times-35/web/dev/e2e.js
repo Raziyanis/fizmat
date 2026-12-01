@@ -77,8 +77,8 @@ const ok = (c, m) => { if (!c) throw new Error('CHECK FAILED: ' + m); console.lo
 
   // round 4: click = answer
   await J.click('#stages button[data-s="r4"]'); await A.waitForSelector('.tf', { timeout: 8000 });
-  const tf = ['true', 'false', 'true', 'false', 'false'];
-  for (let i = 0; i < 5; i++) {
+  const tf = ['true', 'false', 'true', 'true', 'false', 'false', 'true', 'false', 'false', 'true'];
+  for (let i = 0; i < 10; i++) {
     await A.click(`.tf[data-i="${i}"] button[data-v="${tf[i]}"]`);
     await A.waitForFunction(n => document.querySelectorAll('.qrow .done').length === n, i + 1, { timeout: 8000 });
   }

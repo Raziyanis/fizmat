@@ -90,11 +90,11 @@ function answerTable(n, ph, pts) {
 function tfTable() {
   const w = [700, 3200, 3200, CONTENT - 700 - 6400];
   const rows = [headRow(['№', 'Ақиқат · Правда', 'Жалған · Ложь', 'Белгі · Отметка'], w)];
-  for (let i = 1; i <= 5; i++) rows.push([
+  for (let i = 1; i <= 10; i++) rows.push([
     cell(String(i), w[0], { bold: true, align: AlignmentType.CENTER, size: 24 }),
     cell('☐', w[1], { align: AlignmentType.CENTER, size: 36 }), cell('☐', w[2], { align: AlignmentType.CENTER, size: 36 }),
     cell('✓ / ✗', w[3], { align: AlignmentType.CENTER, color: LINE, size: 18 })]);
-  return table(w, rows, { header: true, rowH: 1500 });
+  return table(w, rows, { header: true, rowH: 860 });
 }
 function bigBox(label, hint, h) {
   return [p([t(label, { bold: true }), hint ? t('  ' + hint, { size: 18, color: GREY }) : t('')], { before: 160, after: 60, keepNext: true }),
@@ -113,7 +113,7 @@ team.push(...teamHeader(3, 'ӘУЕНДІ ТАП!', 'Музыкалық викт�
   'Әуенді тыңдап, орындаушыны немесе ән атауын жазыңыз. Әр дұрыс жауап — 2 ұпай. · Назовите исполнителя или песню, 2 балла за верный ответ.'));
 team.push(answerTable(5, 'орындаушы / ән атауы · исполнитель / песня', 2), ...scoreFoot(10), pb());
 team.push(...teamHeader(4, 'AI СЕНЕСІҢ БЕ?', 'Ақиқат па, жалған ба? · Правда или ложь?',
-  'Экрандағы тұжырымды оқып, бір торкөзді белгілеңіз (✓). Талқылауға — 15 секунд. Әр дұрыс жауап — 2 ұпай. · Отметьте одну клетку.'));
+  'ЖИ айтқан 10 тұжырымды оқып, әрқайсысына бір торкөзді белгілеңіз (✓). Талқылауға — 15 секунд. Әр дұрыс жауап — 1 ұпай. · Отметьте одну клетку, 1 балл за верный ответ.'));
 team.push(tfTable(), ...scoreFoot(10), pb());
 team.push(...teamHeader(5, 'ҚЫЗЫҚ ТАПСЫРМА', 'Шығармашылық тапсырма · Творческое задание',
   'Барлығына бір тапсырма: карточкадағы оқиға күнінен 30 секундтық «тікелей эфир». Әр қатысушының рөлі бар, оқиға мен жыл айтылады, соңында 35 жылдыққа тілек. Дайындық — 1 минут (бәрі бір мезгілде). Бағалау: сәйкестік — 2, түпнұсқалық — 2, қатысу — 1.'));
@@ -201,7 +201,7 @@ for (let n = 1; n <= TEAMS; n++) {
   sec.push(marksRow('1 · Бәйге', 10, 1, 10), p(t(''), { after: 60 }));
   sec.push(marksRow('2 · Көр де тап!', 5, 2, 10), p(t(''), { after: 60 }));
   sec.push(marksRow('3 · Әуенді тап!', 5, 2, 10), p(t(''), { after: 60 }));
-  sec.push(marksRow('4 · AI сенесің бе?', 5, 2, 10), p(t(''), { after: 60 }));
+  sec.push(marksRow('4 · AI сенесің бе?', 10, 1, 10), p(t(''), { after: 60 }));
   sec.push(jurorRow('5 · Қызық тапсырма', 5), p(t(''), { after: 60 }));
   sec.push(jurorRow('6 · Болашақ Қазақстан', 15), p(t(''), { after: 120 }));
   const sw = [Math.round(CONTENT / 3), Math.round(CONTENT / 3), CONTENT - 2 * Math.round(CONTENT / 3)];
