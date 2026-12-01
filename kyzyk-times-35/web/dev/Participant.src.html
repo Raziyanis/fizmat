@@ -103,7 +103,7 @@
     r4: { title: 'AI СЕНЕСІҢ БЕ?', ru: 'Ақиқат па, жалған ба? · Правда или ложь?', n: 5, kind: 'tf',
           hint: 'Экрандағы тұжырымды оқып, таңдаңыз. Талқылауға 15 секунд. · 15 секунд на обсуждение.' },
     r5: { title: 'ҚЫЗЫҚ ТАПСЫРМА', ru: 'Шығармашылық тапсырма · Творческое задание', kind: 'stage' },
-    r6: { title: 'БОЛАШАҚ ҚАЗАҚСТАН', ru: 'Қазақстан – 2050: сіздің идеяңыз', kind: 'idea' }
+    r6: { title: 'БОЛАШАҚ ҚАЗАҚСТАН', ru: 'Тәуелсіздікке 50 жыл · 2041: сіздің идеяңыз', kind: 'idea' }
   };
   var STAGE_ORDER = ['teams', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'final'];
   var STAGE_SHORT = { teams: 'Тіркелу', r1: '1', r2: '2', r3: '3', r4: '4', r5: '5', r6: '6', final: 'Қорытынды' };
@@ -291,7 +291,7 @@
     if (R.hint) head += '<p class="muted hint">' + R.hint + '</p>';
     var body = '';
     if (R.kind === 'stage') {
-      return head + '<div class="status warn">Бұл раундта жауап сахнада орындалады: карточка нөмірін таңдап, тапсырманы көрсетіңіз. ' +
+      return head + '<div class="status warn">Бұл раундта жауап сахнада орындалады: карточка нөмірін таңдап, тапсырманы көрсетіңіз. Барлық тапсырма — Тәуелсіздіктің 35 жылдығы туралы. ' +
         'Дайындық — 20 секунд, орындау — 30 секундқа дейін. · Задание выполняется на сцене.</div>' +
         '<p class="muted">Бағалау: тапсырмаға сәйкестік — 2, түпнұсқалық — 2, команданың қатысуы — 1 ұпай.</p></div>';
     }
@@ -308,9 +308,9 @@
           '<button type="button" class="f' + (vals[j] === 'false' ? ' on' : '') + '" data-v="false"' + dis + '>Жалған · Ложь</button></div></div>';
       }
     } else if (R.kind === 'idea') {
-      body += '<p class="muted">Қосымша, AI-сервис, робот, экобастама немесе ақылды қала технологиясы. Дайындық — 4 минут, таныстыру — 1 минут.</p>' +
+      body += '<p class="muted">Мәселе карточкасын (1–7) алып, оны 2041 жылға — тәуелсіздіктің 50 жылдығына — дейін шешетін идея ұсыныңдар: қосымша, робот, AI-сервис не жоба. Дайындық — 4 минут, таныстыру — 1 минут.</p>' +
         '<label for="iTitle">Идеяның атауы · Название идеи *</label><input type="text" id="iTitle" maxlength="100" value="' + esc(vals.title) + '"' + dis + '>' +
-        '<label for="iProblem">Қандай мәселені шешеді? · Какую проблему решает?</label><textarea id="iProblem" maxlength="600"' + dis + '>' + esc(vals.problem) + '</textarea>' +
+        '<label for="iProblem">Қандай мәселе? (карточка №) · Какая проблема (№ карточки)?</label><textarea id="iProblem" maxlength="600"' + dis + '>' + esc(vals.problem) + '</textarea>' +
         '<label for="iSolution">Шешім қалай жұмыс істейді? · Как работает решение?</label><textarea id="iSolution" maxlength="1200"' + dis + '>' + esc(vals.solution) + '</textarea>' +
         '<label for="iBenefit">Қазақстанға пайдасы · Польза для Казахстана</label><textarea id="iBenefit" maxlength="600"' + dis + '>' + esc(vals.benefit) + '</textarea>';
     }
