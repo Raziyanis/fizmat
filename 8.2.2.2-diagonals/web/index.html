@@ -30,11 +30,11 @@ button:disabled{opacity:.5;cursor:default}
 select,input[type=text]{min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:0 12px}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
 .hd{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;padding:10px max(4vw,16px);max-width:1240px;margin:auto}
-.brand{font-weight:700;font-size:18px}@media(max-width:1100px){.brand{display:none}}
+.brand{font-weight:700;font-size:18px}@media(max-width:1340px){.brand{display:none}}[hidden]{display:none!important}
 nav{display:flex;gap:6px;overflow-x:auto;flex:1}
 nav a{flex:none;padding:10px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
 nav a.on{background:var(--ink);color:var(--paper)}
-.me{display:flex;gap:8px;align-items:center}
+.me{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.me select{max-width:220px}
 main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 64px}
 section.view{display:none;flex-direction:column;gap:24px}
 section.view.on{display:flex}
@@ -94,7 +94,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <header><div class="hd">
 <div class="brand">Диагонали матрицы · 8 класс</div>
 <nav id="nav"></nav>
-<div class="me"><label for="meSel" class="note">Ученик</label><select id="meSel"></select></div>
+<div class="me"><select id="clsSel" aria-label="Класс"></select><select id="meSel" aria-label="Ученик"></select></div>
 </div></header>
 <main>
 
@@ -111,8 +111,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <div class="two">
 <div class="card">
 <h2>Кто вы?</h2>
-<p class="lead">Выберите своё имя: результаты задач сохранятся на этом компьютере под вашим именем.</p>
-<div class="row"><select id="meSel2" style="flex:1"></select><button class="pri" id="goRepeat">Начать урок</button></div>
+<p class="lead">Выберите класс и свою фамилию: результаты задач сохранятся на этом компьютере под вашим именем.</p>
+<div class="row"><label for="clsSel2">Класс</label><select id="clsSel2"></select><select id="meSel2" aria-label="Фамилия и имя" style="flex:1"></select></div>
+<div class="row" id="newBox" hidden><input type="text" id="newName" maxlength="80" placeholder="Фамилия Имя" aria-label="Впишите фамилию и имя" style="flex:1"><button id="newOk">Сохранить</button></div>
+<button class="pri" id="goRepeat">Начать урок</button>
 <p id="meMsg" class="note"></p>
 </div>
 <div class="card">
@@ -122,9 +124,9 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <div class="row"><button class="or" id="pickBtn">Выбрать ученика</button><button id="pickReset">Сбросить</button></div>
 <p class="note" id="pickLeft"></p>
 <details><summary>Список класса</summary>
-<p class="note">По одному ученику в строке. Список хранится в этом браузере.</p>
+<p class="note">Список выбранного класса, по одному ученику в строке. Изменения хранятся в этом браузере.</p>
 <textarea id="listTa" style="min-height:180px"></textarea>
-<div class="row"><button class="pri" id="listSave">Сохранить список</button><span id="listMsg" class="note"></span></div>
+<div class="row"><button class="pri" id="listSave">Сохранить список</button><button id="listReset">Вернуть исходный</button><span id="listMsg" class="note"></span></div>
 </details>
 </div>
 </div>
@@ -228,7 +230,7 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <script>
 {
 const TASKS = [{"k": 1, "L": "A", "title": "Главная диагональ", "cond": "Дана квадратная матрица размером n × n. Выведите элементы её главной диагонали сверху вниз.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Элементы главной диагонали в одну строку через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "2 5 4 5 "}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "4 8 9 "}}, {"k": 2, "L": "A", "title": "Побочная диагональ", "cond": "Дана квадратная матрица размером n × n. Выведите элементы её побочной диагонали, начиная с первой строки.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Элементы побочной диагонали в одну строку через пробел.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "6 8 5 "}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8 9 0 1 "}}, {"k": 3, "L": "A", "title": "Сумма главной диагонали", "cond": "Дана квадратная матрица размером n × n. Найдите сумму элементов её главной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — сумма.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "16\n"}, "t2": {"i": "3\n-1 5 2\n7 -3 0\n4 6 10\n", "o": "6\n"}}, {"k": 4, "L": "A", "title": "Максимум побочной диагонали", "cond": "Дана квадратная матрица размером n × n. Найдите наибольший элемент побочной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — максимум. Помните: элементы могут быть отрицательными.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "8\n"}, "t2": {"i": "4\n-5 1 2 -7\n3 4 -2 6\n9 -1 0 8\n-4 5 3 2\n", "o": "-1\n"}}, {"k": 5, "L": "B", "title": "Обнуление главной диагонали", "cond": "Дана квадратная матрица размером n × n. Замените все элементы главной диагонали нулями.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Полученная матрица: n строк, в каждой n чисел через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "0 7 1 8\n3 0 9 4\n6 0 0 2\n1 3 7 0\n"}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "0 1 6\n2 0 3\n5 7 0\n"}}, {"k": 6, "L": "B", "title": "Какая диагональ тяжелее?", "cond": "Дана квадратная матрица размером n × n. Сравните сумму главной диагонали с суммой побочной.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "MAIN, если больше сумма главной; SECONDARY, если больше сумма побочной; EQUAL, если суммы равны.", "ex": {"i": "3\n1 2 3\n4 5 6\n9 8 7\n", "o": "SECONDARY\n"}, "t2": {"i": "4\n1 0 0 2\n0 3 4 0\n0 5 6 0\n7 0 0 8\n", "o": "EQUAL\n"}}, {"k": 7, "L": "B", "title": "Чётные на диагоналях", "cond": "Дана квадратная матрица размером n × n. Сколько чётных чисел стоит на главной или побочной диагонали? Элемент на пересечении диагоналей считается один раз.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — количество.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "3\n"}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "4\n"}}, {"k": 8, "L": "C", "title": "Обмен диагоналей", "cond": "Дана квадратная матрица размером n × n. В каждой строке поменяйте местами элемент главной диагонали и элемент побочной.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Полученная матрица: n строк по n чисел через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8 7 1 2\n3 9 5 4\n6 4 0 2\n5 3 7 1\n"}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "6 1 4\n2 8 3\n9 7 5\n"}}, {"k": 9, "L": "C", "title": "Узор из диагоналей", "cond": "Постройте матрицу n × n: на главной диагонали — 1, на побочной — 2, на их пересечении — 3, остальные элементы — 0.", "inp": "Одно целое число n (2 ≤ n ≤ 10).", "out": "Матрица: n строк по n чисел через пробел.", "ex": {"i": "5\n", "o": "1 0 0 0 2\n0 1 0 2 0\n0 0 3 0 0\n0 2 0 1 0\n2 0 0 0 1\n"}, "t2": {"i": "4\n", "o": "1 0 0 2\n0 1 2 0\n0 2 1 0\n2 0 0 1\n"}}, {"k": 10, "L": "C", "title": "Верхний треугольник", "cond": "Дана квадратная матрица размером n × n. Найдите сумму элементов, которые лежат одновременно выше главной и выше побочной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — сумма.", "ex": {"i": "5\n1 2 3 4 5\n6 7 8 9 10\n11 12 13 14 15\n16 17 18 19 20\n21 22 23 24 25\n", "o": "17\n"}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8\n"}}];
-const DEFAULT_STUDENTS = [];
+const ROSTER0 = {"8A": []};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -248,43 +250,71 @@ function route() {
 }
 addEventListener('hashchange', route);
 
-/* ---------- ученики ---------- */
-let students = get('students', DEFAULT_STUDENTS);
-let me = get('me', '');
+/* ---------- класс и ученики ---------- */
+let roster = Object.assign({}, ROSTER0, get('roster', {}));
+const classes = () => Object.keys(roster).sort();
+let cls = get('cls', classes()[0]);
+if (!roster[cls]) cls = classes()[0];
+let me = get('me', '');            /* "8A | Фамилия Имя" */
+if (me && !me.includes(' | ')) me = '';
+const meName = () => me ? me.split(' | ')[1] : '';
+const students = () => (roster[cls] || []).slice().sort((x, y) => x.localeCompare(y, 'kk'));
+const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
 function fillSelects() {
-  const opts = '<option value="">— выберите имя —</option>' + students.map(s => `<option>${esc(s)}</option>`).join('');
-  ['meSel', 'meSel2'].forEach(id => { $(id).innerHTML = opts; $(id).value = students.includes(me) ? me : ''; });
-  $('listTa').value = students.join('\n');
-  $('meMsg').textContent = students.length ? (me ? 'Вы выбрали: ' + me : '') : 'Список класса пуст: учитель добавляет его в блоке «Список класса».';
+  for (const id of ['clsSel', 'clsSel2']) { const el = $(id); el.innerHTML = ''; classes().forEach(k => el.appendChild(opt(k, k))); el.value = cls; }
+  for (const id of ['meSel', 'meSel2']) {
+    const el = $(id); el.innerHTML = ''; el.appendChild(opt('', '— выберите себя —'));
+    students().forEach(n => el.appendChild(opt(n, n)));
+    const mine = me && me.startsWith(cls + ' | ') ? meName() : '';
+    if (mine && !students().includes(mine)) el.appendChild(opt(mine, mine));
+    if (id === 'meSel2') el.appendChild(opt('__new', 'Меня нет в списке'));
+    el.value = mine;
+  }
+  $('listTa').value = (roster[cls] || []).join('\n');
+  $('meMsg').textContent = me ? 'Вы вошли как: ' + me.replace(' | ', ', ') : 'Выберите класс и свою фамилию.';
 }
-function setMe(v) { me = v; put('me', v); fillSelects(); updateScore(); renderTask(); }
+function setCls(v) { cls = v; put('cls', v); fillSelects(); updatePick(); $('pickName').textContent = '—'; }
+function setMe(name) { me = name ? cls + ' | ' + name : ''; put('me', me); $('newBox').hidden = true; fillSelects(); updateScore(); renderTask(); }
+$('clsSel').onchange = e => setCls(e.target.value);
+$('clsSel2').onchange = e => setCls(e.target.value);
 $('meSel').onchange = e => setMe(e.target.value);
-$('meSel2').onchange = e => setMe(e.target.value);
-$('goRepeat').onclick = () => { location.hash = 'repeat'; };
-$('listSave').onclick = () => {
-  students = $('listTa').value.split('\n').map(s => s.trim()).filter(Boolean);
-  put('students', students); picked = []; put('picked', picked); fillSelects(); updatePick();
-  $('listMsg').textContent = 'Сохранено: ' + students.length + ' уч.';
+$('meSel2').onchange = e => { if (e.target.value === '__new') { $('newBox').hidden = false; $('newName').focus(); } else setMe(e.target.value); };
+$('newOk').onclick = () => {
+  const n = $('newName').value.trim().replace(/\s+/g, ' ');
+  if (n.split(' ').length < 2) { $('meMsg').textContent = 'Впишите фамилию и имя.'; return; }
+  setMe(n);
 };
-let picked = get('picked', []);
+$('goRepeat').onclick = () => { if (!me) { $('meMsg').textContent = 'Сначала выберите себя из списка.'; return; } location.hash = 'repeat'; };
+$('listSave').onclick = () => {
+  roster[cls] = $('listTa').value.split('\n').map(x => x.trim()).filter(Boolean);
+  const own = get('roster', {}); own[cls] = roster[cls]; put('roster', own);
+  pickedAll[cls] = []; put('picked', pickedAll); fillSelects(); updatePick();
+  $('listMsg').textContent = `Сохранено: ${roster[cls].length} уч. в ${cls}`;
+};
+$('listReset').onclick = () => {
+  const own = get('roster', {}); delete own[cls]; put('roster', own);
+  roster[cls] = (ROSTER0[cls] || []).slice(); fillSelects(); updatePick(); $('listMsg').textContent = 'Восстановлен исходный список ' + cls;
+};
+let pickedAll = get('picked', {}); if (Array.isArray(pickedAll) || !pickedAll) pickedAll = {};
+const picked = () => (pickedAll[cls] = (pickedAll[cls] || []).filter(n => students().includes(n)));
 function updatePick() {
-  const left = students.filter(s => !picked.includes(s)).length;
-  $('pickLeft').textContent = students.length ? `Осталось в очереди: ${left} из ${students.length}` : 'Добавьте список класса ниже.';
+  const st = students(), left = st.filter(n => !picked().includes(n)).length;
+  $('pickLeft').textContent = st.length ? `${cls}: осталось в очереди ${left} из ${st.length}` : 'В этом классе нет списка.';
 }
 $('pickBtn').onclick = () => {
-  if (!students.length) { $('pickName').textContent = 'Нет списка'; return; }
-  let pool = students.filter(s => !picked.includes(s));
-  if (!pool.length) { picked = []; pool = students.slice(); }
+  const st = students(); if (!st.length) { $('pickName').textContent = 'Нет списка'; return; }
+  let pool = st.filter(n => !picked().includes(n));
+  if (!pool.length) { pickedAll[cls] = []; pool = st.slice(); }
   const win = pool[Math.floor(Math.random() * pool.length)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let t = 0; const btn = $('pickBtn'); btn.disabled = true;
   const spin = () => {
-    if (reduce || t >= 14) { $('pickName').textContent = win; picked.push(win); put('picked', picked); updatePick(); btn.disabled = false; return; }
+    if (reduce || t >= 14) { $('pickName').textContent = win; picked().push(win); put('picked', pickedAll); updatePick(); btn.disabled = false; return; }
     $('pickName').textContent = pool[Math.floor(Math.random() * pool.length)]; t++; setTimeout(spin, 60 + t * 12);
   };
   spin();
 };
-$('pickReset').onclick = () => { picked = []; put('picked', picked); $('pickName').textContent = '—'; updatePick(); };
+$('pickReset').onclick = () => { pickedAll[cls] = []; put('picked', pickedAll); $('pickName').textContent = '—'; updatePick(); };
 
 /* ---------- матрица на обложке ---------- */
 const LESSON = [[3,1,4,1],[5,9,2,6],[5,3,5,8],[9,7,9,3]];
@@ -442,7 +472,7 @@ const codeKey = k => 'code:' + (me || '_') + ':' + k;
 function solved() { return get(solvedKey(), {}); }
 function updateScore() {
   const s = solved(), n = Object.keys(s).length;
-  $('scoreTop').textContent = `${me || 'Ученик не выбран'} · ${n} / 10 баллов`;
+  $('scoreTop').textContent = `${me ? me.replace(' | ', ', ') : 'Ученик не выбран'} · ${n} / 10 баллов`;
   $('tlist').innerHTML = TASKS.map((t, k) => `<button data-t="${k}" class="${k === cur ? 'cur' : ''} ${s[t.k] ? 'done' : ''}" aria-label="Задача ${t.k}${s[t.k] ? ', решена' : ''}">${t.k}${s[t.k] ? ' ✓' : ''}</button>`).join('');
 }
 $('tlist').onclick = e => { const k = e.target.closest('button')?.dataset.t; if (k !== undefined) { saveCode(); cur = +k; renderTask(); } };
@@ -464,7 +494,7 @@ $('runEx').onclick = async () => {
   $('tRes').innerHTML = `<p class="lbl">Вывод на примере</p><div class="inbox">${esc(r.out + (r.err ? '\n' + r.err : '')) || '(пусто)'}</div>`;
 };
 $('check').onclick = async () => {
-  if (!me) { $('tRes').innerHTML = '<p class="msg bad">Сначала выберите своё имя вверху страницы.</p>'; return; }
+  if (!me) { $('tRes').innerHTML = '<p class="msg bad">Сначала выберите класс и своё имя вверху страницы.</p>'; return; }
   const t = TASKS[cur], code = $('ed').value; $('check').disabled = true;
   const res = [];
   for (const [name, tc] of [['Пример', t.ex], ['Проверочный тест', t.t2]]) {
@@ -486,15 +516,15 @@ $('refl').innerHTML = REFL.map((t, k) => `<button data-r="${k}">${t}</button>`).
 $('refl').onclick = e => { const k = e.target.dataset.r; if (k !== undefined) { put('refl:' + (me || '_'), +k); renderResult(); } };
 function renderResult() {
   const s = solved(), n = Object.keys(s).length, r = get('refl:' + (me || '_'), null);
-  $('resName').textContent = me || 'не выбран';
-  $('resScore').textContent = `Баллы: ${n} из 10`;
+  $('resName').textContent = me ? meName() : 'не выбран';
+  $('resScore').textContent = (me ? me.split(' | ')[0] + ' · ' : '') + `Баллы: ${n} из 10`;
   $('resTable').innerHTML = '<tr><th>Задача</th><th>Уровень</th><th>Статус</th></tr>' + TASKS.map(t => `<tr><td>${t.k}. ${esc(t.title)}</td><td>${t.L}</td><td>${s[t.k] ? 'решена ✓' : '—'}</td></tr>`).join('');
   document.querySelectorAll('#refl button').forEach(b => b.classList.toggle('pri', +b.dataset.r === r));
   $('reflText').textContent = r === null ? 'Выберите свой уровень.' : 'Мой уровень: ' + REFL[r];
 }
 $('copyRes').onclick = async () => {
   const s = solved(), r = get('refl:' + (me || '_'), null);
-  const txt = `${me || 'Ученик'} · Диагонали 8.2.2.2 · ${Object.keys(s).length}/10 · решены: ${Object.keys(s).sort((a, b) => a - b).join(', ') || 'нет'} · рефлексия: ${r === null ? '—' : REFL[r]}`;
+  const txt = `${me ? me.replace(' | ', ', ') : 'Ученик'} · Диагонали 8.2.2.2 · ${Object.keys(s).length}/10 · решены: ${Object.keys(s).sort((a, b) => a - b).join(', ') || 'нет'} · рефлексия: ${r === null ? '—' : REFL[r]}`;
   try { await navigator.clipboard.writeText(txt); $('copyMsg').textContent = 'Скопировано: ' + txt; }
   catch (e) { $('copyMsg').textContent = txt; }
 };
