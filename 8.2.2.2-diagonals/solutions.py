@@ -88,3 +88,21 @@ for i in range(k):
         elif i + j == k - 1:
             z[i][j] = 2
 show(z)
+
+# ---------- Области матрицы (слайды 11–16, матрица из примера 1) ----------
+n = len(a)
+regions = [
+    ("на главной, i == j", lambda i, j: i == j),            # 20
+    ("выше главной, i < j", lambda i, j: i < j),            # 22
+    ("ниже главной, i > j", lambda i, j: i > j),            # 38
+    ("на побочной, i + j == n - 1", lambda i, j: i + j == n - 1),  # 15
+    ("выше побочной, i + j < n - 1", lambda i, j: i + j < n - 1),  # 27
+    ("ниже побочной, i + j > n - 1", lambda i, j: i + j > n - 1),  # 38
+]
+for name, cond in regions:
+    s = 0
+    for i in range(n):
+        for j in range(n):
+            if cond(i, j):
+                s += a[i][j]
+    print("Сумма", name, "=", s)
