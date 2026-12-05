@@ -455,7 +455,26 @@ const EX = [
 $('exList').innerHTML = EX.map((x, k) => `<div class="card"><h3>${esc(x.t)}</h3>
 <textarea id="exc${k}" spellcheck="false" style="min-height:220px" aria-label="Код примера">${esc(x.c)}</textarea>
 <div class="row"><button class="pri" data-ex="${k}">Запустить</button><span class="note pystat"></span></div>
-<p class="lbl">Ожидаемый результат</p><div class="outbox">${esc(x.o)}</div><div id="exr${k}"></div></div>`).join('');
+<p class="lbl">Ожидаемый результат</p><div class="outbox">${esc(x.o)}</div><div id="exr${k}"></div>
+<p class="lbl">Трассировка</p>
+<div class="row"><button class="pri" data-st="${k}">Шаг</button><button data-all="${k}">Все шаги</button><button data-rs="${k}">Сначала</button><span class="note" id="exs${k}"></span></div>
+<div class="tscroll${k === 1 ? ' bfam' : ''}"><table id="ext${k}"></table></div></div>`).join('');
+const EXTR = {"ex1": {"h": ["i", "j = i", "a[i][i]", "вывод"], "rows": [["0", "0", "3", "3"], ["1", "1", "9", "3 9"], ["2", "2", "5", "3 9 5"], ["3", "3", "3", "3 9 5 3"]]}, "ex2": {"h": ["i", "j = n − 1 − i", "a[i][j]", "s"], "rows": [["—", "—", "—", "0"], ["0", "3", "1", "0 + 1 = 1"], ["1", "2", "2", "1 + 2 = 3"], ["2", "1", "3", "3 + 3 = 6"], ["3", "0", "9", "6 + 9 = 15"]]}, "ex3": {"h": ["i", "j = n − 1 − i", "a[i][i] = 0", "a[i][j] = 1"], "rows": [["0", "3", "a[0][0]: 3 → 0", "a[0][3]: 1 → 1"], ["1", "2", "a[1][1]: 9 → 0", "a[1][2]: 2 → 1"], ["2", "1", "a[2][2]: 5 → 0", "a[2][1]: 3 → 1"], ["3", "0", "a[3][3]: 3 → 0", "a[3][0]: 9 → 1"]]}, "ex4": {"h": ["i", "j = n − 1 − i", "a[i][i], a[i][j] до", "после обмена"], "rows": [["0", "3", "3, 1", "1, 3"], ["1", "2", "9, 2", "2, 9"], ["2", "1", "5, 3", "3, 5"], ["3", "0", "3, 9", "9, 3"]]}};
+const exStep = [0, 0, 0, 0];
+function drawTr(k) {
+  const t = EXTR['ex' + (k + 1)], rows = t.rows, n = exStep[k];
+  $('ext' + k).innerHTML = '<tr>' + t.h.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>' +
+    rows.slice(0, n).map(r => `<tr class="${r[0] === '—' ? '' : 'y'}">${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+  $('exs' + k).textContent = n === rows.length ? 'Готово' : `Шаг ${n} из ${rows.length}`;
+  document.querySelector(`[data-st="${k}"]`).disabled = n === rows.length;
+}
+EX.forEach((x, k) => drawTr(k));
+$('exList').addEventListener('click', e => {
+  const d = e.target.dataset; let k;
+  if ((k = d.st) !== undefined) { exStep[k] = Math.min(exStep[k] + 1, EXTR['ex' + (+k + 1)].rows.length); drawTr(+k); }
+  else if ((k = d.all) !== undefined) { exStep[k] = EXTR['ex' + (+k + 1)].rows.length; drawTr(+k); }
+  else if ((k = d.rs) !== undefined) { exStep[k] = 0; drawTr(+k); }
+});
 $('exList').addEventListener('click', async e => {
   const k = e.target.dataset.ex; if (k === undefined) return;
   e.target.disabled = true; const r = await runPy($('exc' + k).value, ''); e.target.disabled = false;
