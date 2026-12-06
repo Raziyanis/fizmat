@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="kk">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Главная и побочная диагонали</title>
+<title>Бас және қосалқы диагональдар</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Roboto+Mono:wght@400;700&display=swap">
 <style>
 /* VOICE: школьная тетрадь, спокойно и ясно, для 8 класса.
@@ -32,7 +32,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px so
 .hd{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;padding:10px max(4vw,16px);max-width:1240px;margin:auto}
 .brand{font-weight:700;font-size:18px}@media(max-width:1340px){.brand{display:none}}[hidden]{display:none!important}
 nav{display:flex;gap:6px;overflow-x:auto;flex:1}
-nav a{flex:none;padding:10px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a{flex:none;padding:10px 9px;font-size:15px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
 nav a.on{background:var(--ink);color:var(--paper)}
 .me{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.me select{max-width:220px}
 main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 64px}
@@ -132,103 +132,103 @@ details.task pre{margin:0;background:var(--ink);color:#E6EBF3;border-radius:12px
 </head>
 <body>
 <header><div class="hd">
-<div class="brand">Диагонали матрицы · 8 класс</div>
+<div class="brand">Матрица диагональдары · 8 сынып</div>
 <nav id="nav"></nav>
-<div class="me"><select id="clsSel" aria-label="Класс"></select><select id="meSel" aria-label="Ученик"></select></div>
+<div class="me"><select id="clsSel" aria-label="Сынып"></select><select id="meSel" aria-label="Оқушы"></select></div>
 </div></header>
 <main>
 
 <section class="view" id="v-start">
 <div class="hero">
 <div style="display:flex;flex-direction:column;gap:18px">
-<p class="lvl">Цель обучения 8.2.2.2</p>
-<h1>Двумерные массивы: главная и побочная диагонали</h1>
-<p class="lead">Создавать программы на языке Python с использованием двумерных массивов; изменять данные в разных диагоналях.</p>
-<div class="pills"><span class="pill">Главная: i == j</span><span class="pill b">Побочная: i + j == n − 1</span></div>
+<p class="lvl">Оқу мақсаты 8.2.2.2</p>
+<h1>Екіөлшемді массивтер: бас және қосалқы диагональдар</h1>
+<p class="lead">Python тілінде екіөлшемді массивтерді қолданып бағдарламалар құру; әртүрлі диагональдардағы деректерді өзгерту.</p>
+<div class="pills"><span class="pill">Бас: i == j</span><span class="pill b">Қосалқы: i + j == n − 1</span></div>
 </div>
-<div id="heroMx" class="mx" aria-label="Матрица 4 на 4: оранжевым выделена главная диагональ, синим — побочная"></div>
+<div id="heroMx" class="mx" aria-label="4 × 4 матрица: бас диагональ қызғылт сарымен, қосалқы диагональ көкпен белгіленген"></div>
 </div>
 <div class="card">
-<h2>Кто вы?</h2>
-<p class="lead">Выберите класс и свою фамилию: результаты задач сохранятся на этом компьютере под вашим именем.</p>
-<div class="row"><label for="clsSel2">Класс</label><select id="clsSel2"></select><select id="meSel2" aria-label="Фамилия и имя" style="flex:1"></select></div>
-<div class="row" id="newBox" hidden><input type="text" id="newName" maxlength="80" placeholder="Фамилия Имя" aria-label="Впишите фамилию и имя" style="flex:1"><button id="newOk">Сохранить</button></div>
-<button class="pri" id="goRepeat">Начать урок</button>
+<h2>Сіз кімсіз?</h2>
+<p class="lead">Сыныбыңыз бен тегіңізді таңдаңыз: есептердің нәтижелері осы компьютерде сіздің атыңызбен сақталады.</p>
+<div class="row"><label for="clsSel2">Сынып</label><select id="clsSel2"></select><select id="meSel2" aria-label="Тегі мен аты" style="flex:1"></select></div>
+<div class="row" id="newBox" hidden><input type="text" id="newName" maxlength="80" placeholder="Тегі Аты" aria-label="Тегіңіз бен атыңызды жазыңыз" style="flex:1"><button id="newOk">Сақтау</button></div>
+<button class="pri" id="goRepeat">Сабақты бастау</button>
 <p id="meMsg" class="note"></p>
 </div>
 
 
 <div class="card">
-<h3>Ожидаемые результаты урока</h3>
+<h3>Сабақтың күтілетін нәтижелері</h3>
 <div class="three">
-<div><p class="lvl">Все</p><p>Объясняют, что такое главная и побочная диагонали; находят их элементы по условиям i == j и i + j == n − 1.</p></div>
-<div><p class="lvl">Большинство</p><p>Одним циклом выводят элементы диагонали, находят их сумму и максимум.</p></div>
-<div><p class="lvl">Некоторые</p><p>Изменяют данные диагоналей: заменяют, меняют местами, заполняют матрицу по условию.</p></div>
+<div><p class="lvl">Барлығы</p><p>Бас және қосалқы диагональдың не екенін түсіндіреді; олардың элементтерін i == j және i + j == n − 1 шарттары бойынша табады.</p></div>
+<div><p class="lvl">Көпшілігі</p><p>Диагональ элементтерін бір циклмен шығарады, олардың қосындысы мен ең үлкен мәнін табады.</p></div>
+<div><p class="lvl">Кейбіреулері</p><p>Диагональ деректерін өзгертеді: ауыстырады, орындарын алмастырады, матрицаны шарт бойынша толтырады.</p></div>
 </div>
 </div>
 </section>
 
 <section class="view" id="v-repeat">
-<h2>Повторение: двумерный массив</h2>
-<p class="lead">Что выведет программа? Впишите ответ и нажмите «Проверить».</p>
+<h2>Қайталау: екіөлшемді массив</h2>
+<p class="lead">Бағдарлама не шығарады? Жауабыңызды жазып, «Тексеру» батырмасын басыңыз.</p>
 <div class="quiz" id="quiz"></div>
 </section>
 
 <section class="view" id="v-theory">
-<h2>Диагонали и области матрицы</h2>
-<p class="lead">Выберите область, нажмите на любую клетку, чтобы увидеть её индексы, и пройдите программу по шагам: таблица трассировки заполняется сама.</p>
+<h2>Матрицаның диагональдары мен аймақтары</h2>
+<p class="lead">Аймақты таңдаңыз, индекстерін көру үшін кез келген ұяшықты басыңыз және бағдарламаны қадам бойынша орындаңыз: трассировка кестесі өздігінен толтырылады.</p>
 <div class="two">
-<div class="card"><p class="lvl">Определение 1</p><h3>Главная диагональ</h3><p>Элементы от левого верхнего угла к правому нижнему. Номер строки равен номеру столбца: <b class="mono">i == j</b>. Обход — один цикл: <span class="mono">a[i][i]</span>. В нашей матрице: 3 9 5 3.</p></div>
-<div class="card"><p class="lvl" style="color:var(--bl)">Определение 2</p><h3>Побочная диагональ</h3><p>Элементы от правого верхнего угла к левому нижнему. Сумма индексов постоянна: <b class="mono">i + j == n − 1</b>, значит <span class="mono">j = n − 1 − i</span> и элемент — <span class="mono">a[i][n − 1 − i]</span>. В нашей матрице: 1 2 3 9.</p></div>
+<div class="card"><p class="lvl">Анықтама 1</p><h3>Бас диагональ</h3><p>Сол жақ жоғарғы бұрыштан оң жақ төменгі бұрышқа дейінгі элементтер. Жол нөмірі баған нөміріне тең: <b class="mono">i == j</b>. Бір циклмен аралап шығамыз: <span class="mono">a[i][i]</span>. Біздің матрицада: 3 9 5 3.</p></div>
+<div class="card"><p class="lvl" style="color:var(--bl)">Анықтама 2</p><h3>Қосалқы диагональ</h3><p>Оң жақ жоғарғы бұрыштан сол жақ төменгі бұрышқа дейінгі элементтер. Индекстер қосындысы тұрақты: <b class="mono">i + j == n − 1</b>, демек <span class="mono">j = n − 1 − i</span> және элемент — <span class="mono">a[i][n − 1 − i]</span>. Біздің матрицада: 1 2 3 9.</p></div>
 </div>
 <div class="seg" id="modes"></div>
 <div class="two">
 <div class="card">
-<div class="row"><label for="nSel">Размер n</label><select id="nSel"><option>3</option><option selected>4</option><option>5</option><option>6</option></select><button id="newMx">Новая матрица</button></div>
+<div class="row"><label for="nSel">Өлшемі n</label><select id="nSel"><option>3</option><option selected>4</option><option>5</option><option>6</option></select><button id="newMx">Жаңа матрица</button></div>
 <div id="thMx" class="mx"></div>
-<p id="cellInfo" class="msg info">Нажмите на клетку матрицы.</p>
+<p id="cellInfo" class="msg info">Матрицаның ұяшығын басыңыз.</p>
 </div>
 <div class="card">
-<p class="lbl">Программа</p>
+<p class="lbl">Бағдарлама</p>
 <pre class="code" id="thCode"></pre>
-<div class="row"><button class="pri" id="stepBtn">Шаг</button><button id="allBtn">Все шаги</button><button id="resetBtn">Сначала</button></div>
+<div class="row"><button class="pri" id="stepBtn">Қадам</button><button id="allBtn">Барлық қадам</button><button id="resetBtn">Басынан</button></div>
 <p class="score" id="sumLine"></p>
 </div>
 </div>
 <div class="card">
-<p class="lbl">Трассировочная таблица</p>
+<p class="lbl">Трассировка кестесі</p>
 <div class="tscroll" id="traceWrap"><table id="trace"></table></div>
 </div>
 <div class="card">
-<h3>Условия областей</h3>
+<h3>Аймақтардың шарттары</h3>
 <div class="tscroll" style="max-height:none"><table>
-<tr><th>Где элемент a[i][j]</th><th>Условие</th></tr>
-<tr><td>На главной диагонали</td><td class="mono">i == j</td></tr>
-<tr><td>Выше главной</td><td class="mono">i &lt; j</td></tr>
-<tr><td>Ниже главной</td><td class="mono">i &gt; j</td></tr>
-<tr><td>На побочной диагонали</td><td class="mono">i + j == n - 1</td></tr>
-<tr><td>Выше побочной</td><td class="mono">i + j &lt; n - 1</td></tr>
-<tr><td>Ниже побочной</td><td class="mono">i + j &gt; n - 1</td></tr>
+<tr><th>a[i][j] элементі қайда</th><th>Шарт</th></tr>
+<tr><td>Бас диагональда</td><td class="mono">i == j</td></tr>
+<tr><td>Бас диагональдан жоғары</td><td class="mono">i &lt; j</td></tr>
+<tr><td>Бас диагональдан төмен</td><td class="mono">i &gt; j</td></tr>
+<tr><td>Қосалқы диагональда</td><td class="mono">i + j == n - 1</td></tr>
+<tr><td>Қосалқы диагональдан жоғары</td><td class="mono">i + j &lt; n - 1</td></tr>
+<tr><td>Қосалқы диагональдан төмен</td><td class="mono">i + j &gt; n - 1</td></tr>
 </table></div>
 </div>
 </section>
 
 <section class="view" id="v-examples">
-<h2>Разбор примеров</h2>
-<p class="lead">Запустите каждую программу и сравните вывод с ожидаемым результатом. Код можно менять.</p>
+<h2>Мысалдарды талдау</h2>
+<p class="lead">Әр бағдарламаны іске қосып, нәтижесін күтілетін нәтижемен салыстырыңыз. Кодты өзгертуге болады.</p>
 <div class="quiz" id="exList"></div>
 </section>
 
 <section class="view" id="v-tasks">
-<div class="row" style="justify-content:space-between"><h2>Практическая работа · 10 задач</h2><p class="score" id="scoreTop"></p></div>
-<p class="lead">Уровень A — задачи 1–4, B — 5–7, C — 8–10. Каждая задача — 1 балл: программа должна пройти пример и проверочный тест.</p>
+<div class="row" style="justify-content:space-between"><h2>Практикалық жұмыс · 10 есеп</h2><p class="score" id="scoreTop"></p></div>
+<p class="lead">A деңгейі — 1–4 есептер, B — 5–7, C — 8–10. Әр есеп — 1 ұпай: бағдарлама мысалдан және тексеру тестінен өтуі керек.</p>
 <div class="tlist" id="tlist"></div>
 <div class="two">
 <div class="card" id="tStmt"></div>
 <div class="card">
-<label class="lbl" for="ed">Ваше решение на Python</label>
+<label class="lbl" for="ed">Python тіліндегі шешіміңіз</label>
 <textarea id="ed" spellcheck="false"></textarea>
-<div class="row"><button id="runEx">Запустить на примере</button><button class="pri" id="check">Проверить (2 теста)</button></div>
+<div class="row"><button id="runEx">Мысалда іске қосу</button><button class="pri" id="check">Тексеру (2 тест)</button></div>
 <p id="pyStatus" class="note"></p>
 <p class="sync" hidden></p>
 <div id="tRes"></div>
@@ -237,24 +237,24 @@ details.task pre{margin:0;background:var(--ink);color:#E6EBF3;border-radius:12px
 </section>
 
 <section class="view" id="v-result">
-<h2>Мой результат</h2>
+<h2>Менің нәтижем</h2>
 <div class="two">
 <div class="card">
-<p class="note">Ученик</p><p class="big" id="resName">—</p>
+<p class="note">Оқушы</p><p class="big" id="resName">—</p>
 <p class="score" id="resScore"></p>
 <div class="tscroll" style="max-height:none"><table id="resTable"></table></div>
 </div>
 <div class="card">
-<h3>Рефлексия: где я сейчас?</h3>
+<h3>Рефлексия: мен қазір қай деңгейдемін?</h3>
 <div class="seg" id="refl"></div>
 <p class="note" id="reflText"></p>
-<button class="pri" id="copyRes">Скопировать результат для учителя</button>
+<button class="pri" id="copyRes">Нәтижені мұғалім үшін көшіру</button>
 <p id="copyMsg" class="note"></p><p class="sync" hidden></p>
-<h3>Домашнее задание</h3>
+<h3>Үй тапсырмасы</h3>
 <ol>
-<li>Создайте матрицу 5 × 5 из случайных чисел от 1 до 9 (модуль random). Найдите разность сумм главной и побочной диагоналей.</li>
-<li>Замените нулями все элементы выше главной диагонали (i &lt; j) и выведите матрицу.</li>
-<li>Составьте свою задачу на изменение данных в диагоналях и приложите ожидаемый результат.</li>
+<li>1-ден 9-ға дейінгі кездейсоқ сандардан 5 × 5 матрица құрыңыз (random модулі). Бас және қосалқы диагональдар қосындыларының айырмасын табыңыз.</li>
+<li>Бас диагональдан жоғары орналасқан барлық элементтерді (i &lt; j) нөлмен ауыстырып, матрицаны шығарыңыз.</li>
+<li>Диагональдардағы деректерді өзгертуге арналған өз есебіңізді құрастырып, күтілетін нәтижесін қоса беріңіз.</li>
 </ol>
 </div>
 </div>
@@ -264,7 +264,7 @@ details.task pre{margin:0;background:var(--ink);color:#E6EBF3;border-radius:12px
 <script>
 {
 const TEACHER = false;
-const TASKS = [{"k": 1, "L": "A", "title": "Главная диагональ", "cond": "Дана квадратная матрица размером n × n. Выведите элементы её главной диагонали сверху вниз.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Элементы главной диагонали в одну строку через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "2 5 4 5 "}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "4 8 9 "}}, {"k": 2, "L": "A", "title": "Побочная диагональ", "cond": "Дана квадратная матрица размером n × n. Выведите элементы её побочной диагонали, начиная с первой строки.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Элементы побочной диагонали в одну строку через пробел.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "6 8 5 "}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8 9 0 1 "}}, {"k": 3, "L": "A", "title": "Сумма главной диагонали", "cond": "Дана квадратная матрица размером n × n. Найдите сумму элементов её главной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — сумма.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "16\n"}, "t2": {"i": "3\n-1 5 2\n7 -3 0\n4 6 10\n", "o": "6\n"}}, {"k": 4, "L": "A", "title": "Максимум побочной диагонали", "cond": "Дана квадратная матрица размером n × n. Найдите наибольший элемент побочной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — максимум. Помните: элементы могут быть отрицательными.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "8\n"}, "t2": {"i": "4\n-5 1 2 -7\n3 4 -2 6\n9 -1 0 8\n-4 5 3 2\n", "o": "-1\n"}}, {"k": 5, "L": "B", "title": "Обнуление главной диагонали", "cond": "Дана квадратная матрица размером n × n. Замените все элементы главной диагонали нулями.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Полученная матрица: n строк, в каждой n чисел через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "0 7 1 8\n3 0 9 4\n6 0 0 2\n1 3 7 0\n"}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "0 1 6\n2 0 3\n5 7 0\n"}}, {"k": 6, "L": "B", "title": "Какая диагональ тяжелее?", "cond": "Дана квадратная матрица размером n × n. Сравните сумму главной диагонали с суммой побочной.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "MAIN, если больше сумма главной; SECONDARY, если больше сумма побочной; EQUAL, если суммы равны.", "ex": {"i": "3\n1 2 3\n4 5 6\n9 8 7\n", "o": "SECONDARY\n"}, "t2": {"i": "4\n1 0 0 2\n0 3 4 0\n0 5 6 0\n7 0 0 8\n", "o": "EQUAL\n"}}, {"k": 7, "L": "B", "title": "Чётные на диагоналях", "cond": "Дана квадратная матрица размером n × n. Сколько чётных чисел стоит на главной или побочной диагонали? Элемент на пересечении диагоналей считается один раз.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — количество.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "3\n"}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "4\n"}}, {"k": 8, "L": "C", "title": "Обмен диагоналей", "cond": "Дана квадратная матрица размером n × n. В каждой строке поменяйте местами элемент главной диагонали и элемент побочной.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Полученная матрица: n строк по n чисел через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8 7 1 2\n3 9 5 4\n6 4 0 2\n5 3 7 1\n"}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "6 1 4\n2 8 3\n9 7 5\n"}}, {"k": 9, "L": "C", "title": "Узор из диагоналей", "cond": "Постройте матрицу n × n: на главной диагонали — 1, на побочной — 2, на их пересечении — 3, остальные элементы — 0.", "inp": "Одно целое число n (2 ≤ n ≤ 10).", "out": "Матрица: n строк по n чисел через пробел.", "ex": {"i": "5\n", "o": "1 0 0 0 2\n0 1 0 2 0\n0 0 3 0 0\n0 2 0 1 0\n2 0 0 0 1\n"}, "t2": {"i": "4\n", "o": "1 0 0 2\n0 1 2 0\n0 2 1 0\n2 0 0 1\n"}}, {"k": 10, "L": "C", "title": "Верхний треугольник", "cond": "Дана квадратная матрица размером n × n. Найдите сумму элементов, которые лежат одновременно выше главной и выше побочной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — сумма.", "ex": {"i": "5\n1 2 3 4 5\n6 7 8 9 10\n11 12 13 14 15\n16 17 18 19 20\n21 22 23 24 25\n", "o": "17\n"}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8\n"}}];
+const TASKS = [{"k": 1, "L": "A", "title": "Бас диагональ", "cond": "Өлшемі n × n болатын шаршы матрица берілген. Оның бас диагоналінің элементтерін жоғарыдан төмен қарай шығарыңыз.", "inp": "Бірінші жолда — n бүтін саны (2 ≤ n ≤ 10). Келесі n жолдың әрқайсысында бос орын арқылы жазылған n бүтін сан, әрқайсысының модулі 100-ден аспайды.", "out": "Бас диагональ элементтері бір жолда, бос орын арқылы.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "2 5 4 5 "}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "4 8 9 "}}, {"k": 2, "L": "A", "title": "Қосалқы диагональ", "cond": "Өлшемі n × n болатын шаршы матрица берілген. Оның қосалқы диагоналінің элементтерін бірінші жолдан бастап шығарыңыз.", "inp": "Бірінші жолда — n бүтін саны (2 ≤ n ≤ 10). Келесі n жолдың әрқайсысында бос орын арқылы жазылған n бүтін сан, әрқайсысының модулі 100-ден аспайды.", "out": "Қосалқы диагональ элементтері бір жолда, бос орын арқылы.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "6 8 5 "}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8 9 0 1 "}}, {"k": 3, "L": "A", "title": "Бас диагональдың қосындысы", "cond": "Өлшемі n × n болатын шаршы матрица берілген. Оның бас диагоналі элементтерінің қосындысын табыңыз.", "inp": "Бірінші жолда — n бүтін саны (2 ≤ n ≤ 10). Келесі n жолдың әрқайсысында бос орын арқылы жазылған n бүтін сан, әрқайсысының модулі 100-ден аспайды.", "out": "Бір бүтін сан — қосынды.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "16\n"}, "t2": {"i": "3\n-1 5 2\n7 -3 0\n4 6 10\n", "o": "6\n"}}, {"k": 4, "L": "A", "title": "Қосалқы диагональдың ең үлкен элементі", "cond": "Өлшемі n × n болатын шаршы матрица берілген. Қосалқы диагональдың ең үлкен элементін табыңыз.", "inp": "Бірінші жолда — n бүтін саны (2 ≤ n ≤ 10). Келесі n жолдың әрқайсысында бос орын арқылы жазылған n бүтін сан, әрқайсысының модулі 100-ден аспайды.", "out": "Бір бүтін сан — ең үлкен мән. Есте сақтаңыз: элементтер теріс болуы мүмкін.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "8\n"}, "t2": {"i": "4\n-5 1 2 -7\n3 4 -2 6\n9 -1 0 8\n-4 5 3 2\n", "o": "-1\n"}}, {"k": 5, "L": "B", "title": "Бас диагональды нөлдеу", "cond": "Өлшемі n × n болатын шаршы матрица берілген. Бас диагональдың барлық элементтерін нөлмен ауыстырыңыз.", "inp": "Бірінші жолда — n бүтін саны (2 ≤ n ≤ 10). Келесі n жолдың әрқайсысында бос орын арқылы жазылған n бүтін сан, әрқайсысының модулі 100-ден аспайды.", "out": "Алынған матрица: n жол, әр жолда бос орын арқылы n сан.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "0 7 1 8\n3 0 9 4\n6 0 0 2\n1 3 7 0\n"}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "0 1 6\n2 0 3\n5 7 0\n"}}, {"k": 6, "L": "B", "title": "Қай диагональ ауыр?", "cond": "Өлшемі n × n болатын шаршы матрица берілген. Бас диагональдың қосындысын қосалқы диагональдың қосындысымен салыстырыңыз.", "inp": "Бірінші жолда — n бүтін саны (2 ≤ n ≤ 10). Келесі n жолдың әрқайсысында бос орын арқылы жазылған n бүтін сан, әрқайсысының модулі 100-ден аспайды.", "out": "Бас диагональдың қосындысы үлкен болса — MAIN; қосалқы диагональдың қосындысы үлкен болса — SECONDARY; қосындылар тең болса — EQUAL.", "ex": {"i": "3\n1 2 3\n4 5 6\n9 8 7\n", "o": "SECONDARY\n"}, "t2": {"i": "4\n1 0 0 2\n0 3 4 0\n0 5 6 0\n7 0 0 8\n", "o": "EQUAL\n"}}, {"k": 7, "L": "B", "title": "Диагональдардағы жұп сандар", "cond": "Өлшемі n × n болатын шаршы матрица берілген. Бас немесе қосалқы диагональда неше жұп сан тұр? Диагональдардың қиылысындағы элемент бір рет саналады.", "inp": "Бірінші жолда — n бүтін саны (2 ≤ n ≤ 10). Келесі n жолдың әрқайсысында бос орын арқылы жазылған n бүтін сан, әрқайсысының модулі 100-ден аспайды.", "out": "Бір бүтін сан — саны.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "3\n"}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "4\n"}}, {"k": 8, "L": "C", "title": "Диагональдарды алмастыру", "cond": "Өлшемі n × n болатын шаршы матрица берілген. Әр жолда бас диагональ элементі мен қосалқы диагональ элементінің орындарын алмастырыңыз.", "inp": "Бірінші жолда — n бүтін саны (2 ≤ n ≤ 10). Келесі n жолдың әрқайсысында бос орын арқылы жазылған n бүтін сан, әрқайсысының модулі 100-ден аспайды.", "out": "Алынған матрица: n жол, әр жолда бос орын арқылы n сан.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8 7 1 2\n3 9 5 4\n6 4 0 2\n5 3 7 1\n"}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "6 1 4\n2 8 3\n9 7 5\n"}}, {"k": 9, "L": "C", "title": "Диагональдардан өрнек", "cond": "n × n матрица құрыңыз: бас диагональда — 1, қосалқы диагональда — 2, олардың қиылысында — 3, қалған элементтер — 0.", "inp": "Бір бүтін сан n (2 ≤ n ≤ 10).", "out": "Матрица: n жол, әр жолда бос орын арқылы n сан.", "ex": {"i": "5\n", "o": "1 0 0 0 2\n0 1 0 2 0\n0 0 3 0 0\n0 2 0 1 0\n2 0 0 0 1\n"}, "t2": {"i": "4\n", "o": "1 0 0 2\n0 1 2 0\n0 2 1 0\n2 0 0 1\n"}}, {"k": 10, "L": "C", "title": "Жоғарғы үшбұрыш", "cond": "Өлшемі n × n болатын шаршы матрица берілген. Бір мезгілде бас диагональдан да, қосалқы диагональдан да жоғары орналасқан элементтердің қосындысын табыңыз.", "inp": "Бірінші жолда — n бүтін саны (2 ≤ n ≤ 10). Келесі n жолдың әрқайсысында бос орын арқылы жазылған n бүтін сан, әрқайсысының модулі 100-ден аспайды.", "out": "Бір бүтін сан — қосынды.", "ex": {"i": "5\n1 2 3 4 5\n6 7 8 9 10\n11 12 13 14 15\n16 17 18 19 20\n21 22 23 24 25\n", "o": "17\n"}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8\n"}}];
 const ROSTER0 = {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -274,8 +274,8 @@ const hl = code => esc(code).replace(/\b(for|in|if|elif|else|print|range|len|int
 
 /* ---------- навигация ---------- */
 const VIEWS = TEACHER
-  ? [['lesson','Ход урока'],['start','Тема'],['repeat','Повторение'],['theory','Теория'],['examples','Примеры'],['break','Физминутка'],['tasks','Задачи'],['result','Итог'],['journal','Журнал'],['keys','Ответы']]
-  : [['start','Начало'],['repeat','Повторение'],['theory','Теория'],['examples','Примеры'],['tasks','Задачи'],['result','Итог']];
+  ? [['lesson','Сабақ барысы'],['start','Тақырып'],['repeat','Қайталау'],['theory','Теория'],['examples','Мысалдар'],['break','Сергіту сәті'],['tasks','Есептер'],['result','Қорытынды'],['journal','Журнал'],['keys','Жауаптар']]
+  : [['start','Басы'],['repeat','Қайталау'],['theory','Теория'],['examples','Мысалдар'],['tasks','Есептер'],['result','Қорытынды']];
 const HOME = VIEWS[0][0];
 $('nav').innerHTML = VIEWS.map(([id, t]) => `<a href="#${id}" data-v="${id}">${t}</a>`).join('');
 function route() {
@@ -294,7 +294,7 @@ let roster = Object.assign({}, ROSTER0, get('roster', {}));
 const classes = () => Object.keys(roster).sort();
 let cls = get(TEACHER ? 't:cls' : 'cls', classes()[0]);
 if (!roster[cls]) cls = classes()[0];
-let me = TEACHER ? '' : get('me', '');            /* "8A | Фамилия Имя" */
+let me = TEACHER ? '' : get('me', '');            /* "8A | Тегі Аты" */
 if (me && !me.includes(' | ')) me = '';
 const meName = () => me ? me.split(' | ')[1] : '';
 const students = () => (roster[cls] || []).slice().sort((x, y) => x.localeCompare(y, 'kk'));
@@ -302,15 +302,15 @@ const opt = (v, t) => { const o = document.createElement('option'); o.value = v;
 function fillSelects() {
   for (const id of ['clsSel', 'clsSel2']) { const el = $(id); if (!el) continue; el.innerHTML = ''; classes().forEach(k => el.appendChild(opt(k, k))); el.value = cls; }
   for (const id of ['meSel', 'meSel2']) {
-    const el = $(id); if (!el) continue; el.innerHTML = ''; el.appendChild(opt('', '— выберите себя —'));
+    const el = $(id); if (!el) continue; el.innerHTML = ''; el.appendChild(opt('', '— өзіңізді таңдаңыз —'));
     students().forEach(n => el.appendChild(opt(n, n)));
     const mine = me && me.startsWith(cls + ' | ') ? meName() : '';
     if (mine && !students().includes(mine)) el.appendChild(opt(mine, mine));
-    if (id === 'meSel2') el.appendChild(opt('__new', 'Меня нет в списке'));
+    if (id === 'meSel2') el.appendChild(opt('__new', 'Мен тізімде жоқпын'));
     el.value = mine;
   }
   if (TEACHER) { $('listTa').value = (roster[cls] || []).join('\n'); return; }
-  $('meMsg').textContent = me ? 'Вы вошли как: ' + me.replace(' | ', ', ') : 'Выберите класс и свою фамилию.';
+  $('meMsg').textContent = me ? 'Сіз кірдіңіз: ' + me.replace(' | ', ', ') : 'Сыныбыңыз бен тегіңізді таңдаңыз.';
 }
 function setCls(v) { cls = v; put(TEACHER ? 't:cls' : 'cls', v); fillSelects(); if (TEACHER) { updatePick(); $('pickName').textContent = '—'; renderJournal(); } }
 function setMe(name) { me = name ? cls + ' | ' + name : ''; put('me', me); if (me) send('join', ''); $('newBox').hidden = true; fillSelects(); updateScore(); renderTask(); }
@@ -320,30 +320,30 @@ if (!TEACHER) $('meSel').onchange = e => setMe(e.target.value);
 if (!TEACHER) $('meSel2').onchange = e => { if (e.target.value === '__new') { $('newBox').hidden = false; $('newName').focus(); } else setMe(e.target.value); };
 if (!TEACHER) $('newOk').onclick = () => {
   const n = $('newName').value.trim().replace(/\s+/g, ' ');
-  if (n.split(' ').length < 2) { $('meMsg').textContent = 'Впишите фамилию и имя.'; return; }
+  if (n.split(' ').length < 2) { $('meMsg').textContent = 'Тегіңіз бен атыңызды жазыңыз.'; return; }
   setMe(n);
 };
-if (!TEACHER) $('goRepeat').onclick = () => { if (!me) { $('meMsg').textContent = 'Сначала выберите себя из списка.'; return; } location.hash = 'repeat'; };
+if (!TEACHER) $('goRepeat').onclick = () => { if (!me) { $('meMsg').textContent = 'Алдымен тізімнен өзіңізді таңдаңыз.'; return; } location.hash = 'repeat'; };
 if (TEACHER) $('listSave').onclick = () => {
   roster[cls] = $('listTa').value.split('\n').map(x => x.trim()).filter(Boolean);
   const own = get('roster', {}); own[cls] = roster[cls]; put('roster', own);
   pickedAll[cls] = []; put('t:picked', pickedAll); fillSelects(); updatePick();
-  $('listMsg').textContent = `Сохранено: ${roster[cls].length} уч. в ${cls}`;
+  $('listMsg').textContent = `Сақталды: ${cls} сыныбында ${roster[cls].length} оқушы`;
 };
 if (TEACHER) $('listReset').onclick = () => {
   const own = get('roster', {}); delete own[cls]; put('roster', own);
-  roster[cls] = (ROSTER0[cls] || []).slice(); fillSelects(); updatePick(); $('listMsg').textContent = 'Восстановлен исходный список ' + cls;
+  roster[cls] = (ROSTER0[cls] || []).slice(); fillSelects(); updatePick(); $('listMsg').textContent = 'Бастапқы тізім қайтарылды: ' + cls;
 };
 let pickedAll = get('t:picked', {}); if (Array.isArray(pickedAll) || !pickedAll) pickedAll = {};
 const picked = () => (pickedAll[cls] = (pickedAll[cls] || []).filter(n => students().includes(n)));
 function updatePick() {
   if (!TEACHER) return;
-  $('pickedList').innerHTML = picked().map(n => `<li>${esc(n)}</li>`).join('') || '<li>пока никто</li>';
+  $('pickedList').innerHTML = picked().map(n => `<li>${esc(n)}</li>`).join('') || '<li>әзірге ешкім</li>';
   const st = students(), left = st.filter(n => !picked().includes(n)).length;
-  $('pickLeft').textContent = st.length ? `${cls}: осталось в очереди ${left} из ${st.length}` : 'В этом классе нет списка.';
+  $('pickLeft').textContent = st.length ? `${cls}: кезекте ${st.length} оқушының ${left} қалды` : 'Бұл сыныпта тізім жоқ.';
 }
 if (TEACHER) $('pickBtn').onclick = () => {
-  const st = students(); if (!st.length) { $('pickName').textContent = 'Нет списка'; return; }
+  const st = students(); if (!st.length) { $('pickName').textContent = 'Тізім жоқ'; return; }
   let pool = st.filter(n => !picked().includes(n));
   if (!pool.length) { pickedAll[cls] = []; pool = st.slice(); }
   const win = pool[Math.floor(Math.random() * pool.length)];
@@ -367,7 +367,7 @@ const online = () => !!GAS || (BUILD === 'file' && !!apiUrl());
 function call(fn, arg) {
   return new Promise((res, rej) => {
     if (GAS) { google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(e && e.message || e)))[fn](arg); return; }
-    if (BUILD !== 'file' || !apiUrl()) { rej(new Error('нет связи с таблицей')); return; }
+    if (BUILD !== 'file' || !apiUrl()) { rej(new Error('кестемен байланыс жоқ')); return; }
     fetch(apiUrl(), {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn, arg})})
       .then(r => r.json()).then(d => d.ok ? res(d.data) : rej(new Error(d.error))).catch(rej);
   });
@@ -390,8 +390,8 @@ async function flush() {
   flushing = true;
   try {
     while (outbox.length) { await call('apiSubmit', outbox[0]); outbox.shift(); put('outbox', outbox); }
-    syncMsg('Результат отправлен учителю ✓', 'ok');
-  } catch (e) { syncMsg('Не удалось отправить учителю, повторю позже. Можно также нажать «Скопировать результат».', 'bad'); }
+    syncMsg('Нәтиже мұғалімге жіберілді ✓', 'ok');
+  } catch (e) { syncMsg('Мұғалімге жіберу сәтсіз болды, кейінірек қайталаймын. «Нәтижені мұғалім үшін көшіру» батырмасын да басуға болады.', 'bad'); }
   flushing = false;
 }
 function send(type, value) {
@@ -412,17 +412,17 @@ $('heroMx').innerHTML = mxHTML(LESSON, (i, j) => i === j ? 'm' : (i + j === 3 ? 
 
 /* ---------- повторение ---------- */
 const QUIZ = [
-  {t:'Задание 1', c:'a = [[1, 2, 3],\n     [4, 5, 6]]\nprint(a[1][0], len(a), len(a[0]))', a:['4 2 3'], why:'a[1][0] — строка 1, столбец 0; len(a) — число строк; len(a[0]) — число столбцов.'},
-  {t:'Задание 2', c:'a = [[2, 7],\n     [5, 1],\n     [8, 4]]\ns = 0\nfor row in a:\n    s += row[0]\nprint(s)', a:['15'], why:'Сумма первого столбца: 2 + 5 + 8 = 15.'},
-  {t:'Задание 3', c:'a = [[1, 2, 3],\n     [4, 5, 6],\n     [7, 8, 9]]\nfor i in range(3):\n    print(a[i][2], end=\' \')', a:['3 6 9'], why:'Последний столбец: a[0][2], a[1][2], a[2][2].'},
-  {t:'Задание 4 · найди ошибку', c:'a = [[1, 2],\n     [3, 4]]\nprint(a[2][0])', a:['indexerror','index error'], q:'Какая ошибка возникнет?', why:'IndexError: строки с индексом 2 нет, есть только 0 и 1.'},
-  {t:'Задание 5', c:'a = [[3, 1, 4],\n     [1, 5, 9],\n     [2, 6, 5]]\nm = a[0][0]\nfor i in range(3):\n    for j in range(3):\n        if a[i][j] > m:\n            m = a[i][j]\nprint(m)', a:['9'], why:'Программа ищет максимум всей матрицы.'},
-  {t:'Задание 6 · вопрос', c:null, q:'Как вывести матрицу a построчно, через пробел? Напишите две строки кода.', a:null, why:'for row in a:\n    print(*row)'}
+  {t:'Тапсырма 1', c:'a = [[1, 2, 3],\n     [4, 5, 6]]\nprint(a[1][0], len(a), len(a[0]))', a:['4 2 3'], why:'a[1][0] — 1-жол, 0-баған; len(a) — жолдар саны; len(a[0]) — бағандар саны.'},
+  {t:'Тапсырма 2', c:'a = [[2, 7],\n     [5, 1],\n     [8, 4]]\ns = 0\nfor row in a:\n    s += row[0]\nprint(s)', a:['15'], why:'Бірінші бағанның қосындысы: 2 + 5 + 8 = 15.'},
+  {t:'Тапсырма 3', c:'a = [[1, 2, 3],\n     [4, 5, 6],\n     [7, 8, 9]]\nfor i in range(3):\n    print(a[i][2], end=\' \')', a:['3 6 9'], why:'Соңғы баған: a[0][2], a[1][2], a[2][2].'},
+  {t:'Тапсырма 4 · қатені тап', c:'a = [[1, 2],\n     [3, 4]]\nprint(a[2][0])', a:['indexerror','index error'], q:'Қандай қате пайда болады?', why:'IndexError: индексі 2 болатын жол жоқ, тек 0 және 1 бар.'},
+  {t:'Тапсырма 5', c:'a = [[3, 1, 4],\n     [1, 5, 9],\n     [2, 6, 5]]\nm = a[0][0]\nfor i in range(3):\n    for j in range(3):\n        if a[i][j] > m:\n            m = a[i][j]\nprint(m)', a:['9'], why:'Бағдарлама бүкіл матрицаның ең үлкен элементін іздейді.'},
+  {t:'Тапсырма 6 · сұрақ', c:null, q:'a матрицасын жол-жолымен, бос орын арқылы қалай шығаруға болады? Екі жол код жазыңыз.', a:null, why:'for row in a:\n    print(*row)'}
 ];
 const norm = s => s.toLowerCase().replace(/[\[\],]/g, ' ').replace(/\s+/g, ' ').trim();
 $('quiz').innerHTML = QUIZ.map((q, k) => `<div class="card"><p class="lvl">${esc(q.t)}</p>
 ${q.c ? `<pre class="code">${hl(q.c)}</pre>` : ''}${q.q ? `<p>${esc(q.q)}</p>` : ''}
-${q.a ? `<div class="row"><input type="text" id="qa${k}" aria-label="Ответ" style="flex:1"><button class="pri" data-q="${k}">Проверить</button></div>` : `<button class="pri" data-q="${k}">Показать ответ</button>`}
+${q.a ? `<div class="row"><input type="text" id="qa${k}" aria-label="Жауап" style="flex:1"><button class="pri" data-q="${k}">Тексеру</button></div>` : `<button class="pri" data-q="${k}">Жауапты көрсету</button>`}
 <div id="qr${k}"></div></div>`).join('');
 $('quiz').addEventListener('click', e => {
   const k = e.target.dataset.q; if (k === undefined) return;
@@ -430,17 +430,17 @@ $('quiz').addEventListener('click', e => {
   if (!q.a) { box.innerHTML = `<pre class="code">${hl(q.why)}</pre>`; return; }
   const v = norm($('qa' + k).value);
   const ok = q.a.some(x => v.includes(norm(x)) && (x.length > 3 || v === norm(x)));
-  box.innerHTML = `<p class="msg ${ok ? 'ok' : 'bad'}">${ok ? 'Верно! ' + esc(q.why) : 'Пока неверно. Попробуйте ещё раз.'}</p>`;
+  box.innerHTML = `<p class="msg ${ok ? 'ok' : 'bad'}">${ok ? 'Дұрыс! ' + esc(q.why) : 'Әзірге қате. Тағы бір рет көріңіз.'}</p>`;
 });
 
 /* ---------- теория: области и трассировка ---------- */
 const MODES = {
-  main:{t:'Главная диагональ', c:'i == j', f:(i,j,n)=>i===j, one:i=>i, ex:'a[i][i]', fam:'m'},
-  up:{t:'Выше главной', c:'i < j', f:(i,j,n)=>i<j, fam:'m'},
-  down:{t:'Ниже главной', c:'i > j', f:(i,j,n)=>i>j, fam:'m'},
-  sec:{t:'Побочная диагональ', c:'i + j == n - 1', f:(i,j,n)=>i+j===n-1, one:(i,n)=>n-1-i, ex:'a[i][n - 1 - i]', fam:'s'},
-  sup:{t:'Выше побочной', c:'i + j < n - 1', f:(i,j,n)=>i+j<n-1, fam:'s'},
-  sdown:{t:'Ниже побочной', c:'i + j > n - 1', f:(i,j,n)=>i+j>n-1, fam:'s'}
+  main:{t:'Бас диагональ', c:'i == j', f:(i,j,n)=>i===j, one:i=>i, ex:'a[i][i]', fam:'m'},
+  up:{t:'Бас диагональдан жоғары', c:'i < j', f:(i,j,n)=>i<j, fam:'m'},
+  down:{t:'Бас диагональдан төмен', c:'i > j', f:(i,j,n)=>i>j, fam:'m'},
+  sec:{t:'Қосалқы диагональ', c:'i + j == n - 1', f:(i,j,n)=>i+j===n-1, one:(i,n)=>n-1-i, ex:'a[i][n - 1 - i]', fam:'s'},
+  sup:{t:'Қосалқы диагональдан жоғары', c:'i + j < n - 1', f:(i,j,n)=>i+j<n-1, fam:'s'},
+  sdown:{t:'Қосалқы диагональдан төмен', c:'i + j > n - 1', f:(i,j,n)=>i+j>n-1, fam:'s'}
 };
 let mode = 'main', A = LESSON.map(r => r.slice()), step = 0, steps = [];
 $('modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button data-m="${k}" class="${m.fam === 'm' ? 'mf' : 'sf'}">${m.t}</button>`).join('');
@@ -472,13 +472,13 @@ function drawTheory() {
   const rows = steps.slice(0, step).map(([i, j, ok]) => {
     const v = A[i][j]; const before = s; if (ok) s += v;
     return m.one ? `<tr class="y"><td>${i}</td><td>${j}</td><td>${v}</td><td>${before} + ${v} = ${s}</td></tr>`
-                 : `<tr class="${ok ? 'y' : ''}"><td>${i}</td><td>${j}</td><td>${ok ? 'да' : 'нет'}</td><td>${v}</td><td>${s}</td></tr>`;
+                 : `<tr class="${ok ? 'y' : ''}"><td>${i}</td><td>${j}</td><td>${ok ? 'иә' : 'жоқ'}</td><td>${v}</td><td>${s}</td></tr>`;
   }).join('');
   $('trace').innerHTML = head + rows;
   $('traceWrap').className = 'tscroll' + (m.fam === 's' ? ' bfam' : '');
   $('traceWrap').scrollTop = 1e6;
   const total = steps.filter(x => x[2]).reduce((t, [i, j]) => t + A[i][j], 0);
-  $('sumLine').textContent = step === steps.length ? `Готово: s = ${total}` : `Шаг ${step} из ${steps.length} · s = ${s}`;
+  $('sumLine').textContent = step === steps.length ? `Дайын: s = ${total}` : `Қадам ${step} / ${steps.length} · s = ${s}`;
   $('stepBtn').disabled = step === steps.length;
 }
 $('stepBtn').onclick = () => { if (step < steps.length) { step++; drawTheory(); } };
@@ -487,8 +487,8 @@ $('resetBtn').onclick = () => { step = 0; drawTheory(); };
 $('thMx').onclick = e => {
   const c = e.target.closest('.cell'); if (!c) return;
   const i = +c.dataset.i, j = +c.dataset.j, n = A.length;
-  const where = i === j && i + j === n - 1 ? 'на обеих диагоналях (центр)' : i === j ? 'на главной диагонали' : i + j === n - 1 ? 'на побочной диагонали' :
-    (i < j ? 'выше главной' : 'ниже главной') + ' и ' + (i + j < n - 1 ? 'выше побочной' : 'ниже побочной');
+  const where = i === j && i + j === n - 1 ? 'екі диагональда да (ортасы)' : i === j ? 'бас диагональда' : i + j === n - 1 ? 'қосалқы диагональда' :
+    (i < j ? 'бас диагональдан жоғары' : 'бас диагональдан төмен') + ' және ' + (i + j < n - 1 ? 'қосалқы диагональдан жоғары' : 'қосалқы диагональдан төмен');
   $('cellInfo').textContent = `a[${i}][${j}] = ${A[i][j]}: i = ${i}, j = ${j}, i + j = ${i + j}, n − 1 = ${n - 1} → ${where}.`;
 };
 
@@ -509,22 +509,22 @@ let W = null, wReady = null, seq = 0; const pending = {};
 function pyStatus(t) { document.querySelectorAll('.pystat').forEach(x => x.textContent = t); $('pyStatus').textContent = t; }
 function worker() {
   if (W) return wReady;
-  pyStatus('Загружаю Python (первый раз — до минуты)…');
+  pyStatus('Python жүктелуде (алғашқы рет бір минутқа дейін)…');
   W = new Worker(URL.createObjectURL(new Blob([WSRC], {type: 'text/javascript'})));
   wReady = new Promise((res, rej) => {
     W.onmessage = e => {
-      if (e.data.ready) { pyStatus('Python готов.'); res(); return; }
+      if (e.data.ready) { pyStatus('Python дайын.'); res(); return; }
       const p = pending[e.data.id]; if (p) { delete pending[e.data.id]; p(e.data); }
     };
-    W.onerror = () => { pyStatus('Python не загрузился: проверьте интернет и обновите страницу.'); W = null; rej(); };
+    W.onerror = () => { pyStatus('Python жүктелмеді: интернетті тексеріп, бетті жаңартыңыз.'); W = null; rej(); };
   });
   return wReady;
 }
 async function runPy(code, input) {
-  try { await worker(); } catch (e) { return {out: '', err: 'Python не загрузился'}; }
+  try { await worker(); } catch (e) { return {out: '', err: 'Python жүктелмеді'}; }
   return new Promise(res => {
     const id = ++seq; pending[id] = res; W.postMessage({id, code, input});
-    setTimeout(() => { if (pending[id]) { delete pending[id]; W.terminate(); W = null; res({out: '', err: 'Превышено время 5 с: возможно, бесконечный цикл.'}); } }, 5000);
+    setTimeout(() => { if (pending[id]) { delete pending[id]; W.terminate(); W = null; res({out: '', err: '5 секунд уақыт асып кетті: шексіз цикл болуы мүмкін.'}); } }, 5000);
   });
 }
 const toks = s => s.split(/\s+/).filter(Boolean).join(' ');
@@ -532,25 +532,25 @@ const toks = s => s.split(/\s+/).filter(Boolean).join(' ');
 /* ---------- примеры ---------- */
 const MAT = 'a = [[3, 1, 4, 1],\n     [5, 9, 2, 6],\n     [5, 3, 5, 8],\n     [9, 7, 9, 3]]\nn = len(a)\n';
 const EX = [
-  {t:'Пример 1. Вывод главной диагонали', c:MAT + "for i in range(n):\n    print(a[i][i], end=' ')", o:'3 9 5 3'},
-  {t:'Пример 2. Сумма побочной диагонали', c:MAT + "s = 0\nfor i in range(n):\n    s += a[i][n - 1 - i]\nprint('Сумма:', s)", o:'Сумма: 15'},
-  {t:'Пример 3. Главная → 0, побочная → 1', c:MAT + 'for i in range(n):\n    a[i][i] = 0\n    a[i][n - 1 - i] = 1\nfor row in a:\n    print(*row)', o:'0 1 4 1\n5 0 1 6\n5 1 0 8\n1 7 9 0'},
-  {t:'Пример 4. Обмен диагоналей', c:MAT + 'for i in range(n):\n    j = n - 1 - i\n    a[i][i], a[i][j] = a[i][j], a[i][i]\nfor row in a:\n    print(*row)', o:'1 1 4 3\n5 2 9 6\n5 5 3 8\n3 7 9 9'}
+  {t:'Мысал 1. Бас диагональды шығару', c:MAT + "for i in range(n):\n    print(a[i][i], end=' ')", o:'3 9 5 3'},
+  {t:'Мысал 2. Қосалқы диагональдың қосындысы', c:MAT + "s = 0\nfor i in range(n):\n    s += a[i][n - 1 - i]\nprint('Қосынды:', s)", o:'Қосынды: 15'},
+  {t:'Мысал 3. Бас → 0, қосалқы → 1', c:MAT + 'for i in range(n):\n    a[i][i] = 0\n    a[i][n - 1 - i] = 1\nfor row in a:\n    print(*row)', o:'0 1 4 1\n5 0 1 6\n5 1 0 8\n1 7 9 0'},
+  {t:'Мысал 4. Диагональдарды алмастыру', c:MAT + 'for i in range(n):\n    j = n - 1 - i\n    a[i][i], a[i][j] = a[i][j], a[i][i]\nfor row in a:\n    print(*row)', o:'1 1 4 3\n5 2 9 6\n5 5 3 8\n3 7 9 9'}
 ];
 $('exList').innerHTML = EX.map((x, k) => `<div class="card"><h3>${esc(x.t)}</h3>
-<textarea id="exc${k}" spellcheck="false" style="min-height:220px" aria-label="Код примера">${esc(x.c)}</textarea>
-<div class="row"><button class="pri" data-ex="${k}">Запустить</button><span class="note pystat"></span></div>
-<p class="lbl">Ожидаемый результат</p><div class="outbox">${esc(x.o)}</div><div id="exr${k}"></div>
+<textarea id="exc${k}" spellcheck="false" style="min-height:220px" aria-label="Мысал коды">${esc(x.c)}</textarea>
+<div class="row"><button class="pri" data-ex="${k}">Іске қосу</button><span class="note pystat"></span></div>
+<p class="lbl">Күтілетін нәтиже</p><div class="outbox">${esc(x.o)}</div><div id="exr${k}"></div>
 <p class="lbl">Трассировка</p>
-<div class="row"><button class="pri" data-st="${k}">Шаг</button><button data-all="${k}">Все шаги</button><button data-rs="${k}">Сначала</button><span class="note" id="exs${k}"></span></div>
+<div class="row"><button class="pri" data-st="${k}">Қадам</button><button data-all="${k}">Барлық қадам</button><button data-rs="${k}">Басынан</button><span class="note" id="exs${k}"></span></div>
 <div class="tscroll${k === 1 ? ' bfam' : ''}"><table id="ext${k}"></table></div></div>`).join('');
-const EXTR = {"ex1": {"h": ["i", "j = i", "a[i][i]", "вывод"], "rows": [[0, 0, 3, "3"], [1, 1, 9, "3 9"], [2, 2, 5, "3 9 5"], [3, 3, 3, "3 9 5 3"]], "res": "3 9 5 3", "grid": "main", "mx": [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]]}, "ex2": {"h": ["i", "j = n − 1 − i", "a[i][j]", "s"], "rows": [["—", "—", "—", "0"], [0, 3, 1, "0 + 1 = 1"], [1, 2, 2, "1 + 2 = 3"], [2, 1, 3, "3 + 3 = 6"], [3, 0, 9, "6 + 9 = 15"]], "res": "Сумма: 15", "grid": "sec", "mx": [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]]}, "ex3": {"h": ["i", "j = n − 1 − i", "a[i][i] = 0", "a[i][j] = 1"], "rows": [[0, 3, "a[0][0]: 3 → 0", "a[0][3]: 1 → 1"], [1, 2, "a[1][1]: 9 → 0", "a[1][2]: 2 → 1"], [2, 1, "a[2][2]: 5 → 0", "a[2][1]: 3 → 1"], [3, 0, "a[3][3]: 3 → 0", "a[3][0]: 9 → 1"]], "res": "0 1 4 1\n5 0 1 6\n5 1 0 8\n1 7 9 0", "grid": "both", "mx": [[0, 1, 4, 1], [5, 0, 1, 6], [5, 1, 0, 8], [1, 7, 9, 0]]}, "ex4": {"h": ["i", "j = n − 1 − i", "a[i][i], a[i][j] до", "после обмена"], "rows": [[0, 3, "3, 1", "1, 3"], [1, 2, "9, 2", "2, 9"], [2, 1, "5, 3", "3, 5"], [3, 0, "3, 9", "9, 3"]], "res": "1 1 4 3\n5 2 9 6\n5 5 3 8\n3 7 9 9", "grid": "both", "mx": [[1, 1, 4, 3], [5, 2, 9, 6], [5, 5, 3, 8], [3, 7, 9, 9]]}};
+const EXTR = {"ex1": {"h": ["i", "j = i", "a[i][i]", "шығыс"], "rows": [[0, 0, 3, "3"], [1, 1, 9, "3 9"], [2, 2, 5, "3 9 5"], [3, 3, 3, "3 9 5 3"]], "res": "3 9 5 3", "grid": "main", "mx": [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]]}, "ex2": {"h": ["i", "j = n − 1 − i", "a[i][j]", "s"], "rows": [["—", "—", "—", "0"], [0, 3, 1, "0 + 1 = 1"], [1, 2, 2, "1 + 2 = 3"], [2, 1, 3, "3 + 3 = 6"], [3, 0, 9, "6 + 9 = 15"]], "res": "Қосынды: 15", "grid": "sec", "mx": [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]]}, "ex3": {"h": ["i", "j = n − 1 − i", "a[i][i] = 0", "a[i][j] = 1"], "rows": [[0, 3, "a[0][0]: 3 → 0", "a[0][3]: 1 → 1"], [1, 2, "a[1][1]: 9 → 0", "a[1][2]: 2 → 1"], [2, 1, "a[2][2]: 5 → 0", "a[2][1]: 3 → 1"], [3, 0, "a[3][3]: 3 → 0", "a[3][0]: 9 → 1"]], "res": "0 1 4 1\n5 0 1 6\n5 1 0 8\n1 7 9 0", "grid": "both", "mx": [[0, 1, 4, 1], [5, 0, 1, 6], [5, 1, 0, 8], [1, 7, 9, 0]]}, "ex4": {"h": ["i", "j = n − 1 − i", "a[i][i], a[i][j] бұрын", "алмастырудан кейін"], "rows": [[0, 3, "3, 1", "1, 3"], [1, 2, "9, 2", "2, 9"], [2, 1, "5, 3", "3, 5"], [3, 0, "3, 9", "9, 3"]], "res": "1 1 4 3\n5 2 9 6\n5 5 3 8\n3 7 9 9", "grid": "both", "mx": [[1, 1, 4, 3], [5, 2, 9, 6], [5, 5, 3, 8], [3, 7, 9, 9]]}};
 const exStep = [0, 0, 0, 0];
 function drawTr(k) {
   const t = EXTR['ex' + (k + 1)], rows = t.rows, n = exStep[k];
   $('ext' + k).innerHTML = '<tr>' + t.h.map(h => `<th>${esc(h)}</th>`).join('') + '</tr>' +
     rows.slice(0, n).map(r => `<tr class="${r[0] === '—' ? '' : 'y'}">${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
-  $('exs' + k).textContent = n === rows.length ? 'Готово' : `Шаг ${n} из ${rows.length}`;
+  $('exs' + k).textContent = n === rows.length ? 'Дайын' : `Қадам ${n} / ${rows.length}`;
   document.querySelector(`[data-st="${k}"]`).disabled = n === rows.length;
 }
 EX.forEach((x, k) => drawTr(k));
@@ -564,28 +564,28 @@ $('exList').addEventListener('click', async e => {
   const k = e.target.dataset.ex; if (k === undefined) return;
   e.target.disabled = true; const r = await runPy($('exc' + k).value, ''); e.target.disabled = false;
   const ok = !r.err && toks(r.out) === toks(EX[k].o);
-  $('exr' + k).innerHTML = `<p class="lbl">Вывод программы</p><div class="inbox">${esc(r.out + (r.err ? '\n' + r.err : '')) || '(пусто)'}</div><p class="msg ${ok ? 'ok' : 'bad'}">${ok ? 'Совпадает с ожидаемым.' : 'Не совпадает с ожидаемым.'}</p>`;
+  $('exr' + k).innerHTML = `<p class="lbl">Бағдарлама нәтижесі</p><div class="inbox">${esc(r.out + (r.err ? '\n' + r.err : '')) || '(бос)'}</div><p class="msg ${ok ? 'ok' : 'bad'}">${ok ? 'Күтілетін нәтижемен сәйкес келеді.' : 'Күтілетін нәтижемен сәйкес келмейді.'}</p>`;
 });
 
 /* ---------- задачи ---------- */
 const TEMPLATE = 'n = int(input())\na = [list(map(int, input().split())) for i in range(n)]\n\n';
-const LV = {A:'Уровень A · базовый', B:'Уровень B · средний', C:'Уровень C · высокий'};
+const LV = {A:'A деңгейі · базалық', B:'B деңгейі · орта', C:'C деңгейі · жоғары'};
 let cur = 0;
 const solvedKey = () => 'solved:' + (me || '_');
 const codeKey = k => 'code:' + (me || '_') + ':' + k;
 function solved() { return get(solvedKey(), {}); }
 function updateScore() {
   const s = solved(), n = Object.keys(s).length;
-  $('scoreTop').textContent = TEACHER ? `Демонстрация на доске · решено ${n} / 10` : `${me ? me.replace(' | ', ', ') : 'Ученик не выбран'} · ${n} / 10 баллов`;
-  $('tlist').innerHTML = TASKS.map((t, k) => `<button data-t="${k}" class="${k === cur ? 'cur' : ''} ${s[t.k] ? 'done' : ''}" aria-label="Задача ${t.k}${s[t.k] ? ', решена' : ''}">${t.k}${s[t.k] ? ' ✓' : ''}</button>`).join('');
+  $('scoreTop').textContent = TEACHER ? `Тақтадағы көрсетілім · шығарылды ${n} / 10` : `${me ? me.replace(' | ', ', ') : 'Оқушы таңдалмаған'} · ${n} / 10 ұпай`;
+  $('tlist').innerHTML = TASKS.map((t, k) => `<button data-t="${k}" class="${k === cur ? 'cur' : ''} ${s[t.k] ? 'done' : ''}" aria-label="${t.k}-есеп${s[t.k] ? ', шығарылды' : ''}">${t.k}${s[t.k] ? ' ✓' : ''}</button>`).join('');
 }
 $('tlist').onclick = e => { const k = e.target.closest('button')?.dataset.t; if (k !== undefined) { saveCode(); cur = +k; renderTask(); } };
 function saveCode() { put(codeKey(TASKS[cur].k), $('ed').value); }
 function renderTask() {
   const t = TASKS[cur];
-  $('tStmt').innerHTML = `<p class="lvl">${LV[t.L]} · 1 балл</p><h3>Задача ${t.k}. ${esc(t.title)}</h3><p>${esc(t.cond)}</p>
-<p class="lbl">Входные данные</p><p>${esc(t.inp)}</p><p class="lbl">Выходные данные</p><p>${esc(t.out)}</p>
-<div class="two"><div><p class="lbl">Пример · ввод</p><div class="inbox">${esc(t.ex.i.trim())}</div></div><div><p class="lbl">Пример · вывод</p><div class="outbox">${esc(t.ex.o.trim())}</div></div></div>`;
+  $('tStmt').innerHTML = `<p class="lvl">${LV[t.L]} · 1 ұпай</p><h3>${t.k}-есеп. ${esc(t.title)}</h3><p>${esc(t.cond)}</p>
+<p class="lbl">Кіріс деректері</p><p>${esc(t.inp)}</p><p class="lbl">Шығыс деректері</p><p>${esc(t.out)}</p>
+<div class="two"><div><p class="lbl">Мысал · кіріс</p><div class="inbox">${esc(t.ex.i.trim())}</div></div><div><p class="lbl">Мысал · шығыс</p><div class="outbox">${esc(t.ex.o.trim())}</div></div></div>`;
   $('ed').value = get(codeKey(t.k), t.k === 9 ? 'n = int(input())\n\n' : TEMPLATE);
   $('tRes').innerHTML = ''; updateScore();
 }
@@ -595,54 +595,54 @@ $('ed').addEventListener('keydown', e => {
 });
 $('runEx').onclick = async () => {
   const t = TASKS[cur]; $('runEx').disabled = true; const r = await runPy($('ed').value, t.ex.i); $('runEx').disabled = false;
-  $('tRes').innerHTML = `<p class="lbl">Вывод на примере</p><div class="inbox">${esc(r.out + (r.err ? '\n' + r.err : '')) || '(пусто)'}</div>`;
+  $('tRes').innerHTML = `<p class="lbl">Мысалдағы нәтиже</p><div class="inbox">${esc(r.out + (r.err ? '\n' + r.err : '')) || '(бос)'}</div>`;
 };
 $('check').onclick = async () => {
-  if (!me && !TEACHER) { $('tRes').innerHTML = '<p class="msg bad">Сначала выберите класс и своё имя вверху страницы.</p>'; return; }
+  if (!me && !TEACHER) { $('tRes').innerHTML = '<p class="msg bad">Алдымен беттің жоғарғы жағынан сыныбыңыз бен атыңызды таңдаңыз.</p>'; return; }
   const t = TASKS[cur], code = $('ed').value; $('check').disabled = true;
   const res = [];
-  for (const [name, tc] of [['Пример', t.ex], ['Проверочный тест', t.t2]]) {
+  for (const [name, tc] of [['Мысал', t.ex], ['Тексеру тесті', t.t2]]) {
     const r = await runPy(code, tc.i);
     res.push({name, ok: !r.err && toks(r.out) === toks(tc.o), r, tc});
   }
   $('check').disabled = false;
   const all = res.every(x => x.ok);
-  if (all) { const s = solved(); const first = !s[t.k]; s[t.k] = new Date().toLocaleString('ru-RU'); put(solvedKey(), s); if (first || outbox.length === 0) send('task', t.k); }
-  $('tRes').innerHTML = res.map(x => `<p class="msg ${x.ok ? 'ok' : 'bad'}">${x.name}: ${x.ok ? 'верно' : 'неверно'}</p>` +
-    (x.ok ? '' : `<p class="note">${x.name === 'Пример' ? 'Ожидалось: ' + esc(toks(x.tc.o)) + ' · ' : ''}Получено: ${esc(toks(x.r.out) || '(пусто)')}${x.r.err ? ' · Ошибка: ' + esc(x.r.err) : ''}</p>`)).join('') +
-    `<p class="score">${all ? '+1 балл за задачу ' + t.k : 'Исправьте решение и проверьте ещё раз.'}</p>`;
+  if (all) { const s = solved(); const first = !s[t.k]; s[t.k] = new Date().toLocaleString('kk-KZ'); put(solvedKey(), s); if (first || outbox.length === 0) send('task', t.k); }
+  $('tRes').innerHTML = res.map(x => `<p class="msg ${x.ok ? 'ok' : 'bad'}">${x.name}: ${x.ok ? 'дұрыс' : 'қате'}</p>` +
+    (x.ok ? '' : `<p class="note">${x.name === 'Мысал' ? 'Күтілген: ' + esc(toks(x.tc.o)) + ' · ' : ''}Алынған: ${esc(toks(x.r.out) || '(бос)')}${x.r.err ? ' · Қате: ' + esc(x.r.err) : ''}</p>`)).join('') +
+    `<p class="score">${all ? t.k + '-есеп үшін +1 ұпай' : 'Шешімді түзетіп, қайта тексеріңіз.'}</p>`;
   updateScore();
 };
 
 /* ---------- результат ---------- */
-const REFL = ['Пока трудно', 'Пишу с подсказкой', 'Могу объяснить другу'];
+const REFL = ['Әзірге қиын', 'Көмекпен жазамын', 'Досыма түсіндіре аламын'];
 $('refl').innerHTML = REFL.map((t, k) => `<button data-r="${k}">${t}</button>`).join('');
 $('refl').onclick = e => { const k = e.target.dataset.r; if (k !== undefined) { put('refl:' + (me || '_'), +k); send('refl', REFL[+k]); renderResult(); } };
 function renderResult() {
   const s = solved(), n = Object.keys(s).length, r = get('refl:' + (me || '_'), null);
-  $('resName').textContent = TEACHER ? 'Итог урока' : (me ? meName() : 'не выбран');
-  $('resScore').textContent = (me ? me.split(' | ')[0] + ' · ' : '') + `Баллы: ${n} из 10`;
-  $('resTable').innerHTML = '<tr><th>Задача</th><th>Уровень</th><th>Статус</th></tr>' + TASKS.map(t => `<tr><td>${t.k}. ${esc(t.title)}</td><td>${t.L}</td><td>${s[t.k] ? 'решена ✓' : '—'}</td></tr>`).join('');
+  $('resName').textContent = TEACHER ? 'Сабақ қорытындысы' : (me ? meName() : 'таңдалмаған');
+  $('resScore').textContent = (me ? me.split(' | ')[0] + ' · ' : '') + `Ұпай: ${n} / 10`;
+  $('resTable').innerHTML = '<tr><th>Есеп</th><th>Деңгей</th><th>Күйі</th></tr>' + TASKS.map(t => `<tr><td>${t.k}. ${esc(t.title)}</td><td>${t.L}</td><td>${s[t.k] ? 'шығарылды ✓' : '—'}</td></tr>`).join('');
   document.querySelectorAll('#refl button').forEach(b => b.classList.toggle('pri', +b.dataset.r === r));
-  $('reflText').textContent = r === null ? 'Выберите свой уровень.' : 'Мой уровень: ' + REFL[r];
+  $('reflText').textContent = r === null ? 'Өз деңгейіңізді таңдаңыз.' : 'Менің деңгейім: ' + REFL[r];
 }
 if (!TEACHER) $('copyRes').onclick = async () => {
   const s = solved(), r = get('refl:' + (me || '_'), null);
-  const txt = `${me ? me.replace(' | ', ', ') : 'Ученик'} · Диагонали 8.2.2.2 · ${Object.keys(s).length}/10 · решены: ${Object.keys(s).sort((a, b) => a - b).join(', ') || 'нет'} · рефлексия: ${r === null ? '—' : REFL[r]}`;
-  try { await navigator.clipboard.writeText(txt); $('copyMsg').textContent = 'Скопировано: ' + txt; }
+  const txt = `${me ? me.replace(' | ', ', ') : 'Оқушы'} · Диагональдар 8.2.2.2 · ${Object.keys(s).length}/10 · шығарылды: ${Object.keys(s).sort((a, b) => a - b).join(', ') || 'жоқ'} · рефлексия: ${r === null ? '—' : REFL[r]}`;
+  try { await navigator.clipboard.writeText(txt); $('copyMsg').textContent = 'Көшірілді: ' + txt; }
   catch (e) { $('copyMsg').textContent = txt; }
 };
 
 /* ---------- учитель: ход урока, журнал, ответы ---------- */
 const STAGES = [
-  {t:'Организационный момент', m:3, v:'start', d:'Тема, цели, критерии, ожидаемые результаты.'},
-  {t:'Повторение: двумерный массив', m:12, v:'repeat', d:'«Что выведет?», «Найди ошибку», индексы a[i][j].'},
-  {t:'Новая тема', m:20, v:'theory', d:'Определения главной и побочной диагоналей, области, трассировка.'},
-  {t:'Разбор примеров', m:12, v:'examples', d:'4 программы, у каждой трассировочная таблица.'},
-  {t:'Физминутка', m:2, v:'break', d:'«Где стоит элемент?»'},
-  {t:'Практическая работа', m:21, v:'tasks', d:'10 задач уровней A, B, C; ученики решают на своей странице.'},
-  {t:'Проверка', m:5, v:'journal', d:'Ученики копируют результат, учитель вставляет строки в журнал.'},
-  {t:'Рефлексия и домашнее задание', m:5, v:'result', d:'Самооценка, задание на дом.'}
+  {t:'Ұйымдастыру кезеңі', m:3, v:'start', d:'Тақырып, мақсаттар, критерийлер, күтілетін нәтижелер.'},
+  {t:'Қайталау: екіөлшемді массив', m:12, v:'repeat', d:'«Не шығады?», «Қатені тап», a[i][j] индекстері.'},
+  {t:'Жаңа тақырып', m:20, v:'theory', d:'Бас және қосалқы диагональдардың анықтамалары, аймақтар, трассировка.'},
+  {t:'Мысалдарды талдау', m:12, v:'examples', d:'4 бағдарлама, әрқайсысының трассировка кестесі бар.'},
+  {t:'Сергіту сәті', m:2, v:'break', d:'«Элемент қайда тұр?»'},
+  {t:'Практикалық жұмыс', m:21, v:'tasks', d:'A, B, C деңгейіндегі 10 есеп; оқушылар өз беттерінде шығарады.'},
+  {t:'Тексеру', m:5, v:'journal', d:'Нәтижелер журналға түседі немесе мұғалім көшірілген жолдарды қояды.'},
+  {t:'Рефлексия және үй тапсырмасы', m:5, v:'result', d:'Өзін-өзі бағалау, үй тапсырмасы.'}
 ];
 const T0 = () => ({stage: 0, run: false, startedAt: 0, acc: [0,0,0,0,0,0,0,0]});
 let T = get('t:timer', T0()); if (!T || !Array.isArray(T.acc) || T.acc.length !== 8) T = T0();
@@ -653,13 +653,13 @@ function goStage(k) { const was = T.run; pause(); T.stage = k; if (was) { T.run 
 function clockOnly() {
   const st = STAGES[T.stage], left = st.m * 60000 - used(T.stage);
   $('stLeft').textContent = mmss(left); $('stLeft').classList.toggle('over', left < 0);
-  $('stInfo').textContent = left < 0 ? 'Время этапа вышло. ' + st.d : st.d;
+  $('stInfo').textContent = left < 0 ? 'Кезең уақыты бітті. ' + st.d : st.d;
   $('total').textContent = mmss(T.acc.reduce((a, _, k) => a + used(k), 0));
 }
 function tick() {
   const st = STAGES[T.stage];
-  $('stName').textContent = `Этап ${T.stage + 1} из 8 · ${st.t}`;
-  $('tStart').textContent = T.run ? 'Пауза' : 'Старт';
+  $('stName').textContent = `Кезең ${T.stage + 1} / 8 · ${st.t}`;
+  $('tStart').textContent = T.run ? 'Үзіліс' : 'Бастау';
   clockOnly();
   const name = v => VIEWS.find(x => x[0] === v)[1];
   $('stages').innerHTML = STAGES.map((s, k) => {
@@ -670,8 +670,8 @@ function tick() {
 }
 
 let J = get('t:journal', {}); if (!J || typeof J !== 'object') J = {};
-const RE = /^\s*(\S+?),\s*(.+?)\s*·\s*Диагонали 8\.2\.2\.2\s*·\s*(\d+)\s*\/\s*10\s*·\s*решены:\s*([^·]*?)\s*·\s*рефлексия:\s*(.*?)\s*$/;
-const lvl = s => s >= 9 ? 'высокий' : s >= 6 ? 'средний' : 'базовый';
+const RE = /^\s*(\S+?),\s*(.+?)\s*·\s*Диагональдар 8\.2\.2\.2\s*·\s*(\d+)\s*\/\s*10\s*·\s*шығарылды:\s*([^·]*?)\s*·\s*рефлексия:\s*(.*?)\s*$/;
+const lvl = s => s >= 9 ? 'жоғары' : s >= 6 ? 'орта' : 'базалық';
 function jrows() {
   const j = J[cls] || {}, names = students();
   Object.keys(j).forEach(n => { if (!names.includes(n)) names.push(n); });
@@ -680,17 +680,17 @@ function jrows() {
 function renderJournal() {
   if (!TEACHER) return;
   const R = jrows(), got = R.filter(x => x.r), n = got.length, total = students().length;
-  $('jTitle').textContent = `${cls} · сдали ${n} из ${total}`;
+  $('jTitle').textContent = `${cls} · ${total} оқушының ${n} тапсырды`;
   const sc = got.map(x => x.r.tasks.length), avg = n ? (sc.reduce((a, b) => a + b, 0) / n).toFixed(1) : '—';
-  $('kpis').innerHTML = [['Сдали результат', `${n} / ${total}`], ['Средний балл', avg], ['10 из 10', sc.filter(s => s === 10).length], ['Не сдали', total - got.filter(x => !x.extra).length]]
+  $('kpis').innerHTML = [['Нәтиже тапсырғандар', `${n} / ${total}`], ['Орташа ұпай', avg], ['10 / 10', sc.filter(s => s === 10).length], ['Тапсырмағандар', total - got.filter(x => !x.extra).length]]
     .map(([t, v]) => `<div class="kpi"><span class="note">${t}</span><b>${esc(v)}</b></div>`).join('');
-  $('jTable').innerHTML = `<tr><th>Ученик</th>${TASKS.map(t => `<th class="c">${t.k}</th>`).join('')}<th class="c">Балл</th><th>Уровень</th><th>Рефлексия</th></tr>` +
+  $('jTable').innerHTML = `<tr><th>Оқушы</th>${TASKS.map(t => `<th class="c">${t.k}</th>`).join('')}<th class="c">Ұпай</th><th>Деңгей</th><th>Рефлексия</th></tr>` +
     R.map(({n, r, extra}) => r
-      ? `<tr><td>${esc(n)}${extra ? ' <span class="note">(нет в списке)</span>' : ''}</td>${TASKS.map(t => r.tasks.includes(t.k) ? '<td class="c yes">✓</td>' : '<td class="c">·</td>').join('')}<td class="c"><b>${r.tasks.length}</b></td><td>${lvl(r.tasks.length)}</td><td>${esc(r.refl || '—')}</td></tr>`
-      : `<tr class="none"><td>${esc(n)}</td><td colspan="${TASKS.length + 3}">нет результата</td></tr>`).join('');
+      ? `<tr><td>${esc(n)}${extra ? ' <span class="note">(тізімде жоқ)</span>' : ''}</td>${TASKS.map(t => r.tasks.includes(t.k) ? '<td class="c yes">✓</td>' : '<td class="c">·</td>').join('')}<td class="c"><b>${r.tasks.length}</b></td><td>${lvl(r.tasks.length)}</td><td>${esc(r.refl || '—')}</td></tr>`
+      : `<tr class="none"><td>${esc(n)}</td><td colspan="${TASKS.length + 3}">нәтиже жоқ</td></tr>`).join('');
   $('taskBars').innerHTML = TASKS.map(t => { const c = got.filter(x => x.r.tasks.includes(t.k)).length, p = n ? Math.round(c / n * 100) : 0;
     return `<div class="br"><span>${t.k}. ${esc(t.title)}</span><span class="t"><i style="width:${p}%"></i></span><span>${c} · ${p}%</span></div>`; }).join('');
-  $('lvlBars').innerHTML = ['высокий', 'средний', 'базовый'].map(L => { const c = sc.filter(s => lvl(s) === L).length, p = n ? Math.round(c / n * 100) : 0;
+  $('lvlBars').innerHTML = ['жоғары', 'орта', 'базалық'].map(L => { const c = sc.filter(s => lvl(s) === L).length, p = n ? Math.round(c / n * 100) : 0;
     return `<div class="br"><span>${L}</span><span class="t"><i style="width:${p}%"></i></span><span>${c}</span></div>`; }).join('');
 }
 
@@ -710,38 +710,38 @@ if (TEACHER) {
       if (!line.trim()) continue;
       const m = line.match(RE); if (!m) { bad++; continue; }
       const [, c, name, , list, refl] = m;
-      const tasks = list === 'нет' ? [] : list.split(',').map(x => +x.trim()).filter(x => x >= 1 && x <= 10);
-      (J[c] = J[c] || {})[name] = {tasks: [...new Set(tasks)].sort((a, b) => a - b), refl: refl === '—' ? '' : refl, at: new Date().toLocaleString('ru-RU')};
+      const tasks = list === 'жоқ' ? [] : list.split(',').map(x => +x.trim()).filter(x => x >= 1 && x <= 10);
+      (J[c] = J[c] || {})[name] = {tasks: [...new Set(tasks)].sort((a, b) => a - b), refl: refl === '—' ? '' : refl, at: new Date().toLocaleString('kk-KZ')};
       ok++; if (c !== cls) other.add(c);
     }
     put('t:journal', J);
     $('jMsg').className = 'msg ' + (bad ? 'bad' : 'ok');
-    $('jMsg').textContent = `Добавлено: ${ok}` + (bad ? ` · не распознано строк: ${bad} (нужна строка целиком, как её копирует ученик)` : '') + (other.size ? ` · есть записи других классов: ${[...other].join(', ')} — выберите класс вверху` : '');
+    $('jMsg').textContent = `Қосылды: ${ok}` + (bad ? ` · танылмаған жолдар: ${bad} (оқушы көшірген жол толық қойылуы керек)` : '') + (other.size ? ` · басқа сыныптардың жазбалары бар: ${[...other].join(', ')} — сыныпты жоғарыдан таңдаңыз` : '');
     if (ok) $('paste').value = '';
     renderJournal();
   };
   $('clearCls').onclick = () => {
     const b = $('clearCls');
-    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Точно очистить ' + cls + '?'; return; }
-    delete J[cls]; put('t:journal', J); b.dataset.sure = ''; b.textContent = 'Очистить журнал класса'; renderJournal();
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = cls + ' журналын тазалауды растайсыз ба?'; return; }
+    delete J[cls]; put('t:journal', J); b.dataset.sure = ''; b.textContent = 'Сынып журналын тазалау'; renderJournal();
   };
   $('copyTsv').onclick = async () => {
-    const head = ['Ученик', ...TASKS.map(t => 'З' + t.k), 'Балл', 'Уровень', 'Рефлексия'].join('\t');
-    const body = jrows().map(({n, r}) => r ? [n, ...TASKS.map(t => r.tasks.includes(t.k) ? 1 : 0), r.tasks.length, lvl(r.tasks.length), r.refl || ''].join('\t') : [n, ...TASKS.map(() => ''), '', 'нет результата', ''].join('\t')).join('\n');
-    try { await navigator.clipboard.writeText(head + '\n' + body); $('jMsg').className = 'msg ok'; $('jMsg').textContent = 'Таблица скопирована: вставьте её в Excel или Google Таблицы.'; }
-    catch (e) { $('paste').value = head + '\n' + body; $('jMsg').className = 'msg bad'; $('jMsg').textContent = 'Браузер не дал скопировать: таблица в поле выше, скопируйте её вручную.'; }
+    const head = ['Оқушы', ...TASKS.map(t => 'Е' + t.k), 'Ұпай', 'Деңгей', 'Рефлексия'].join('\t');
+    const body = jrows().map(({n, r}) => r ? [n, ...TASKS.map(t => r.tasks.includes(t.k) ? 1 : 0), r.tasks.length, lvl(r.tasks.length), r.refl || ''].join('\t') : [n, ...TASKS.map(() => ''), '', 'нәтиже жоқ', ''].join('\t')).join('\n');
+    try { await navigator.clipboard.writeText(head + '\n' + body); $('jMsg').className = 'msg ok'; $('jMsg').textContent = 'Кесте көшірілді: оны Excel немесе Google Sheets-ке қойыңыз.'; }
+    catch (e) { $('paste').value = head + '\n' + body; $('jMsg').className = 'msg bad'; $('jMsg').textContent = 'Браузер көшіруге рұқсат бермеді: кесте жоғарыдағы өрісте, оны қолмен көшіріңіз.'; }
   };
 
-  const LVK = {A:'Уровень A', B:'Уровень B', C:'Уровень C'};
-  $('keys').innerHTML = TASKS.map(t => `<details class="task"><summary><span class="lv">${LVK[t.L]}</span> Задача ${t.k}. ${esc(t.title)}</summary>
+  const LVK = {A:'A деңгейі', B:'B деңгейі', C:'C деңгейі'};
+  $('keys').innerHTML = TASKS.map(t => `<details class="task"><summary><span class="lv">${LVK[t.L]}</span> ${t.k}-есеп. ${esc(t.title)}</summary>
 <div style="display:flex;flex-direction:column;gap:12px"><p>${esc(t.cond)}</p><pre>${esc(t.sol)}</pre>
-<div class="io"><div><p>Пример · ввод</p>${esc(t.ex.i.trim())}</div><div><p>Пример · вывод</p>${esc(t.ex.o.trim())}</div>
-<div><p>Проверочный тест · ввод</p>${esc(t.t2.i.trim())}</div><div><p>Проверочный тест · вывод</p>${esc(t.t2.o.trim())}</div></div></div></details>`).join('');
-  const DESC = ['выводит элементы главной диагонали (a[i][i])','выводит элементы побочной диагонали (a[i][n − 1 − i])','находит сумму элементов главной диагонали','находит максимум побочной диагонали с учётом отрицательных чисел','изменяет элементы главной диагонали и выводит матрицу','сравнивает суммы двух диагоналей и выводит ответ по условию','считает элементы обеих диагоналей, пересечение — один раз','меняет местами элементы главной и побочной диагоналей','заполняет матрицу по условиям i == j и i + j == n − 1','использует сразу два условия: i < j и i + j < n − 1'];
-  $('descr').innerHTML = '<tr><th>Задача</th><th>Обучающийся</th><th class="c">Балл</th></tr>' + TASKS.map((t, k) => `<tr><td>${t.k} (${t.L})</td><td style="white-space:normal">${esc(DESC[k])}</td><td class="c">1</td></tr>`).join('') + '<tr><td><b>Всего</b></td><td></td><td class="c"><b>10</b></td></tr>';
+<div class="io"><div><p>Мысал · кіріс</p>${esc(t.ex.i.trim())}</div><div><p>Мысал · шығыс</p>${esc(t.ex.o.trim())}</div>
+<div><p>Тексеру тесті · кіріс</p>${esc(t.t2.i.trim())}</div><div><p>Тексеру тесті · шығыс</p>${esc(t.t2.o.trim())}</div></div></div></details>`).join('');
+  const DESC = ['бас диагональ элементтерін шығарады (a[i][i])','қосалқы диагональ элементтерін шығарады (a[i][n − 1 − i])','бас диагональ элементтерінің қосындысын табады','теріс сандарды ескере отырып, қосалқы диагональдың ең үлкен элементін табады','бас диагональ элементтерін өзгертіп, матрицаны шығарады','екі диагональдың қосындыларын салыстырып, шарт бойынша жауап шығарады','екі диагональдың элементтерін санайды, қиылысын бір рет есептейді','бас және қосалқы диагональдардың элементтерінің орнын алмастырады','матрицаны i == j және i + j == n − 1 шарттары бойынша толтырады','бірден екі шартты қолданады: i < j және i + j < n − 1'];
+  $('descr').innerHTML = '<tr><th>Есеп</th><th>Білім алушы</th><th class="c">Ұпай</th></tr>' + TASKS.map((t, k) => `<tr><td>${t.k} (${t.L})</td><td style="white-space:normal">${esc(DESC[k])}</td><td class="c">1</td></tr>`).join('') + '<tr><td><b>Барлығы</b></td><td></td><td class="c"><b>10</b></td></tr>';
 
   $('calls').innerHTML = ['a[1][1]','a[0][4]','a[2][2]','a[1][3]','a[3][0]','a[4][4]','a[3][1]','a[2][4]'].map(x => `<span>${x}</span>`).join('');
-  $('solBtn').onclick = () => { $('ed').value = TASKS[cur].sol; saveCode(); $('tRes').innerHTML = '<p class="msg info">Вставлено эталонное решение. Нажмите «Проверить».</p>'; };
+  $('solBtn').onclick = () => { $('ed').value = TASKS[cur].sol; saveCode(); $('tRes').innerHTML = '<p class="msg info">Эталон шешім қойылды. «Тексеру» батырмасын басыңыз.</p>'; };
 }
 /* ---------- учитель: автосбор из таблицы ---------- */
 let KEY = get('t:key', '');
@@ -755,8 +755,8 @@ async function pull() {
     for (const c of Object.keys(R)) for (const n of Object.keys(R[c])) (J[c] = J[c] || {})[n] = R[c][n];
     put('t:journal', J); renderJournal();
     $('autoMsg').className = 'msg ok';
-    $('autoMsg').textContent = `Автообновление включено · последнее: ${new Date().toLocaleTimeString('ru-RU')} · записей в таблице: ${Object.values(R).reduce((a, x) => a + Object.keys(x).length, 0)}`;
-  } catch (e) { $('autoMsg').className = 'msg bad'; $('autoMsg').textContent = 'Не удалось получить результаты: ' + e.message; }
+    $('autoMsg').textContent = `Автожаңарту қосулы · соңғысы: ${new Date().toLocaleTimeString('kk-KZ')} · кестедегі оқушылар: ${Object.values(R).reduce((a, x) => a + Object.keys(x).length, 0)}`;
+  } catch (e) { $('autoMsg').className = 'msg bad'; $('autoMsg').textContent = 'Нәтижелерді алу мүмкін болмады: ' + e.message; }
   pulling = false;
 }
 if (TEACHER) {
@@ -765,7 +765,7 @@ if (TEACHER) {
   $('apiIn').value = get('t:api', ''); $('keyIn').value = KEY;
   $('apiSave').onclick = () => { put('t:api', $('apiIn').value.trim()); KEY = $('keyIn').value.trim(); put('t:key', KEY); loadRoster(); pull(); };
   $('pullNow').onclick = pull;
-  if (!online()) { $('autoMsg').className = 'msg info'; $('autoMsg').textContent = BUILD === 'file' ? 'Впишите адрес веб-приложения и ключ учителя.' : ''; }
+  if (!online()) { $('autoMsg').className = 'msg info'; $('autoMsg').textContent = BUILD === 'file' ? 'Веб-қосымшаның мекенжайы мен мұғалім кілтін жазыңыз.' : ''; }
   setInterval(pull, 15000);
 }
 
