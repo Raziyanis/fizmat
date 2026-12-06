@@ -394,6 +394,7 @@ function route() {
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === ok));
   if (ok === 'result') renderResult();
   if ((ok === 'journal' || ok === 'rating') && TEACHER) renderJournal();
+  const na = document.querySelector('nav a.on'); if (na && na.scrollIntoView) na.scrollIntoView({block: 'nearest', inline: 'nearest'});
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
