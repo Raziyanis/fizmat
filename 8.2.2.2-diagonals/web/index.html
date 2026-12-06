@@ -230,6 +230,7 @@ details.task pre{margin:0;background:var(--ink);color:#E6EBF3;border-radius:12px
 <textarea id="ed" spellcheck="false"></textarea>
 <div class="row"><button id="runEx">Запустить на примере</button><button class="pri" id="check">Проверить (2 теста)</button></div>
 <p id="pyStatus" class="note"></p>
+<p class="sync" hidden></p>
 <div id="tRes"></div>
 </div>
 </div>
@@ -248,7 +249,7 @@ details.task pre{margin:0;background:var(--ink);color:#E6EBF3;border-radius:12px
 <div class="seg" id="refl"></div>
 <p class="note" id="reflText"></p>
 <button class="pri" id="copyRes">Скопировать результат для учителя</button>
-<p id="copyMsg" class="note"></p>
+<p id="copyMsg" class="note"></p><p class="sync" hidden></p>
 <h3>Домашнее задание</h3>
 <ol>
 <li>Создайте матрицу 5 × 5 из случайных чисел от 1 до 9 (модуль random). Найдите разность сумм главной и побочной диагоналей.</li>
@@ -312,7 +313,7 @@ function fillSelects() {
   $('meMsg').textContent = me ? 'Вы вошли как: ' + me.replace(' | ', ', ') : 'Выберите класс и свою фамилию.';
 }
 function setCls(v) { cls = v; put(TEACHER ? 't:cls' : 'cls', v); fillSelects(); if (TEACHER) { updatePick(); $('pickName').textContent = '—'; renderJournal(); } }
-function setMe(name) { me = name ? cls + ' | ' + name : ''; put('me', me); $('newBox').hidden = true; fillSelects(); updateScore(); renderTask(); }
+function setMe(name) { me = name ? cls + ' | ' + name : ''; put('me', me); if (me) send('join', ''); $('newBox').hidden = true; fillSelects(); updateScore(); renderTask(); }
 $('clsSel').onchange = e => setCls(e.target.value);
 if (!TEACHER) $('clsSel2').onchange = e => setCls(e.target.value);
 if (!TEACHER) $('meSel').onchange = e => setMe(e.target.value);
@@ -355,6 +356,50 @@ if (TEACHER) $('pickBtn').onclick = () => {
   spin();
 };
 if (TEACHER) $('pickReset').onclick = () => { pickedAll[cls] = []; put('t:picked', pickedAll); $('pickName').textContent = '—'; updatePick(); };
+
+/* ---------- связь с Google-таблицей ---------- */
+const BUILD = "artifact";   /* 'gas' — страница открыта из Apps Script; 'file' — отдельный файл; 'artifact' — claude.ai */
+const GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const API_URL = '';        /* для отдельного файла: впишите сюда адрес веб-приложения Apps Script */
+const qs = new URLSearchParams(location.search);
+const apiUrl = () => (TEACHER ? get('t:api', '') : '') || qs.get('api') || API_URL;
+const online = () => !!GAS || (BUILD === 'file' && !!apiUrl());
+function call(fn, arg) {
+  return new Promise((res, rej) => {
+    if (GAS) { google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(e && e.message || e)))[fn](arg); return; }
+    if (BUILD !== 'file' || !apiUrl()) { rej(new Error('нет связи с таблицей')); return; }
+    fetch(apiUrl(), {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn, arg})})
+      .then(r => r.json()).then(d => d.ok ? res(d.data) : rej(new Error(d.error))).catch(rej);
+  });
+}
+function loadRoster() {
+  if (!online()) return;
+  call('apiRoster').then(r => {
+    if (!r || !Object.keys(r).length) return;
+    roster = TEACHER ? Object.assign({}, r, get('roster', {})) : r;
+    if (!roster[cls]) cls = classes()[0];
+    fillSelects(); updatePick(); if (TEACHER) renderJournal();
+  }).catch(() => {});
+}
+/* очередь отправки ученика: не теряется без интернета */
+let outbox = get('outbox', []); if (!Array.isArray(outbox)) outbox = [];
+let flushing = false;
+function syncMsg(t, cl) { document.querySelectorAll('.sync').forEach(x => { x.textContent = t; x.className = 'sync msg ' + cl; x.hidden = false; }); }
+async function flush() {
+  if (TEACHER || !online() || flushing || !outbox.length) return;
+  flushing = true;
+  try {
+    while (outbox.length) { await call('apiSubmit', outbox[0]); outbox.shift(); put('outbox', outbox); }
+    syncMsg('Результат отправлен учителю ✓', 'ok');
+  } catch (e) { syncMsg('Не удалось отправить учителю, повторю позже. Можно также нажать «Скопировать результат».', 'bad'); }
+  flushing = false;
+}
+function send(type, value) {
+  if (TEACHER || !me || !online()) return;
+  const [c, name] = me.split(' | ');
+  outbox.push({cls: c, name, type, value}); put('outbox', outbox); flush();
+}
+setInterval(flush, 20000);
 
 /* ---------- матрица на обложке ---------- */
 const LESSON = [[3,1,4,1],[5,9,2,6],[5,3,5,8],[9,7,9,3]];
@@ -562,7 +607,7 @@ $('check').onclick = async () => {
   }
   $('check').disabled = false;
   const all = res.every(x => x.ok);
-  if (all) { const s = solved(); s[t.k] = new Date().toLocaleString('ru-RU'); put(solvedKey(), s); }
+  if (all) { const s = solved(); const first = !s[t.k]; s[t.k] = new Date().toLocaleString('ru-RU'); put(solvedKey(), s); if (first || outbox.length === 0) send('task', t.k); }
   $('tRes').innerHTML = res.map(x => `<p class="msg ${x.ok ? 'ok' : 'bad'}">${x.name}: ${x.ok ? 'верно' : 'неверно'}</p>` +
     (x.ok ? '' : `<p class="note">${x.name === 'Пример' ? 'Ожидалось: ' + esc(toks(x.tc.o)) + ' · ' : ''}Получено: ${esc(toks(x.r.out) || '(пусто)')}${x.r.err ? ' · Ошибка: ' + esc(x.r.err) : ''}</p>`)).join('') +
     `<p class="score">${all ? '+1 балл за задачу ' + t.k : 'Исправьте решение и проверьте ещё раз.'}</p>`;
@@ -572,7 +617,7 @@ $('check').onclick = async () => {
 /* ---------- результат ---------- */
 const REFL = ['Пока трудно', 'Пишу с подсказкой', 'Могу объяснить другу'];
 $('refl').innerHTML = REFL.map((t, k) => `<button data-r="${k}">${t}</button>`).join('');
-$('refl').onclick = e => { const k = e.target.dataset.r; if (k !== undefined) { put('refl:' + (me || '_'), +k); renderResult(); } };
+$('refl').onclick = e => { const k = e.target.dataset.r; if (k !== undefined) { put('refl:' + (me || '_'), +k); send('refl', REFL[+k]); renderResult(); } };
 function renderResult() {
   const s = solved(), n = Object.keys(s).length, r = get('refl:' + (me || '_'), null);
   $('resName').textContent = TEACHER ? 'Итог урока' : (me ? meName() : 'не выбран');
@@ -698,8 +743,33 @@ if (TEACHER) {
   $('calls').innerHTML = ['a[1][1]','a[0][4]','a[2][2]','a[1][3]','a[3][0]','a[4][4]','a[3][1]','a[2][4]'].map(x => `<span>${x}</span>`).join('');
   $('solBtn').onclick = () => { $('ed').value = TASKS[cur].sol; saveCode(); $('tRes').innerHTML = '<p class="msg info">Вставлено эталонное решение. Нажмите «Проверить».</p>'; };
 }
+/* ---------- учитель: автосбор из таблицы ---------- */
+let KEY = get('t:key', '');
+if (GAS && google.script.url) google.script.url.getLocation(l => { if (l.parameter.key) { KEY = l.parameter.key; pull(); } });
+let pulling = false;
+async function pull() {
+  if (!TEACHER || !online() || pulling) return;
+  pulling = true;
+  try {
+    const R = await call('apiResults', KEY);
+    for (const c of Object.keys(R)) for (const n of Object.keys(R[c])) (J[c] = J[c] || {})[n] = R[c][n];
+    put('t:journal', J); renderJournal();
+    $('autoMsg').className = 'msg ok';
+    $('autoMsg').textContent = `Автообновление включено · последнее: ${new Date().toLocaleTimeString('ru-RU')} · записей в таблице: ${Object.values(R).reduce((a, x) => a + Object.keys(x).length, 0)}`;
+  } catch (e) { $('autoMsg').className = 'msg bad'; $('autoMsg').textContent = 'Не удалось получить результаты: ' + e.message; }
+  pulling = false;
+}
+if (TEACHER) {
+  $('autoBox').hidden = BUILD === 'artifact';
+  $('apiSet').hidden = BUILD !== 'file';
+  $('apiIn').value = get('t:api', ''); $('keyIn').value = KEY;
+  $('apiSave').onclick = () => { put('t:api', $('apiIn').value.trim()); KEY = $('keyIn').value.trim(); put('t:key', KEY); loadRoster(); pull(); };
+  $('pullNow').onclick = pull;
+  if (!online()) { $('autoMsg').className = 'msg info'; $('autoMsg').textContent = BUILD === 'file' ? 'Впишите адрес веб-приложения и ключ учителя.' : ''; }
+  setInterval(pull, 15000);
+}
 
-fillSelects(); updatePick(); buildTheory(); renderTask(); if (TEACHER) { tick(); renderJournal(); } route();
+fillSelects(); updatePick(); buildTheory(); renderTask(); if (TEACHER) { tick(); renderJournal(); } route(); loadRoster(); flush(); pull();
 }
 </script>
 </body>
