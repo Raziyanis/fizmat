@@ -32,7 +32,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px so
 .hd{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;padding:10px max(4vw,16px);max-width:1240px;margin:auto}
 .brand{font-weight:700;font-size:18px}@media(max-width:1340px){.brand{display:none}}[hidden]{display:none!important}
 nav{display:flex;gap:6px;overflow-x:auto;flex:1}
-nav a{flex:none;padding:10px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a{flex:none;padding:10px 9px;font-size:15px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
 nav a.on{background:var(--ink);color:var(--paper)}
 .me{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.me select{max-width:220px}
 main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 64px}
@@ -127,6 +127,7 @@ details.task summary{gap:10px}
 .calls span{font:700 22px 'Roboto Mono',monospace;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px}
 details.task pre{margin:0;background:var(--ink);color:#E6EBF3;border-radius:12px;padding:14px 16px;overflow-x:auto;font:14px/1.55 'Roboto Mono',monospace}
 .lv{font-size:13px;font-weight:600;color:var(--or)}
+.lang{display:flex;gap:4px}.lang button{min-height:36px;padding:0 10px;font-size:14px}.lang button.on{background:var(--ink);color:var(--paper)}@media(max-width:760px){nav{order:3;flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -442,9 +443,9 @@ const MODES = {
   sup:{t:'Выше побочной', c:'i + j < n - 1', f:(i,j,n)=>i+j<n-1, fam:'s'},
   sdown:{t:'Ниже побочной', c:'i + j > n - 1', f:(i,j,n)=>i+j>n-1, fam:'s'}
 };
-let mode = 'main', A = LESSON.map(r => r.slice()), step = 0, steps = [];
+let mode = 'main'; try { mode = sessionStorage.getItem('mode') || 'main'; } catch (e) {} let A = LESSON.map(r => r.slice()), step = 0, steps = [];
 $('modes').innerHTML = Object.entries(MODES).map(([k, m]) => `<button data-m="${k}" class="${m.fam === 'm' ? 'mf' : 'sf'}">${m.t}</button>`).join('');
-$('modes').onclick = e => { const k = e.target.dataset.m; if (k) { mode = k; buildTheory(); } };
+$('modes').onclick = e => { const k = e.target.dataset.m; if (k) { mode = k; try { sessionStorage.setItem('mode', k); } catch (e) {} buildTheory(); } };
 $('nSel').onchange = () => { const n = +$('nSel').value; A = n === 4 ? LESSON.map(r => r.slice()) : rnd(n); buildTheory(); };
 $('newMx').onclick = () => { A = rnd(+$('nSel').value); buildTheory(); };
 const rnd = n => Array.from({length:n}, () => Array.from({length:n}, () => 1 + Math.floor(Math.random() * 9)));
@@ -533,7 +534,7 @@ const toks = s => s.split(/\s+/).filter(Boolean).join(' ');
 const MAT = 'a = [[3, 1, 4, 1],\n     [5, 9, 2, 6],\n     [5, 3, 5, 8],\n     [9, 7, 9, 3]]\nn = len(a)\n';
 const EX = [
   {t:'Пример 1. Вывод главной диагонали', c:MAT + "for i in range(n):\n    print(a[i][i], end=' ')", o:'3 9 5 3'},
-  {t:'Пример 2. Сумма побочной диагонали', c:MAT + "s = 0\nfor i in range(n):\n    s += a[i][n - 1 - i]\nprint('Сумма:', s)", o:'Сумма: 15'},
+  {t:'Пример 2. Сумма побочной диагонали', c:MAT + "s = 0\nfor i in range(n):\n    s += a[i][n - 1 - i]\nprint('s =', s)", o:'s = 15'},
   {t:'Пример 3. Главная → 0, побочная → 1', c:MAT + 'for i in range(n):\n    a[i][i] = 0\n    a[i][n - 1 - i] = 1\nfor row in a:\n    print(*row)', o:'0 1 4 1\n5 0 1 6\n5 1 0 8\n1 7 9 0'},
   {t:'Пример 4. Обмен диагоналей', c:MAT + 'for i in range(n):\n    j = n - 1 - i\n    a[i][i], a[i][j] = a[i][j], a[i][i]\nfor row in a:\n    print(*row)', o:'1 1 4 3\n5 2 9 6\n5 5 3 8\n3 7 9 9'}
 ];
@@ -544,7 +545,7 @@ $('exList').innerHTML = EX.map((x, k) => `<div class="card"><h3>${esc(x.t)}</h3>
 <p class="lbl">Трассировка</p>
 <div class="row"><button class="pri" data-st="${k}">Шаг</button><button data-all="${k}">Все шаги</button><button data-rs="${k}">Сначала</button><span class="note" id="exs${k}"></span></div>
 <div class="tscroll${k === 1 ? ' bfam' : ''}"><table id="ext${k}"></table></div></div>`).join('');
-const EXTR = {"ex1": {"h": ["i", "j = i", "a[i][i]", "вывод"], "rows": [[0, 0, 3, "3"], [1, 1, 9, "3 9"], [2, 2, 5, "3 9 5"], [3, 3, 3, "3 9 5 3"]], "res": "3 9 5 3", "grid": "main", "mx": [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]]}, "ex2": {"h": ["i", "j = n − 1 − i", "a[i][j]", "s"], "rows": [["—", "—", "—", "0"], [0, 3, 1, "0 + 1 = 1"], [1, 2, 2, "1 + 2 = 3"], [2, 1, 3, "3 + 3 = 6"], [3, 0, 9, "6 + 9 = 15"]], "res": "Сумма: 15", "grid": "sec", "mx": [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]]}, "ex3": {"h": ["i", "j = n − 1 − i", "a[i][i] = 0", "a[i][j] = 1"], "rows": [[0, 3, "a[0][0]: 3 → 0", "a[0][3]: 1 → 1"], [1, 2, "a[1][1]: 9 → 0", "a[1][2]: 2 → 1"], [2, 1, "a[2][2]: 5 → 0", "a[2][1]: 3 → 1"], [3, 0, "a[3][3]: 3 → 0", "a[3][0]: 9 → 1"]], "res": "0 1 4 1\n5 0 1 6\n5 1 0 8\n1 7 9 0", "grid": "both", "mx": [[0, 1, 4, 1], [5, 0, 1, 6], [5, 1, 0, 8], [1, 7, 9, 0]]}, "ex4": {"h": ["i", "j = n − 1 − i", "a[i][i], a[i][j] до", "после обмена"], "rows": [[0, 3, "3, 1", "1, 3"], [1, 2, "9, 2", "2, 9"], [2, 1, "5, 3", "3, 5"], [3, 0, "3, 9", "9, 3"]], "res": "1 1 4 3\n5 2 9 6\n5 5 3 8\n3 7 9 9", "grid": "both", "mx": [[1, 1, 4, 3], [5, 2, 9, 6], [5, 5, 3, 8], [3, 7, 9, 9]]}};
+const EXTR = {"ex1": {"h": ["i", "j = i", "a[i][i]", "вывод"], "rows": [[0, 0, 3, "3"], [1, 1, 9, "3 9"], [2, 2, 5, "3 9 5"], [3, 3, 3, "3 9 5 3"]], "res": "3 9 5 3", "grid": "main", "mx": [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]]}, "ex2": {"h": ["i", "j = n − 1 − i", "a[i][j]", "s"], "rows": [["—", "—", "—", "0"], [0, 3, 1, "0 + 1 = 1"], [1, 2, 2, "1 + 2 = 3"], [2, 1, 3, "3 + 3 = 6"], [3, 0, 9, "6 + 9 = 15"]], "res": "s = 15", "grid": "sec", "mx": [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]]}, "ex3": {"h": ["i", "j = n − 1 − i", "a[i][i] = 0", "a[i][j] = 1"], "rows": [[0, 3, "a[0][0]: 3 → 0", "a[0][3]: 1 → 1"], [1, 2, "a[1][1]: 9 → 0", "a[1][2]: 2 → 1"], [2, 1, "a[2][2]: 5 → 0", "a[2][1]: 3 → 1"], [3, 0, "a[3][3]: 3 → 0", "a[3][0]: 9 → 1"]], "res": "0 1 4 1\n5 0 1 6\n5 1 0 8\n1 7 9 0", "grid": "both", "mx": [[0, 1, 4, 1], [5, 0, 1, 6], [5, 1, 0, 8], [1, 7, 9, 0]]}, "ex4": {"h": ["i", "j = n − 1 − i", "a[i][i], a[i][j] до", "после обмена"], "rows": [[0, 3, "3, 1", "1, 3"], [1, 2, "9, 2", "2, 9"], [2, 1, "5, 3", "3, 5"], [3, 0, "3, 9", "9, 3"]], "res": "1 1 4 3\n5 2 9 6\n5 5 3 8\n3 7 9 9", "grid": "both", "mx": [[1, 1, 4, 3], [5, 2, 9, 6], [5, 5, 3, 8], [3, 7, 9, 9]]}};
 const exStep = [0, 0, 0, 0];
 function drawTr(k) {
   const t = EXTR['ex' + (k + 1)], rows = t.rows, n = exStep[k];
@@ -570,7 +571,7 @@ $('exList').addEventListener('click', async e => {
 /* ---------- задачи ---------- */
 const TEMPLATE = 'n = int(input())\na = [list(map(int, input().split())) for i in range(n)]\n\n';
 const LV = {A:'Уровень A · базовый', B:'Уровень B · средний', C:'Уровень C · высокий'};
-let cur = 0;
+let cur = 0; try { cur = Math.min(9, Math.max(0, +(sessionStorage.getItem('cur') || 0))); } catch (e) {}
 const solvedKey = () => 'solved:' + (me || '_');
 const codeKey = k => 'code:' + (me || '_') + ':' + k;
 function solved() { return get(solvedKey(), {}); }
@@ -579,7 +580,7 @@ function updateScore() {
   $('scoreTop').textContent = TEACHER ? `Демонстрация на доске · решено ${n} / 10` : `${me ? me.replace(' | ', ', ') : 'Ученик не выбран'} · ${n} / 10 баллов`;
   $('tlist').innerHTML = TASKS.map((t, k) => `<button data-t="${k}" class="${k === cur ? 'cur' : ''} ${s[t.k] ? 'done' : ''}" aria-label="Задача ${t.k}${s[t.k] ? ', решена' : ''}">${t.k}${s[t.k] ? ' ✓' : ''}</button>`).join('');
 }
-$('tlist').onclick = e => { const k = e.target.closest('button')?.dataset.t; if (k !== undefined) { saveCode(); cur = +k; renderTask(); } };
+$('tlist').onclick = e => { const k = e.target.closest('button')?.dataset.t; if (k !== undefined) { saveCode(); cur = +k; try { sessionStorage.setItem('cur', cur); } catch (e) {} renderTask(); } };
 function saveCode() { put(codeKey(TASKS[cur].k), $('ed').value); }
 function renderTask() {
   const t = TASKS[cur];
@@ -745,10 +746,12 @@ if (TEACHER) {
 }
 /* ---------- учитель: автосбор из таблицы ---------- */
 let KEY = get('t:key', '');
-if (GAS && google.script.url) google.script.url.getLocation(l => { if (l.parameter.key) { KEY = l.parameter.key; pull(); } });
-let pulling = false;
+if (GAS && google.script.url) google.script.url.getLocation(l => { if (l.parameter.key && l.parameter.key !== KEY) { KEY = l.parameter.key; put('t:key', KEY); pull(); } });
+let pulling = false, again = false;
 async function pull() {
-  if (!TEACHER || !online() || pulling) return;
+  if (!TEACHER || !online()) return;
+  if (GAS && !KEY) return;
+  if (pulling) { again = true; return; }
   pulling = true;
   try {
     const R = await call('apiResults', KEY);
@@ -758,6 +761,7 @@ async function pull() {
     $('autoMsg').textContent = `Автообновление включено · последнее: ${new Date().toLocaleTimeString('ru-RU')} · записей в таблице: ${Object.values(R).reduce((a, x) => a + Object.keys(x).length, 0)}`;
   } catch (e) { $('autoMsg').className = 'msg bad'; $('autoMsg').textContent = 'Не удалось получить результаты: ' + e.message; }
   pulling = false;
+  if (again) { again = false; pull(); }
 }
 if (TEACHER) {
   $('autoBox').hidden = BUILD === 'artifact';
