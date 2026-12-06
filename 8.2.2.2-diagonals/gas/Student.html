@@ -242,11 +242,11 @@ const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = '';        /* для отдельного файла: впишите сюда адрес веб-приложения Apps Script */
 const qs = new URLSearchParams(location.search);
 const apiUrl = () => (TEACHER ? get('t:api', '') : '') || qs.get('api') || API_URL;
-const online = () => !!GAS || (BUILD === 'file' && !!apiUrl());
+const online = () => !!GAS || (BUILD !== 'artifact' && !!apiUrl());
 function call(fn, arg) {
   return new Promise((res, rej) => {
-    if (GAS) { google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(e && e.message || e)))[fn](arg); return; }
-    if (BUILD !== 'file' || !apiUrl()) { rej(new Error('нет связи с таблицей')); return; }
+    if (GAS) { const r = google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(e && e.message || e))); if (arg === undefined) r[fn](); else r[fn](arg); return; }
+    if (BUILD === 'artifact' || !apiUrl()) { rej(new Error('нет связи с таблицей')); return; }
     fetch(apiUrl(), {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn, arg})})
       .then(r => r.json()).then(d => d.ok ? res(d.data) : rej(new Error(d.error))).catch(rej);
   });
@@ -254,11 +254,17 @@ function call(fn, arg) {
 function loadRoster() {
   if (!online()) return;
   call('apiRoster').then(r => {
-    if (!r || !Object.keys(r).length) return;
+    if (!r || !Object.keys(r).length) { rosterErr('лист пуст / лист пустой'); return; }
     roster = TEACHER ? Object.assign({}, r, get('roster', {})) : r;
     if (!roster[cls]) cls = classes()[0];
     fillSelects(); updatePick(); if (TEACHER) renderJournal();
-  }).catch(() => {});
+  }).catch(e => rosterErr(e && e.message || e));
+}
+function rosterErr(m) {
+  if (classes().length) return;
+  const el = $(TEACHER ? 'jMsg' : 'meMsg'); if (!el) return;
+  el.className = 'msg bad'; el.textContent = 'Сынып тізімі жүктелмеді / Список классов не загрузился: ' + m;
+  setTimeout(loadRoster, 10000);
 }
 /* очередь отправки ученика: не теряется без интернета */
 let outbox = get('outbox', []); if (!Array.isArray(outbox)) outbox = [];
@@ -643,11 +649,11 @@ async function pull() {
 }
 if (TEACHER) {
   $('autoBox').hidden = BUILD === 'artifact';
-  $('apiSet').hidden = BUILD !== 'file';
+  $('apiSet').hidden = BUILD === 'artifact' || !!GAS;
   $('apiIn').value = get('t:api', ''); $('keyIn').value = KEY;
   $('apiSave').onclick = () => { put('t:api', $('apiIn').value.trim()); KEY = $('keyIn').value.trim(); put('t:key', KEY); loadRoster(); pull(); };
   $('pullNow').onclick = pull;
-  if (!online()) { $('autoMsg').className = 'msg info'; $('autoMsg').textContent = BUILD === 'file' ? 'Впишите адрес веб-приложения и ключ учителя.' : ''; }
+  if (!GAS && BUILD !== 'artifact' && !KEY) { $('autoMsg').className = 'msg info'; $('autoMsg').textContent = 'Впишите адрес веб-приложения и ключ учителя.'; }
   setInterval(pull, 15000);
 }
 
@@ -754,11 +760,11 @@ const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const API_URL = '';        /* для отдельного файла: впишите сюда адрес веб-приложения Apps Script */
 const qs = new URLSearchParams(location.search);
 const apiUrl = () => (TEACHER ? get('t:api', '') : '') || qs.get('api') || API_URL;
-const online = () => !!GAS || (BUILD === 'file' && !!apiUrl());
+const online = () => !!GAS || (BUILD !== 'artifact' && !!apiUrl());
 function call(fn, arg) {
   return new Promise((res, rej) => {
-    if (GAS) { google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(e && e.message || e)))[fn](arg); return; }
-    if (BUILD !== 'file' || !apiUrl()) { rej(new Error('кестемен байланыс жоқ')); return; }
+    if (GAS) { const r = google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(e && e.message || e))); if (arg === undefined) r[fn](); else r[fn](arg); return; }
+    if (BUILD === 'artifact' || !apiUrl()) { rej(new Error('кестемен байланыс жоқ')); return; }
     fetch(apiUrl(), {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({fn, arg})})
       .then(r => r.json()).then(d => d.ok ? res(d.data) : rej(new Error(d.error))).catch(rej);
   });
@@ -766,11 +772,17 @@ function call(fn, arg) {
 function loadRoster() {
   if (!online()) return;
   call('apiRoster').then(r => {
-    if (!r || !Object.keys(r).length) return;
+    if (!r || !Object.keys(r).length) { rosterErr('лист пуст / лист пустой'); return; }
     roster = TEACHER ? Object.assign({}, r, get('roster', {})) : r;
     if (!roster[cls]) cls = classes()[0];
     fillSelects(); updatePick(); if (TEACHER) renderJournal();
-  }).catch(() => {});
+  }).catch(e => rosterErr(e && e.message || e));
+}
+function rosterErr(m) {
+  if (classes().length) return;
+  const el = $(TEACHER ? 'jMsg' : 'meMsg'); if (!el) return;
+  el.className = 'msg bad'; el.textContent = 'Сынып тізімі жүктелмеді / Список классов не загрузился: ' + m;
+  setTimeout(loadRoster, 10000);
 }
 /* очередь отправки ученика: не теряется без интернета */
 let outbox = get('outbox', []); if (!Array.isArray(outbox)) outbox = [];
@@ -1155,11 +1167,11 @@ async function pull() {
 }
 if (TEACHER) {
   $('autoBox').hidden = BUILD === 'artifact';
-  $('apiSet').hidden = BUILD !== 'file';
+  $('apiSet').hidden = BUILD === 'artifact' || !!GAS;
   $('apiIn').value = get('t:api', ''); $('keyIn').value = KEY;
   $('apiSave').onclick = () => { put('t:api', $('apiIn').value.trim()); KEY = $('keyIn').value.trim(); put('t:key', KEY); loadRoster(); pull(); };
   $('pullNow').onclick = pull;
-  if (!online()) { $('autoMsg').className = 'msg info'; $('autoMsg').textContent = BUILD === 'file' ? 'Веб-қосымшаның мекенжайы мен мұғалім кілтін жазыңыз.' : ''; }
+  if (!GAS && BUILD !== 'artifact' && !KEY) { $('autoMsg').className = 'msg info'; $('autoMsg').textContent = 'Веб-қосымшаның мекенжайы мен мұғалім кілтін жазыңыз.'; }
   setInterval(pull, 15000);
 }
 
