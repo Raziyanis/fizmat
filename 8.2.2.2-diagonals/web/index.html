@@ -87,6 +87,46 @@ textarea{font-family:'Roboto Mono','Courier New',monospace;width:100%;min-height
 .score{font-weight:700;font-size:20px}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
 .note{font-size:14px;color:var(--soft)}
+.clock{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:24px;border-radius:20px;border:2px solid var(--line);background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+@media(max-width:700px){.clock{grid-template-columns:minmax(0,1fr)}}
+.tbig{font:700 clamp(56px,10vw,104px)/1 'Roboto Mono',monospace;font-variant-numeric:tabular-nums}
+.tbig.over{color:var(--bad)}
+.stages{display:flex;flex-direction:column;gap:8px}
+.st{display:grid;grid-template-columns:34px minmax(0,1fr) 70px 110px;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;min-height:52px}
+.st.cur{border-color:var(--or);background:var(--orl)}
+.st.done{opacity:.6}
+.st b{font-weight:600}
+.st .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.st .bar i{display:block;height:100%;background:var(--or)}
+@media(max-width:600px){.st{grid-template-columns:28px minmax(0,1fr) 60px}.st .bar{display:none}}
+.scroll{overflow-x:auto;border:2px solid var(--line);border-radius:12px;background:#fff}
+.scroll th{position:sticky;top:0}
+.scroll td{white-space:nowrap}
+td.c,th.c{text-align:center}
+td.yes{background:var(--okl);color:var(--ok);font-weight:700}
+tr.none td{color:var(--soft)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:32px;line-height:1.1}
+.bars{display:flex;flex-direction:column;gap:6px}
+.br{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.br .t{height:16px;background:var(--line);border-radius:4px;overflow:hidden}
+.br .t i{display:block;height:100%;background:var(--bl)}
+.br span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.br{grid-template-columns:90px minmax(0,1fr) 56px}}
+.io{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:800px){.io{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.io div{background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 10px;font:13px/1.45 'Roboto Mono',monospace;white-space:pre;overflow-x:auto}
+.io p{font:600 12px Rubik,sans-serif;color:var(--bl);margin-bottom:4px;white-space:normal}
+details.task{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:4px 18px}
+details.task[open]{padding-bottom:16px}
+details.task summary{gap:10px}
+.huge{font-size:clamp(40px,7vw,80px);font-weight:700;line-height:1.05}
+.calls{display:flex;flex-wrap:wrap;gap:10px}
+.calls span{font:700 22px 'Roboto Mono',monospace;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 14px}
+details.task pre{margin:0;background:var(--ink);color:#E6EBF3;border-radius:12px;padding:14px 16px;overflow-x:auto;font:14px/1.55 'Roboto Mono',monospace}
+.lv{font-size:13px;font-weight:600;color:var(--or)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -108,7 +148,6 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </div>
 <div id="heroMx" class="mx" aria-label="Матрица 4 на 4: оранжевым выделена главная диагональ, синим — побочная"></div>
 </div>
-<div class="two">
 <div class="card">
 <h2>Кто вы?</h2>
 <p class="lead">Выберите класс и свою фамилию: результаты задач сохранятся на этом компьютере под вашим именем.</p>
@@ -117,19 +156,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <button class="pri" id="goRepeat">Начать урок</button>
 <p id="meMsg" class="note"></p>
 </div>
-<div class="card">
-<h2>Кто отвечает?</h2>
-<p class="note">Для учителя: случайный выбор ученика. Выбранные не повторяются, пока список не закончится.</p>
-<div class="big" id="pickName" aria-live="polite">—</div>
-<div class="row"><button class="or" id="pickBtn">Выбрать ученика</button><button id="pickReset">Сбросить</button></div>
-<p class="note" id="pickLeft"></p>
-<details><summary>Список класса</summary>
-<p class="note">Список выбранного класса, по одному ученику в строке. Изменения хранятся в этом браузере.</p>
-<textarea id="listTa" style="min-height:180px"></textarea>
-<div class="row"><button class="pri" id="listSave">Сохранить список</button><button id="listReset">Вернуть исходный</button><span id="listMsg" class="note"></span></div>
-</details>
-</div>
-</div>
+
+
 <div class="card">
 <h3>Ожидаемые результаты урока</h3>
 <div class="three">
@@ -149,6 +177,10 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 <section class="view" id="v-theory">
 <h2>Диагонали и области матрицы</h2>
 <p class="lead">Выберите область, нажмите на любую клетку, чтобы увидеть её индексы, и пройдите программу по шагам: таблица трассировки заполняется сама.</p>
+<div class="two">
+<div class="card"><p class="lvl">Определение 1</p><h3>Главная диагональ</h3><p>Элементы от левого верхнего угла к правому нижнему. Номер строки равен номеру столбца: <b class="mono">i == j</b>. Обход — один цикл: <span class="mono">a[i][i]</span>. В нашей матрице: 3 9 5 3.</p></div>
+<div class="card"><p class="lvl" style="color:var(--bl)">Определение 2</p><h3>Побочная диагональ</h3><p>Элементы от правого верхнего угла к левому нижнему. Сумма индексов постоянна: <b class="mono">i + j == n − 1</b>, значит <span class="mono">j = n − 1 − i</span> и элемент — <span class="mono">a[i][n − 1 − i]</span>. В нашей матрице: 1 2 3 9.</p></div>
+</div>
 <div class="seg" id="modes"></div>
 <div class="two">
 <div class="card">
@@ -226,9 +258,11 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 </div>
 </div>
 </section>
+
 </main>
 <script>
 {
+const TEACHER = false;
 const TASKS = [{"k": 1, "L": "A", "title": "Главная диагональ", "cond": "Дана квадратная матрица размером n × n. Выведите элементы её главной диагонали сверху вниз.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Элементы главной диагонали в одну строку через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "2 5 4 5 "}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "4 8 9 "}}, {"k": 2, "L": "A", "title": "Побочная диагональ", "cond": "Дана квадратная матрица размером n × n. Выведите элементы её побочной диагонали, начиная с первой строки.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Элементы побочной диагонали в одну строку через пробел.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "6 8 5 "}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8 9 0 1 "}}, {"k": 3, "L": "A", "title": "Сумма главной диагонали", "cond": "Дана квадратная матрица размером n × n. Найдите сумму элементов её главной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — сумма.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "16\n"}, "t2": {"i": "3\n-1 5 2\n7 -3 0\n4 6 10\n", "o": "6\n"}}, {"k": 4, "L": "A", "title": "Максимум побочной диагонали", "cond": "Дана квадратная матрица размером n × n. Найдите наибольший элемент побочной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — максимум. Помните: элементы могут быть отрицательными.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "8\n"}, "t2": {"i": "4\n-5 1 2 -7\n3 4 -2 6\n9 -1 0 8\n-4 5 3 2\n", "o": "-1\n"}}, {"k": 5, "L": "B", "title": "Обнуление главной диагонали", "cond": "Дана квадратная матрица размером n × n. Замените все элементы главной диагонали нулями.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Полученная матрица: n строк, в каждой n чисел через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "0 7 1 8\n3 0 9 4\n6 0 0 2\n1 3 7 0\n"}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "0 1 6\n2 0 3\n5 7 0\n"}}, {"k": 6, "L": "B", "title": "Какая диагональ тяжелее?", "cond": "Дана квадратная матрица размером n × n. Сравните сумму главной диагонали с суммой побочной.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "MAIN, если больше сумма главной; SECONDARY, если больше сумма побочной; EQUAL, если суммы равны.", "ex": {"i": "3\n1 2 3\n4 5 6\n9 8 7\n", "o": "SECONDARY\n"}, "t2": {"i": "4\n1 0 0 2\n0 3 4 0\n0 5 6 0\n7 0 0 8\n", "o": "EQUAL\n"}}, {"k": 7, "L": "B", "title": "Чётные на диагоналях", "cond": "Дана квадратная матрица размером n × n. Сколько чётных чисел стоит на главной или побочной диагонали? Элемент на пересечении диагоналей считается один раз.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — количество.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "3\n"}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "4\n"}}, {"k": 8, "L": "C", "title": "Обмен диагоналей", "cond": "Дана квадратная матрица размером n × n. В каждой строке поменяйте местами элемент главной диагонали и элемент побочной.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Полученная матрица: n строк по n чисел через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8 7 1 2\n3 9 5 4\n6 4 0 2\n5 3 7 1\n"}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "6 1 4\n2 8 3\n9 7 5\n"}}, {"k": 9, "L": "C", "title": "Узор из диагоналей", "cond": "Постройте матрицу n × n: на главной диагонали — 1, на побочной — 2, на их пересечении — 3, остальные элементы — 0.", "inp": "Одно целое число n (2 ≤ n ≤ 10).", "out": "Матрица: n строк по n чисел через пробел.", "ex": {"i": "5\n", "o": "1 0 0 0 2\n0 1 0 2 0\n0 0 3 0 0\n0 2 0 1 0\n2 0 0 0 1\n"}, "t2": {"i": "4\n", "o": "1 0 0 2\n0 1 2 0\n0 2 1 0\n2 0 0 1\n"}}, {"k": 10, "L": "C", "title": "Верхний треугольник", "cond": "Дана квадратная матрица размером n × n. Найдите сумму элементов, которые лежат одновременно выше главной и выше побочной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — сумма.", "ex": {"i": "5\n1 2 3 4 5\n6 7 8 9 10\n11 12 13 14 15\n16 17 18 19 20\n21 22 23 24 25\n", "o": "17\n"}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8\n"}}];
 const ROSTER0 = {"8A": []};
 const $ = id => document.getElementById(id);
@@ -238,14 +272,18 @@ const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 const hl = code => esc(code).replace(/\b(for|in|if|elif|else|print|range|len|int|input|list|map)\b/g, '<span class="k">$1</span>');
 
 /* ---------- навигация ---------- */
-const VIEWS = [['start','Начало'],['repeat','Повторение'],['theory','Теория'],['examples','Примеры'],['tasks','Задачи'],['result','Итог']];
+const VIEWS = TEACHER
+  ? [['lesson','Ход урока'],['start','Тема'],['repeat','Повторение'],['theory','Теория'],['examples','Примеры'],['break','Физминутка'],['tasks','Задачи'],['result','Итог'],['journal','Журнал'],['keys','Ответы']]
+  : [['start','Начало'],['repeat','Повторение'],['theory','Теория'],['examples','Примеры'],['tasks','Задачи'],['result','Итог']];
+const HOME = VIEWS[0][0];
 $('nav').innerHTML = VIEWS.map(([id, t]) => `<a href="#${id}" data-v="${id}">${t}</a>`).join('');
 function route() {
-  const v = (location.hash || '#start').slice(1);
-  const ok = VIEWS.some(x => x[0] === v) ? v : 'start';
+  const v = (location.hash || '#' + HOME).slice(1);
+  const ok = VIEWS.some(x => x[0] === v) ? v : HOME;
   document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + ok));
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === ok));
   if (ok === 'result') renderResult();
+  if (ok === 'journal' && TEACHER) renderJournal();
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
@@ -253,55 +291,57 @@ addEventListener('hashchange', route);
 /* ---------- класс и ученики ---------- */
 let roster = Object.assign({}, ROSTER0, get('roster', {}));
 const classes = () => Object.keys(roster).sort();
-let cls = get('cls', classes()[0]);
+let cls = get(TEACHER ? 't:cls' : 'cls', classes()[0]);
 if (!roster[cls]) cls = classes()[0];
-let me = get('me', '');            /* "8A | Фамилия Имя" */
+let me = TEACHER ? '' : get('me', '');            /* "8A | Фамилия Имя" */
 if (me && !me.includes(' | ')) me = '';
 const meName = () => me ? me.split(' | ')[1] : '';
 const students = () => (roster[cls] || []).slice().sort((x, y) => x.localeCompare(y, 'kk'));
 const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; };
 function fillSelects() {
-  for (const id of ['clsSel', 'clsSel2']) { const el = $(id); el.innerHTML = ''; classes().forEach(k => el.appendChild(opt(k, k))); el.value = cls; }
+  for (const id of ['clsSel', 'clsSel2']) { const el = $(id); if (!el) continue; el.innerHTML = ''; classes().forEach(k => el.appendChild(opt(k, k))); el.value = cls; }
   for (const id of ['meSel', 'meSel2']) {
-    const el = $(id); el.innerHTML = ''; el.appendChild(opt('', '— выберите себя —'));
+    const el = $(id); if (!el) continue; el.innerHTML = ''; el.appendChild(opt('', '— выберите себя —'));
     students().forEach(n => el.appendChild(opt(n, n)));
     const mine = me && me.startsWith(cls + ' | ') ? meName() : '';
     if (mine && !students().includes(mine)) el.appendChild(opt(mine, mine));
     if (id === 'meSel2') el.appendChild(opt('__new', 'Меня нет в списке'));
     el.value = mine;
   }
-  $('listTa').value = (roster[cls] || []).join('\n');
+  if (TEACHER) { $('listTa').value = (roster[cls] || []).join('\n'); return; }
   $('meMsg').textContent = me ? 'Вы вошли как: ' + me.replace(' | ', ', ') : 'Выберите класс и свою фамилию.';
 }
-function setCls(v) { cls = v; put('cls', v); fillSelects(); updatePick(); $('pickName').textContent = '—'; }
+function setCls(v) { cls = v; put(TEACHER ? 't:cls' : 'cls', v); fillSelects(); if (TEACHER) { updatePick(); $('pickName').textContent = '—'; renderJournal(); } }
 function setMe(name) { me = name ? cls + ' | ' + name : ''; put('me', me); $('newBox').hidden = true; fillSelects(); updateScore(); renderTask(); }
 $('clsSel').onchange = e => setCls(e.target.value);
-$('clsSel2').onchange = e => setCls(e.target.value);
-$('meSel').onchange = e => setMe(e.target.value);
-$('meSel2').onchange = e => { if (e.target.value === '__new') { $('newBox').hidden = false; $('newName').focus(); } else setMe(e.target.value); };
-$('newOk').onclick = () => {
+if (!TEACHER) $('clsSel2').onchange = e => setCls(e.target.value);
+if (!TEACHER) $('meSel').onchange = e => setMe(e.target.value);
+if (!TEACHER) $('meSel2').onchange = e => { if (e.target.value === '__new') { $('newBox').hidden = false; $('newName').focus(); } else setMe(e.target.value); };
+if (!TEACHER) $('newOk').onclick = () => {
   const n = $('newName').value.trim().replace(/\s+/g, ' ');
   if (n.split(' ').length < 2) { $('meMsg').textContent = 'Впишите фамилию и имя.'; return; }
   setMe(n);
 };
-$('goRepeat').onclick = () => { if (!me) { $('meMsg').textContent = 'Сначала выберите себя из списка.'; return; } location.hash = 'repeat'; };
-$('listSave').onclick = () => {
+if (!TEACHER) $('goRepeat').onclick = () => { if (!me) { $('meMsg').textContent = 'Сначала выберите себя из списка.'; return; } location.hash = 'repeat'; };
+if (TEACHER) $('listSave').onclick = () => {
   roster[cls] = $('listTa').value.split('\n').map(x => x.trim()).filter(Boolean);
   const own = get('roster', {}); own[cls] = roster[cls]; put('roster', own);
-  pickedAll[cls] = []; put('picked', pickedAll); fillSelects(); updatePick();
+  pickedAll[cls] = []; put('t:picked', pickedAll); fillSelects(); updatePick();
   $('listMsg').textContent = `Сохранено: ${roster[cls].length} уч. в ${cls}`;
 };
-$('listReset').onclick = () => {
+if (TEACHER) $('listReset').onclick = () => {
   const own = get('roster', {}); delete own[cls]; put('roster', own);
   roster[cls] = (ROSTER0[cls] || []).slice(); fillSelects(); updatePick(); $('listMsg').textContent = 'Восстановлен исходный список ' + cls;
 };
-let pickedAll = get('picked', {}); if (Array.isArray(pickedAll) || !pickedAll) pickedAll = {};
+let pickedAll = get('t:picked', {}); if (Array.isArray(pickedAll) || !pickedAll) pickedAll = {};
 const picked = () => (pickedAll[cls] = (pickedAll[cls] || []).filter(n => students().includes(n)));
 function updatePick() {
+  if (!TEACHER) return;
+  $('pickedList').innerHTML = picked().map(n => `<li>${esc(n)}</li>`).join('') || '<li>пока никто</li>';
   const st = students(), left = st.filter(n => !picked().includes(n)).length;
   $('pickLeft').textContent = st.length ? `${cls}: осталось в очереди ${left} из ${st.length}` : 'В этом классе нет списка.';
 }
-$('pickBtn').onclick = () => {
+if (TEACHER) $('pickBtn').onclick = () => {
   const st = students(); if (!st.length) { $('pickName').textContent = 'Нет списка'; return; }
   let pool = st.filter(n => !picked().includes(n));
   if (!pool.length) { pickedAll[cls] = []; pool = st.slice(); }
@@ -309,12 +349,12 @@ $('pickBtn').onclick = () => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let t = 0; const btn = $('pickBtn'); btn.disabled = true;
   const spin = () => {
-    if (reduce || t >= 14) { $('pickName').textContent = win; picked().push(win); put('picked', pickedAll); updatePick(); btn.disabled = false; return; }
+    if (reduce || t >= 14) { $('pickName').textContent = win; picked().push(win); put('t:picked', pickedAll); updatePick(); btn.disabled = false; return; }
     $('pickName').textContent = pool[Math.floor(Math.random() * pool.length)]; t++; setTimeout(spin, 60 + t * 12);
   };
   spin();
 };
-$('pickReset').onclick = () => { pickedAll[cls] = []; put('picked', pickedAll); $('pickName').textContent = '—'; updatePick(); };
+if (TEACHER) $('pickReset').onclick = () => { pickedAll[cls] = []; put('t:picked', pickedAll); $('pickName').textContent = '—'; updatePick(); };
 
 /* ---------- матрица на обложке ---------- */
 const LESSON = [[3,1,4,1],[5,9,2,6],[5,3,5,8],[9,7,9,3]];
@@ -459,7 +499,7 @@ $('exList').innerHTML = EX.map((x, k) => `<div class="card"><h3>${esc(x.t)}</h3>
 <p class="lbl">Трассировка</p>
 <div class="row"><button class="pri" data-st="${k}">Шаг</button><button data-all="${k}">Все шаги</button><button data-rs="${k}">Сначала</button><span class="note" id="exs${k}"></span></div>
 <div class="tscroll${k === 1 ? ' bfam' : ''}"><table id="ext${k}"></table></div></div>`).join('');
-const EXTR = {"ex1": {"h": ["i", "j = i", "a[i][i]", "вывод"], "rows": [["0", "0", "3", "3"], ["1", "1", "9", "3 9"], ["2", "2", "5", "3 9 5"], ["3", "3", "3", "3 9 5 3"]]}, "ex2": {"h": ["i", "j = n − 1 − i", "a[i][j]", "s"], "rows": [["—", "—", "—", "0"], ["0", "3", "1", "0 + 1 = 1"], ["1", "2", "2", "1 + 2 = 3"], ["2", "1", "3", "3 + 3 = 6"], ["3", "0", "9", "6 + 9 = 15"]]}, "ex3": {"h": ["i", "j = n − 1 − i", "a[i][i] = 0", "a[i][j] = 1"], "rows": [["0", "3", "a[0][0]: 3 → 0", "a[0][3]: 1 → 1"], ["1", "2", "a[1][1]: 9 → 0", "a[1][2]: 2 → 1"], ["2", "1", "a[2][2]: 5 → 0", "a[2][1]: 3 → 1"], ["3", "0", "a[3][3]: 3 → 0", "a[3][0]: 9 → 1"]]}, "ex4": {"h": ["i", "j = n − 1 − i", "a[i][i], a[i][j] до", "после обмена"], "rows": [["0", "3", "3, 1", "1, 3"], ["1", "2", "9, 2", "2, 9"], ["2", "1", "5, 3", "3, 5"], ["3", "0", "3, 9", "9, 3"]]}};
+const EXTR = {"ex1": {"h": ["i", "j = i", "a[i][i]", "вывод"], "rows": [[0, 0, 3, "3"], [1, 1, 9, "3 9"], [2, 2, 5, "3 9 5"], [3, 3, 3, "3 9 5 3"]], "res": "3 9 5 3", "grid": "main", "mx": [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]]}, "ex2": {"h": ["i", "j = n − 1 − i", "a[i][j]", "s"], "rows": [["—", "—", "—", "0"], [0, 3, 1, "0 + 1 = 1"], [1, 2, 2, "1 + 2 = 3"], [2, 1, 3, "3 + 3 = 6"], [3, 0, 9, "6 + 9 = 15"]], "res": "Сумма: 15", "grid": "sec", "mx": [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]]}, "ex3": {"h": ["i", "j = n − 1 − i", "a[i][i] = 0", "a[i][j] = 1"], "rows": [[0, 3, "a[0][0]: 3 → 0", "a[0][3]: 1 → 1"], [1, 2, "a[1][1]: 9 → 0", "a[1][2]: 2 → 1"], [2, 1, "a[2][2]: 5 → 0", "a[2][1]: 3 → 1"], [3, 0, "a[3][3]: 3 → 0", "a[3][0]: 9 → 1"]], "res": "0 1 4 1\n5 0 1 6\n5 1 0 8\n1 7 9 0", "grid": "both", "mx": [[0, 1, 4, 1], [5, 0, 1, 6], [5, 1, 0, 8], [1, 7, 9, 0]]}, "ex4": {"h": ["i", "j = n − 1 − i", "a[i][i], a[i][j] до", "после обмена"], "rows": [[0, 3, "3, 1", "1, 3"], [1, 2, "9, 2", "2, 9"], [2, 1, "5, 3", "3, 5"], [3, 0, "3, 9", "9, 3"]], "res": "1 1 4 3\n5 2 9 6\n5 5 3 8\n3 7 9 9", "grid": "both", "mx": [[1, 1, 4, 3], [5, 2, 9, 6], [5, 5, 3, 8], [3, 7, 9, 9]]}};
 const exStep = [0, 0, 0, 0];
 function drawTr(k) {
   const t = EXTR['ex' + (k + 1)], rows = t.rows, n = exStep[k];
@@ -491,7 +531,7 @@ const codeKey = k => 'code:' + (me || '_') + ':' + k;
 function solved() { return get(solvedKey(), {}); }
 function updateScore() {
   const s = solved(), n = Object.keys(s).length;
-  $('scoreTop').textContent = `${me ? me.replace(' | ', ', ') : 'Ученик не выбран'} · ${n} / 10 баллов`;
+  $('scoreTop').textContent = TEACHER ? `Демонстрация на доске · решено ${n} / 10` : `${me ? me.replace(' | ', ', ') : 'Ученик не выбран'} · ${n} / 10 баллов`;
   $('tlist').innerHTML = TASKS.map((t, k) => `<button data-t="${k}" class="${k === cur ? 'cur' : ''} ${s[t.k] ? 'done' : ''}" aria-label="Задача ${t.k}${s[t.k] ? ', решена' : ''}">${t.k}${s[t.k] ? ' ✓' : ''}</button>`).join('');
 }
 $('tlist').onclick = e => { const k = e.target.closest('button')?.dataset.t; if (k !== undefined) { saveCode(); cur = +k; renderTask(); } };
@@ -513,7 +553,7 @@ $('runEx').onclick = async () => {
   $('tRes').innerHTML = `<p class="lbl">Вывод на примере</p><div class="inbox">${esc(r.out + (r.err ? '\n' + r.err : '')) || '(пусто)'}</div>`;
 };
 $('check').onclick = async () => {
-  if (!me) { $('tRes').innerHTML = '<p class="msg bad">Сначала выберите класс и своё имя вверху страницы.</p>'; return; }
+  if (!me && !TEACHER) { $('tRes').innerHTML = '<p class="msg bad">Сначала выберите класс и своё имя вверху страницы.</p>'; return; }
   const t = TASKS[cur], code = $('ed').value; $('check').disabled = true;
   const res = [];
   for (const [name, tc] of [['Пример', t.ex], ['Проверочный тест', t.t2]]) {
@@ -535,20 +575,131 @@ $('refl').innerHTML = REFL.map((t, k) => `<button data-r="${k}">${t}</button>`).
 $('refl').onclick = e => { const k = e.target.dataset.r; if (k !== undefined) { put('refl:' + (me || '_'), +k); renderResult(); } };
 function renderResult() {
   const s = solved(), n = Object.keys(s).length, r = get('refl:' + (me || '_'), null);
-  $('resName').textContent = me ? meName() : 'не выбран';
+  $('resName').textContent = TEACHER ? 'Итог урока' : (me ? meName() : 'не выбран');
   $('resScore').textContent = (me ? me.split(' | ')[0] + ' · ' : '') + `Баллы: ${n} из 10`;
   $('resTable').innerHTML = '<tr><th>Задача</th><th>Уровень</th><th>Статус</th></tr>' + TASKS.map(t => `<tr><td>${t.k}. ${esc(t.title)}</td><td>${t.L}</td><td>${s[t.k] ? 'решена ✓' : '—'}</td></tr>`).join('');
   document.querySelectorAll('#refl button').forEach(b => b.classList.toggle('pri', +b.dataset.r === r));
   $('reflText').textContent = r === null ? 'Выберите свой уровень.' : 'Мой уровень: ' + REFL[r];
 }
-$('copyRes').onclick = async () => {
+if (!TEACHER) $('copyRes').onclick = async () => {
   const s = solved(), r = get('refl:' + (me || '_'), null);
   const txt = `${me ? me.replace(' | ', ', ') : 'Ученик'} · Диагонали 8.2.2.2 · ${Object.keys(s).length}/10 · решены: ${Object.keys(s).sort((a, b) => a - b).join(', ') || 'нет'} · рефлексия: ${r === null ? '—' : REFL[r]}`;
   try { await navigator.clipboard.writeText(txt); $('copyMsg').textContent = 'Скопировано: ' + txt; }
   catch (e) { $('copyMsg').textContent = txt; }
 };
 
-fillSelects(); updatePick(); buildTheory(); renderTask(); route();
+/* ---------- учитель: ход урока, журнал, ответы ---------- */
+const STAGES = [
+  {t:'Организационный момент', m:3, v:'start', d:'Тема, цели, критерии, ожидаемые результаты.'},
+  {t:'Повторение: двумерный массив', m:12, v:'repeat', d:'«Что выведет?», «Найди ошибку», индексы a[i][j].'},
+  {t:'Новая тема', m:20, v:'theory', d:'Определения главной и побочной диагоналей, области, трассировка.'},
+  {t:'Разбор примеров', m:12, v:'examples', d:'4 программы, у каждой трассировочная таблица.'},
+  {t:'Физминутка', m:2, v:'break', d:'«Где стоит элемент?»'},
+  {t:'Практическая работа', m:21, v:'tasks', d:'10 задач уровней A, B, C; ученики решают на своей странице.'},
+  {t:'Проверка', m:5, v:'journal', d:'Ученики копируют результат, учитель вставляет строки в журнал.'},
+  {t:'Рефлексия и домашнее задание', m:5, v:'result', d:'Самооценка, задание на дом.'}
+];
+const T0 = () => ({stage: 0, run: false, startedAt: 0, acc: [0,0,0,0,0,0,0,0]});
+let T = get('t:timer', T0()); if (!T || !Array.isArray(T.acc) || T.acc.length !== 8) T = T0();
+const used = k => T.acc[k] + (T.run && k === T.stage ? Date.now() - T.startedAt : 0);
+const mmss = ms => { const neg = ms < 0, s = Math.floor(Math.abs(ms) / 1000); return (neg ? '−' : '') + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+function pause() { if (T.run) { T.acc[T.stage] += Date.now() - T.startedAt; T.run = false; } }
+function goStage(k) { const was = T.run; pause(); T.stage = k; if (was) { T.run = true; T.startedAt = Date.now(); } put('t:timer', T); tick(); }
+function clockOnly() {
+  const st = STAGES[T.stage], left = st.m * 60000 - used(T.stage);
+  $('stLeft').textContent = mmss(left); $('stLeft').classList.toggle('over', left < 0);
+  $('stInfo').textContent = left < 0 ? 'Время этапа вышло. ' + st.d : st.d;
+  $('total').textContent = mmss(T.acc.reduce((a, _, k) => a + used(k), 0));
+}
+function tick() {
+  const st = STAGES[T.stage];
+  $('stName').textContent = `Этап ${T.stage + 1} из 8 · ${st.t}`;
+  $('tStart').textContent = T.run ? 'Пауза' : 'Старт';
+  clockOnly();
+  const name = v => VIEWS.find(x => x[0] === v)[1];
+  $('stages').innerHTML = STAGES.map((s, k) => {
+    const pct = Math.min(100, used(k) / (s.m * 600));
+    return `<div class="st ${k === T.stage ? 'cur' : (k < T.stage ? 'done' : '')}" data-k="${k}" role="button" tabindex="0">
+<b>${k + 1}</b><span><b>${esc(s.t)}</b> · <a href="#${s.v}">${esc(name(s.v))}</a></span><span>${s.m} мин</span><span class="bar"><i style="width:${pct}%"></i></span></div>`;
+  }).join('');
+}
+
+let J = get('t:journal', {}); if (!J || typeof J !== 'object') J = {};
+const RE = /^\s*(\S+?),\s*(.+?)\s*·\s*Диагонали 8\.2\.2\.2\s*·\s*(\d+)\s*\/\s*10\s*·\s*решены:\s*([^·]*?)\s*·\s*рефлексия:\s*(.*?)\s*$/;
+const lvl = s => s >= 9 ? 'высокий' : s >= 6 ? 'средний' : 'базовый';
+function jrows() {
+  const j = J[cls] || {}, names = students();
+  Object.keys(j).forEach(n => { if (!names.includes(n)) names.push(n); });
+  return names.map(n => ({n, r: j[n] || null, extra: !students().includes(n)}));
+}
+function renderJournal() {
+  if (!TEACHER) return;
+  const R = jrows(), got = R.filter(x => x.r), n = got.length, total = students().length;
+  $('jTitle').textContent = `${cls} · сдали ${n} из ${total}`;
+  const sc = got.map(x => x.r.tasks.length), avg = n ? (sc.reduce((a, b) => a + b, 0) / n).toFixed(1) : '—';
+  $('kpis').innerHTML = [['Сдали результат', `${n} / ${total}`], ['Средний балл', avg], ['10 из 10', sc.filter(s => s === 10).length], ['Не сдали', total - got.filter(x => !x.extra).length]]
+    .map(([t, v]) => `<div class="kpi"><span class="note">${t}</span><b>${esc(v)}</b></div>`).join('');
+  $('jTable').innerHTML = `<tr><th>Ученик</th>${TASKS.map(t => `<th class="c">${t.k}</th>`).join('')}<th class="c">Балл</th><th>Уровень</th><th>Рефлексия</th></tr>` +
+    R.map(({n, r, extra}) => r
+      ? `<tr><td>${esc(n)}${extra ? ' <span class="note">(нет в списке)</span>' : ''}</td>${TASKS.map(t => r.tasks.includes(t.k) ? '<td class="c yes">✓</td>' : '<td class="c">·</td>').join('')}<td class="c"><b>${r.tasks.length}</b></td><td>${lvl(r.tasks.length)}</td><td>${esc(r.refl || '—')}</td></tr>`
+      : `<tr class="none"><td>${esc(n)}</td><td colspan="${TASKS.length + 3}">нет результата</td></tr>`).join('');
+  $('taskBars').innerHTML = TASKS.map(t => { const c = got.filter(x => x.r.tasks.includes(t.k)).length, p = n ? Math.round(c / n * 100) : 0;
+    return `<div class="br"><span>${t.k}. ${esc(t.title)}</span><span class="t"><i style="width:${p}%"></i></span><span>${c} · ${p}%</span></div>`; }).join('');
+  $('lvlBars').innerHTML = ['высокий', 'средний', 'базовый'].map(L => { const c = sc.filter(s => lvl(s) === L).length, p = n ? Math.round(c / n * 100) : 0;
+    return `<div class="br"><span>${L}</span><span class="t"><i style="width:${p}%"></i></span><span>${c}</span></div>`; }).join('');
+}
+
+if (TEACHER) {
+  $('tStart').onclick = () => { if (T.run) pause(); else { T.run = true; T.startedAt = Date.now(); } put('t:timer', T); tick(); };
+  $('tNext').onclick = () => goStage(Math.min(T.stage + 1, STAGES.length - 1));
+  $('tReset').onclick = () => { T = T0(); put('t:timer', T); tick(); };
+  $('tOpen').onclick = () => { location.hash = STAGES[T.stage].v; };
+  $('stages').onclick = e => { if (e.target.closest('a')) return; const b = e.target.closest('.st'); if (b) goStage(+b.dataset.k); };
+  $('stages').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } };
+  setInterval(() => { if (T.run) clockOnly(); }, 500);
+  setInterval(() => { if (T.run) tick(); }, 5000);
+
+  $('addRes').onclick = () => {
+    let ok = 0, bad = 0; const other = new Set();
+    for (const line of $('paste').value.split('\n')) {
+      if (!line.trim()) continue;
+      const m = line.match(RE); if (!m) { bad++; continue; }
+      const [, c, name, , list, refl] = m;
+      const tasks = list === 'нет' ? [] : list.split(',').map(x => +x.trim()).filter(x => x >= 1 && x <= 10);
+      (J[c] = J[c] || {})[name] = {tasks: [...new Set(tasks)].sort((a, b) => a - b), refl: refl === '—' ? '' : refl, at: new Date().toLocaleString('ru-RU')};
+      ok++; if (c !== cls) other.add(c);
+    }
+    put('t:journal', J);
+    $('jMsg').className = 'msg ' + (bad ? 'bad' : 'ok');
+    $('jMsg').textContent = `Добавлено: ${ok}` + (bad ? ` · не распознано строк: ${bad} (нужна строка целиком, как её копирует ученик)` : '') + (other.size ? ` · есть записи других классов: ${[...other].join(', ')} — выберите класс вверху` : '');
+    if (ok) $('paste').value = '';
+    renderJournal();
+  };
+  $('clearCls').onclick = () => {
+    const b = $('clearCls');
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Точно очистить ' + cls + '?'; return; }
+    delete J[cls]; put('t:journal', J); b.dataset.sure = ''; b.textContent = 'Очистить журнал класса'; renderJournal();
+  };
+  $('copyTsv').onclick = async () => {
+    const head = ['Ученик', ...TASKS.map(t => 'З' + t.k), 'Балл', 'Уровень', 'Рефлексия'].join('\t');
+    const body = jrows().map(({n, r}) => r ? [n, ...TASKS.map(t => r.tasks.includes(t.k) ? 1 : 0), r.tasks.length, lvl(r.tasks.length), r.refl || ''].join('\t') : [n, ...TASKS.map(() => ''), '', 'нет результата', ''].join('\t')).join('\n');
+    try { await navigator.clipboard.writeText(head + '\n' + body); $('jMsg').className = 'msg ok'; $('jMsg').textContent = 'Таблица скопирована: вставьте её в Excel или Google Таблицы.'; }
+    catch (e) { $('paste').value = head + '\n' + body; $('jMsg').className = 'msg bad'; $('jMsg').textContent = 'Браузер не дал скопировать: таблица в поле выше, скопируйте её вручную.'; }
+  };
+
+  const LVK = {A:'Уровень A', B:'Уровень B', C:'Уровень C'};
+  $('keys').innerHTML = TASKS.map(t => `<details class="task"><summary><span class="lv">${LVK[t.L]}</span> Задача ${t.k}. ${esc(t.title)}</summary>
+<div style="display:flex;flex-direction:column;gap:12px"><p>${esc(t.cond)}</p><pre>${esc(t.sol)}</pre>
+<div class="io"><div><p>Пример · ввод</p>${esc(t.ex.i.trim())}</div><div><p>Пример · вывод</p>${esc(t.ex.o.trim())}</div>
+<div><p>Проверочный тест · ввод</p>${esc(t.t2.i.trim())}</div><div><p>Проверочный тест · вывод</p>${esc(t.t2.o.trim())}</div></div></div></details>`).join('');
+  const DESC = ['выводит элементы главной диагонали (a[i][i])','выводит элементы побочной диагонали (a[i][n − 1 − i])','находит сумму элементов главной диагонали','находит максимум побочной диагонали с учётом отрицательных чисел','изменяет элементы главной диагонали и выводит матрицу','сравнивает суммы двух диагоналей и выводит ответ по условию','считает элементы обеих диагоналей, пересечение — один раз','меняет местами элементы главной и побочной диагоналей','заполняет матрицу по условиям i == j и i + j == n − 1','использует сразу два условия: i < j и i + j < n − 1'];
+  $('descr').innerHTML = '<tr><th>Задача</th><th>Обучающийся</th><th class="c">Балл</th></tr>' + TASKS.map((t, k) => `<tr><td>${t.k} (${t.L})</td><td style="white-space:normal">${esc(DESC[k])}</td><td class="c">1</td></tr>`).join('') + '<tr><td><b>Всего</b></td><td></td><td class="c"><b>10</b></td></tr>';
+
+  $('calls').innerHTML = ['a[1][1]','a[0][4]','a[2][2]','a[1][3]','a[3][0]','a[4][4]','a[3][1]','a[2][4]'].map(x => `<span>${x}</span>`).join('');
+  $('solBtn').onclick = () => { $('ed').value = TASKS[cur].sol; saveCode(); $('tRes').innerHTML = '<p class="msg info">Вставлено эталонное решение. Нажмите «Проверить».</p>'; };
+}
+
+fillSelects(); updatePick(); buildTheory(); renderTask(); if (TEACHER) { tick(); renderJournal(); } route();
 }
 </script>
 </body>
