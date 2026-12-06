@@ -31,7 +31,7 @@ select,input[type=text]{min-height:44px;font-size:16px;border:2px solid var(--li
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
 .hd{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;padding:10px max(4vw,16px);max-width:1240px;margin:auto}
 .brand{font-weight:700;font-size:18px}@media(max-width:1340px){.brand{display:none}}[hidden]{display:none!important}
-nav{display:flex;gap:6px;overflow-x:auto;flex:1}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
 nav a{flex:none;padding:10px 9px;font-size:15px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
 nav a.on{background:var(--ink);color:var(--paper)}
 .me{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.me select{max-width:220px}
@@ -131,7 +131,8 @@ details.task summary{gap:10px}
 #rTable td:first-child{font-weight:700}
 details.task pre{margin:0;background:var(--ink);color:#E6EBF3;border-radius:12px;padding:14px 16px;overflow-x:auto;font:14px/1.55 'Roboto Mono',monospace}
 .lv{font-size:13px;font-weight:600;color:var(--or)}
-.lang{display:flex;gap:4px}.lang button{min-height:36px;padding:0 10px;font-size:14px}.lang button.on{background:var(--ink);color:var(--paper)}@media(max-width:760px){nav{order:3;flex-basis:100%}}
+.lang{display:flex;gap:4px}.lang button{min-height:36px;padding:0 10px;font-size:14px}.lang button.on{background:var(--ink);color:var(--paper)}@media(max-width:760px){nav{order:3;flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);font-weight:600;color:var(--ink);text-decoration:none}.lnk.pri{background:var(--ink);color:var(--paper)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -510,9 +511,11 @@ $('refl').innerHTML = REFL.map((t, k) => `<button data-r="${k}">${t}</button>`).
 $('refl').onclick = e => { const k = e.target.dataset.r; if (k !== undefined) { put('refl:' + (me || '_'), +k); send('refl', REFL[+k]); renderResult(); } };
 function renderResult() {
   const s = solved(), n = Object.keys(s).length, r = get('refl:' + (me || '_'), null);
-  $('resName').textContent = TEACHER ? 'Итог урока' : (me ? meName() : 'не выбран');
+  if (TEACHER) renderJournal(); else {
+  $('resName').textContent = me ? meName() : 'не выбран';
   $('resScore').textContent = (me ? me.split(' | ')[0] + ' · ' : '') + `Баллы: ${n} из 10`;
   $('resTable').innerHTML = '<tr><th>Задача</th><th>Уровень</th><th>Статус</th></tr>' + TASKS.map(t => `<tr><td>${t.k}. ${esc(t.title)}</td><td>${t.L}</td><td>${s[t.k] ? 'решена ✓' : '—'}</td></tr>`).join('');
+  }
   document.querySelectorAll('#refl button').forEach(b => b.classList.toggle('pri', +b.dataset.r === r));
   $('reflText').textContent = r === null ? 'Выберите свой уровень.' : 'Мой уровень: ' + REFL[r];
 }
@@ -592,7 +595,8 @@ function renderRating() {
   const sorted = R.slice().sort((a, b) => sc(b) - sc(a) || a.n.localeCompare(b.n, 'kk'));
   let place = 0, prev = null;
   $('rTitle').textContent = cls;
-  $('rTable').innerHTML = '<tr><th class="c">Место</th><th>Ученик</th><th class="c">Балл</th><th>Задачи</th></tr>' + sorted.map(x => {
+  $('r2Title').textContent = `${cls} · ${R.filter(x => x.r).length} / ${total}`;
+  $('rTable').innerHTML = $('rTable2').innerHTML = '<tr><th class="c">Место</th><th>Ученик</th><th class="c">Балл</th><th>Задачи</th></tr>' + sorted.map(x => {
     const s = sc(x); if (s !== prev) { place++; prev = s; }
     const pl = s < 0 ? '—' : (place <= 3 && s > 0 ? MED[place - 1] + ' ' : '') + place;
     return `<tr class="${s < 0 ? 'none' : ''}"><td class="c">${pl}</td><td>${esc(x.n)}</td><td class="c"><b>${s < 0 ? '—' : s}</b></td><td><span class="dots">${TASKS.map(t => `<i class="${x.r && x.r.tasks.includes(t.k) ? 'y' : ''}" title="${t.k}"></i>`).join('')}</span></td></tr>`;
@@ -1052,9 +1056,11 @@ $('refl').innerHTML = REFL.map((t, k) => `<button data-r="${k}">${t}</button>`).
 $('refl').onclick = e => { const k = e.target.dataset.r; if (k !== undefined) { put('refl:' + (me || '_'), +k); send('refl', REFL[+k]); renderResult(); } };
 function renderResult() {
   const s = solved(), n = Object.keys(s).length, r = get('refl:' + (me || '_'), null);
-  $('resName').textContent = TEACHER ? 'Сабақ қорытындысы' : (me ? meName() : 'таңдалмаған');
+  if (TEACHER) renderJournal(); else {
+  $('resName').textContent = me ? meName() : 'таңдалмаған';
   $('resScore').textContent = (me ? me.split(' | ')[0] + ' · ' : '') + `Ұпай: ${n} / 10`;
   $('resTable').innerHTML = '<tr><th>Есеп</th><th>Деңгей</th><th>Күйі</th></tr>' + TASKS.map(t => `<tr><td>${t.k}. ${esc(t.title)}</td><td>${t.L}</td><td>${s[t.k] ? 'шығарылды ✓' : '—'}</td></tr>`).join('');
+  }
   document.querySelectorAll('#refl button').forEach(b => b.classList.toggle('pri', +b.dataset.r === r));
   $('reflText').textContent = r === null ? 'Өз деңгейіңізді таңдаңыз.' : 'Менің деңгейім: ' + REFL[r];
 }
@@ -1134,7 +1140,8 @@ function renderRating() {
   const sorted = R.slice().sort((a, b) => sc(b) - sc(a) || a.n.localeCompare(b.n, 'kk'));
   let place = 0, prev = null;
   $('rTitle').textContent = cls;
-  $('rTable').innerHTML = '<tr><th class="c">Орын</th><th>Оқушы</th><th class="c">Ұпай</th><th>Есептер</th></tr>' + sorted.map(x => {
+  $('r2Title').textContent = `${cls} · ${R.filter(x => x.r).length} / ${total}`;
+  $('rTable').innerHTML = $('rTable2').innerHTML = '<tr><th class="c">Орын</th><th>Оқушы</th><th class="c">Ұпай</th><th>Есептер</th></tr>' + sorted.map(x => {
     const s = sc(x); if (s !== prev) { place++; prev = s; }
     const pl = s < 0 ? '—' : (place <= 3 && s > 0 ? MED[place - 1] + ' ' : '') + place;
     return `<tr class="${s < 0 ? 'none' : ''}"><td class="c">${pl}</td><td>${esc(x.n)}</td><td class="c"><b>${s < 0 ? '—' : s}</b></td><td><span class="dots">${TASKS.map(t => `<i class="${x.r && x.r.tasks.includes(t.k) ? 'y' : ''}" title="${t.k}"></i>`).join('')}</span></td></tr>`;
