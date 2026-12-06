@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Диагонали: страница учителя</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Roboto+Mono:wght@400;700&display=swap">
+<style>
+/* VOICE: рабочий пульт учителя на уроке — чётко, крупно, без лишнего.
+   IDEA: классный журнал в клетку рядом с секундомером урока.
+   PICTURE: большой таймер этапа и полоса хода урока; ниже журнал результатов класса.
+   COLOUR and TYPE: тот же светлый лист, что у учеников: #F6F4EE, чернила #15203A, оранжевый #A84A16, синий #2457C5; Rubik + Roboto Mono.
+   LAYOUT: шапка с классом и разделами; разделы по #якорю; на телефоне — одна колонка. */
+:root{color-scheme:light;--bg:#F6F4EE;--paper:#FBFBF8;--ink:#15203A;--soft:#4A5568;--line:#D9DEE7;--or:#A84A16;--orl:#F6E3D6;--bl:#2457C5;--bll:#DCE6FA;--ok:#1F7A4D;--okl:#DDF0E5;--bad:#B42318;--badl:#FBE4E1;--grid:#E6E2D6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(24px,3vw,32px);font-weight:600}h3{font-size:19px;font-weight:600}
+p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);font-weight:600;cursor:pointer}
+button.pri{background:var(--ink);color:var(--paper)}
+button.or{background:var(--or);border-color:var(--or);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+select{min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:#fff;padding:0 12px}
+textarea{width:100%;min-height:150px;border:2px solid var(--line);border-radius:12px;padding:12px;font:15px/1.5 'Roboto Mono',monospace;background:#fff;resize:vertical}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.hd{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;padding:10px max(4vw,16px);max-width:1240px;margin:auto}
+.brand{font-weight:700;font-size:18px}
+nav{display:flex;gap:6px;overflow-x:auto;flex:1}
+nav a{flex:none;padding:10px 14px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a.on{background:var(--ink);color:var(--paper)}
+main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 64px}
+section.view{display:none;flex-direction:column;gap:22px}
+section.view.on{display:flex}
+.lead{font-size:17px;color:var(--soft);max-width:72ch}
+.note{font-size:14px;color:var(--soft)}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:880px){.two{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lbl{font-size:13px;font-weight:600;color:var(--bl);text-transform:uppercase;letter-spacing:.04em}
+.clock{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;padding:24px;border-radius:20px;border:2px solid var(--line);background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+@media(max-width:700px){.clock{grid-template-columns:minmax(0,1fr)}}
+.big{font:700 clamp(56px,10vw,104px)/1 'Roboto Mono',monospace;font-variant-numeric:tabular-nums}
+.big.over{color:var(--bad)}
+.stages{display:flex;flex-direction:column;gap:8px}
+.st{display:grid;grid-template-columns:34px minmax(0,1fr) 70px 110px;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;text-align:left;font-weight:400;min-height:52px}
+.st.cur{border-color:var(--or);background:var(--orl)}
+.st.done{opacity:.6}
+.st b{font-weight:600}
+.st .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.st .bar i{display:block;height:100%;background:var(--or)}
+@media(max-width:600px){.st{grid-template-columns:28px minmax(0,1fr) 60px}.st .bar{display:none}}
+.pick{font-size:clamp(34px,6vw,60px);font-weight:700;line-height:1.1;min-height:1.2em}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--ink);color:var(--paper);font-weight:600;position:sticky;top:0}
+td.c,th.c{text-align:center}
+td.yes{background:var(--okl);color:var(--ok);font-weight:700}
+tr.none td{color:var(--soft)}
+.scroll{overflow-x:auto;border:2px solid var(--line);border-radius:12px;background:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:32px;line-height:1.1}
+.bars{display:flex;flex-direction:column;gap:6px}
+.br{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:14px}
+.br .t{height:16px;background:var(--line);border-radius:4px;overflow:hidden}
+.br .t i{display:block;height:100%;background:var(--bl)}
+.br span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.br{grid-template-columns:90px minmax(0,1fr) 56px}}
+.msg{padding:10px 14px;border-radius:10px;font-weight:500}
+.msg.ok{background:var(--okl);color:var(--ok)}.msg.bad{background:var(--badl);color:var(--bad)}
+pre{margin:0;background:var(--ink);color:#E6EBF3;border-radius:12px;padding:14px 16px;overflow-x:auto;font:14px/1.55 'Roboto Mono',monospace}
+.io{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:800px){.io{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.io div{background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 10px;font:13px/1.45 'Roboto Mono',monospace;white-space:pre;overflow-x:auto}
+.io p{font:600 12px Rubik,sans-serif;color:var(--bl);margin-bottom:4px;white-space:normal}
+details.task{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:4px 18px}
+details.task[open]{padding-bottom:16px}
+details.task summary{cursor:pointer;min-height:50px;display:flex;align-items:center;gap:10px;font-weight:600}
+.lv{font-size:13px;font-weight:600;color:var(--or)}
+a{color:var(--bl)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hd">
+<div class="brand">Учитель · Диагонали 8.2.2.2</div>
+<nav id="nav"></nav>
+<select id="clsSel" aria-label="Класс"></select>
+</div></header>
+<main>
+
+<section class="view" id="v-lesson">
+<div class="clock">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p class="lbl" id="stName">Этап</p>
+<div class="big" id="stLeft" aria-live="off">00:00</div>
+<p class="lead" id="stInfo"></p>
+<div class="row"><button class="pri" id="tStart">Старт</button><button id="tNext">Следующий этап</button><button id="tReset">Сбросить</button></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start">
+<p class="note">Прошло с начала урока</p><p class="big" style="font-size:44px" id="total">00:00</p><p class="note">из 80:00</p>
+</div>
+</div>
+<div class="stages" id="stages"></div>
+<div class="card">
+<h3>Ссылки на урок</h3>
+<p><a href="https://claude.ai/artifact/AL4YhxtGdATVPwvCFAuxje">Презентация (39 слайдов)</a> · <a href="https://claude.ai/artifact/MX1vJNnWvVaJPNMwgPnteX">Веб-ресурс для учеников</a></p>
+<p class="note">Нажмите на номер слайдов в этапе, чтобы открыть презентацию на нужном слайде.</p>
+</div>
+</section>
+
+<section class="view" id="v-pick">
+<div class="two">
+<div class="card">
+<h2>Кто отвечает?</h2>
+<p class="pick" id="pickName" aria-live="polite">—</p>
+<div class="row"><button class="or" id="pickBtn">Выбрать ученика</button><button id="pickReset">Новая очередь</button></div>
+<p class="note" id="pickLeft"></p>
+</div>
+<div class="card">
+<h3>Уже отвечали</h3>
+<ol id="pickedList" class="note"></ol>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-journal">
+<h2>Журнал результатов</h2>
+<p class="lead">Ученики нажимают «Скопировать результат для учителя» и присылают строку (в чат класса или в общий документ). Вставьте сюда одну или сразу много строк: журнал разберёт их и разложит по классам.</p>
+<div class="card">
+<label class="lbl" for="paste">Строки результатов</label>
+<textarea id="paste" placeholder="8E, Фамилия Имя · Диагонали 8.2.2.2 · 7/10 · решены: 1, 2, 3, 4, 5, 6, 7 · рефлексия: Пишу с подсказкой"></textarea>
+<div class="row"><button class="pri" id="addRes">Добавить в журнал</button><button id="copyTsv">Копировать таблицу для Excel</button><button id="clearCls">Очистить журнал класса</button></div>
+<p id="jMsg"></p>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="two">
+<div class="card"><h3 id="jTitle">Класс</h3><div class="scroll"><table id="jTable"></table></div></div>
+<div class="card"><h3>Сколько учеников решили каждую задачу</h3><div class="bars" id="taskBars"></div>
+<h3>Уровни по баллам</h3><div class="bars" id="lvlBars"></div>
+<p class="note">9–10 баллов — высокий, 6–8 — средний, 0–5 — базовый.</p></div>
+</div>
+</section>
+
+<section class="view" id="v-keys">
+<h2>Ответы и эталонные решения</h2>
+<p class="lead">Только для учителя. Проверочный тест скрыт от учеников: веб-ресурс проверяет на нём решения сам.</p>
+<div class="card">
+<h3>Повторение: ответы</h3>
+<ol>
+<li><code>4 2 3</code> — a[1][0], число строк, число столбцов.</li>
+<li><code>15</code> — сумма первого столбца 2 + 5 + 8.</li>
+<li><code>3 6 9</code> — последний столбец.</li>
+<li>IndexError — строки с индексом 2 нет.</li>
+<li><code>9</code> — максимум матрицы.</li>
+<li><code>for row in a: print(*row)</code></li>
+</ol>
+</div>
+<div id="keys" style="display:flex;flex-direction:column;gap:10px"></div>
+<div class="card">
+<h3>Дескрипторы (1 балл за задачу)</h3>
+<p class="note">Балл ставится, если программа выдаёт верный вывод на примере и на проверочном тесте.</p>
+<div class="scroll"><table id="descr"></table></div>
+</div>
+</section>
+</main>
+<script>
+{
+const TASKS = [{"k": 1, "L": "A", "title": "Главная диагональ", "cond": "Дана квадратная матрица размером n × n. Выведите элементы её главной диагонали сверху вниз.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Элементы главной диагонали в одну строку через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "2 5 4 5 "}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "4 8 9 "}, "sol": "n = int(input())\na = [list(map(int, input().split())) for i in range(n)]\nfor i in range(n):\n    print(a[i][i], end=' ')\n"}, {"k": 2, "L": "A", "title": "Побочная диагональ", "cond": "Дана квадратная матрица размером n × n. Выведите элементы её побочной диагонали, начиная с первой строки.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Элементы побочной диагонали в одну строку через пробел.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "6 8 5 "}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8 9 0 1 "}, "sol": "n = int(input())\na = [list(map(int, input().split())) for i in range(n)]\nfor i in range(n):\n    print(a[i][n - 1 - i], end=' ')\n"}, {"k": 3, "L": "A", "title": "Сумма главной диагонали", "cond": "Дана квадратная матрица размером n × n. Найдите сумму элементов её главной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — сумма.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "16\n"}, "t2": {"i": "3\n-1 5 2\n7 -3 0\n4 6 10\n", "o": "6\n"}, "sol": "n = int(input())\na = [list(map(int, input().split())) for i in range(n)]\ns = 0\nfor i in range(n):\n    s += a[i][i]\nprint(s)\n"}, {"k": 4, "L": "A", "title": "Максимум побочной диагонали", "cond": "Дана квадратная матрица размером n × n. Найдите наибольший элемент побочной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — максимум. Помните: элементы могут быть отрицательными.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "8\n"}, "t2": {"i": "4\n-5 1 2 -7\n3 4 -2 6\n9 -1 0 8\n-4 5 3 2\n", "o": "-1\n"}, "sol": "n = int(input())\na = [list(map(int, input().split())) for i in range(n)]\nm = a[0][n - 1]\nfor i in range(n):\n    if a[i][n - 1 - i] > m:\n        m = a[i][n - 1 - i]\nprint(m)\n"}, {"k": 5, "L": "B", "title": "Обнуление главной диагонали", "cond": "Дана квадратная матрица размером n × n. Замените все элементы главной диагонали нулями.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Полученная матрица: n строк, в каждой n чисел через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "0 7 1 8\n3 0 9 4\n6 0 0 2\n1 3 7 0\n"}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "0 1 6\n2 0 3\n5 7 0\n"}, "sol": "n = int(input())\na = [list(map(int, input().split())) for i in range(n)]\nfor i in range(n):\n    a[i][i] = 0\nfor row in a:\n    print(*row)\n"}, {"k": 6, "L": "B", "title": "Какая диагональ тяжелее?", "cond": "Дана квадратная матрица размером n × n. Сравните сумму главной диагонали с суммой побочной.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "MAIN, если больше сумма главной; SECONDARY, если больше сумма побочной; EQUAL, если суммы равны.", "ex": {"i": "3\n1 2 3\n4 5 6\n9 8 7\n", "o": "SECONDARY\n"}, "t2": {"i": "4\n1 0 0 2\n0 3 4 0\n0 5 6 0\n7 0 0 8\n", "o": "EQUAL\n"}, "sol": "n = int(input())\na = [list(map(int, input().split())) for i in range(n)]\ns1 = 0\ns2 = 0\nfor i in range(n):\n    s1 += a[i][i]\n    s2 += a[i][n - 1 - i]\nif s1 > s2:\n    print('MAIN')\nelif s2 > s1:\n    print('SECONDARY')\nelse:\n    print('EQUAL')\n"}, {"k": 7, "L": "B", "title": "Чётные на диагоналях", "cond": "Дана квадратная матрица размером n × n. Сколько чётных чисел стоит на главной или побочной диагонали? Элемент на пересечении диагоналей считается один раз.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — количество.", "ex": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "3\n"}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "4\n"}, "sol": "n = int(input())\na = [list(map(int, input().split())) for i in range(n)]\nk = 0\nfor i in range(n):\n    for j in range(n):\n        if (i == j or i + j == n - 1) and a[i][j] % 2 == 0:\n            k += 1\nprint(k)\n"}, {"k": 8, "L": "C", "title": "Обмен диагоналей", "cond": "Дана квадратная матрица размером n × n. В каждой строке поменяйте местами элемент главной диагонали и элемент побочной.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Полученная матрица: n строк по n чисел через пробел.", "ex": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8 7 1 2\n3 9 5 4\n6 4 0 2\n5 3 7 1\n"}, "t2": {"i": "3\n4 1 6\n2 8 3\n5 7 9\n", "o": "6 1 4\n2 8 3\n9 7 5\n"}, "sol": "n = int(input())\na = [list(map(int, input().split())) for i in range(n)]\nfor i in range(n):\n    j = n - 1 - i\n    a[i][i], a[i][j] = a[i][j], a[i][i]\nfor row in a:\n    print(*row)\n"}, {"k": 9, "L": "C", "title": "Узор из диагоналей", "cond": "Постройте матрицу n × n: на главной диагонали — 1, на побочной — 2, на их пересечении — 3, остальные элементы — 0.", "inp": "Одно целое число n (2 ≤ n ≤ 10).", "out": "Матрица: n строк по n чисел через пробел.", "ex": {"i": "5\n", "o": "1 0 0 0 2\n0 1 0 2 0\n0 0 3 0 0\n0 2 0 1 0\n2 0 0 0 1\n"}, "t2": {"i": "4\n", "o": "1 0 0 2\n0 1 2 0\n0 2 1 0\n2 0 0 1\n"}, "sol": "n = int(input())\na = [[0] * n for i in range(n)]\nfor i in range(n):\n    for j in range(n):\n        if i == j and i + j == n - 1:\n            a[i][j] = 3\n        elif i == j:\n            a[i][j] = 1\n        elif i + j == n - 1:\n            a[i][j] = 2\nfor row in a:\n    print(*row)\n"}, {"k": 10, "L": "C", "title": "Верхний треугольник", "cond": "Дана квадратная матрица размером n × n. Найдите сумму элементов, которые лежат одновременно выше главной и выше побочной диагонали.", "inp": "В первой строке — целое число n (2 ≤ n ≤ 10). В каждой из следующих n строк — n целых чисел через пробел, по модулю не больше 100.", "out": "Одно целое число — сумма.", "ex": {"i": "5\n1 2 3 4 5\n6 7 8 9 10\n11 12 13 14 15\n16 17 18 19 20\n21 22 23 24 25\n", "o": "17\n"}, "t2": {"i": "4\n2 7 1 8\n3 5 9 4\n6 0 4 2\n1 3 7 5\n", "o": "8\n"}, "sol": "n = int(input())\na = [list(map(int, input().split())) for i in range(n)]\ns = 0\nfor i in range(n):\n    for j in range(n):\n        if i \u003c j and i + j \u003c n - 1:\n            s += a[i][j]\nprint(s)\n"}];
+const ROSTER = {"8A": []};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const DECK = 'https://claude.ai/artifact/AL4YhxtGdATVPwvCFAuxje#slide-';
+
+/* навигация */
+const VIEWS = [['lesson','Ход урока'],['pick','Кто отвечает?'],['journal','Журнал'],['keys','Ответы']];
+$('nav').innerHTML = VIEWS.map(([id, t]) => `<a href="#${id}" data-v="${id}">${t}</a>`).join('');
+function route() {
+  const v = (location.hash || '#lesson').slice(1), ok = VIEWS.some(x => x[0] === v) ? v : 'lesson';
+  document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + ok));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === ok));
+}
+addEventListener('hashchange', route);
+
+/* класс */
+const classes = Object.keys(ROSTER).sort();
+let cls = get('t:cls', classes[0]); if (!ROSTER[cls]) cls = classes[0];
+const roster = () => (ROSTER[cls] || []).slice().sort((a, b) => a.localeCompare(b, 'kk'));
+$('clsSel').innerHTML = classes.map(c => `<option>${esc(c)}</option>`).join('');
+$('clsSel').value = cls;
+$('clsSel').onchange = e => { cls = e.target.value; put('t:cls', cls); renderPick(); renderJournal(); };
+
+/* ход урока и таймер */
+const STAGES = [
+  {t:'Организационный момент', m:3, s:[1,3], d:'Тема, цели, ожидаемые результаты.'},
+  {t:'Повторение: двумерный массив', m:12, s:[4,6], d:'«Что выведет?», «Найди ошибку», индексы a[i][j].'},
+  {t:'Новая тема', m:20, s:[7,16], d:'Главная и побочная диагонали, области, трассировка.'},
+  {t:'Разбор примеров', m:12, s:[17,24], d:'4 программы, у каждой трассировочная таблица.'},
+  {t:'Физминутка', m:2, s:[25,25], d:'«Где стоит элемент?»'},
+  {t:'Практическая работа', m:21, s:[26,36], d:'10 задач на веб-ресурсе, уровни A, B, C.'},
+  {t:'Проверка', m:5, s:[37,37], d:'Дескрипторы, взаимооценивание, сбор результатов в журнал.'},
+  {t:'Рефлексия и домашнее задание', m:5, s:[38,39], d:'Самооценка, задание на дом.'}
+];
+let T = get('t:timer', {stage: 0, run: false, startedAt: 0, acc: [0,0,0,0,0,0,0,0]});
+if (!Array.isArray(T.acc) || T.acc.length !== 8) T = {stage: 0, run: false, startedAt: 0, acc: [0,0,0,0,0,0,0,0]};
+const used = k => T.acc[k] + (T.run && k === T.stage ? Date.now() - T.startedAt : 0);
+const mmss = ms => { const neg = ms < 0, s = Math.floor(Math.abs(ms) / 1000); return (neg ? '−' : '') + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+function pause() { if (T.run) { T.acc[T.stage] += Date.now() - T.startedAt; T.run = false; } }
+$('tStart').onclick = () => { if (T.run) pause(); else { T.run = true; T.startedAt = Date.now(); } put('t:timer', T); tick(); };
+$('tNext').onclick = () => { const was = T.run; pause(); if (T.stage < STAGES.length - 1) T.stage++; if (was) { T.run = true; T.startedAt = Date.now(); } put('t:timer', T); tick(); };
+$('tReset').onclick = () => { T = {stage: 0, run: false, startedAt: 0, acc: [0,0,0,0,0,0,0,0]}; put('t:timer', T); tick(); };
+$('stages').onclick = e => {
+  if (e.target.closest('a')) return;
+  const b = e.target.closest('.st'); if (!b) return;
+  const was = T.run; pause(); T.stage = +b.dataset.k; if (was) { T.run = true; T.startedAt = Date.now(); } put('t:timer', T); tick();
+};
+$('stages').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } };
+function tick() {
+  const st = STAGES[T.stage], left = st.m * 60000 - used(T.stage);
+  $('stName').textContent = `Этап ${T.stage + 1} из 8 · ${st.t}`;
+  $('stLeft').textContent = mmss(left); $('stLeft').classList.toggle('over', left < 0);
+  $('stInfo').textContent = left < 0 ? 'Время этапа вышло. ' + st.d : st.d;
+  $('tStart').textContent = T.run ? 'Пауза' : 'Старт';
+  $('total').textContent = mmss(T.acc.reduce((a, _, k) => a + used(k), 0));
+  $('stages').innerHTML = STAGES.map((s, k) => {
+    const u = used(k), pct = Math.min(100, u / (s.m * 600));
+    const sl = s.s[0] === s.s[1] ? `сл. ${s.s[0]}` : `сл. ${s.s[0]}–${s.s[1]}`;
+    return `<div class="st ${k === T.stage ? 'cur' : (k < T.stage ? 'done' : '')}" data-k="${k}" role="button" tabindex="0">
+<b>${k + 1}</b><span><b>${esc(s.t)}</b> · <a href="${DECK}${s.s[0]}">${sl}</a></span><span>${s.m} мин</span><span class="bar"><i style="width:${pct}%"></i></span></div>`;
+  }).join('');
+}
+setInterval(() => { if (T.run) { const st = STAGES[T.stage], left = st.m * 60000 - used(T.stage); $('stLeft').textContent = mmss(left); $('stLeft').classList.toggle('over', left < 0); $('total').textContent = mmss(T.acc.reduce((a, _, k) => a + used(k), 0)); } }, 500);
+setInterval(() => { if (T.run) tick(); }, 5000);
+
+/* кто отвечает */
+let picked = get('t:picked', {}); if (!picked || Array.isArray(picked)) picked = {};
+const pk = () => (picked[cls] = (picked[cls] || []).filter(n => roster().includes(n)));
+function renderPick() {
+  const st = roster(), left = st.filter(n => !pk().includes(n)).length;
+  $('pickLeft').textContent = `${cls}: осталось в очереди ${left} из ${st.length}`;
+  $('pickedList').innerHTML = pk().map(n => `<li>${esc(n)}</li>`).join('') || '<li>пока никто</li>';
+}
+$('pickBtn').onclick = () => {
+  const st = roster(); if (!st.length) return;
+  let pool = st.filter(n => !pk().includes(n)); if (!pool.length) { picked[cls] = []; pool = st.slice(); }
+  const win = pool[Math.floor(Math.random() * pool.length)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; let t = 0; $('pickBtn').disabled = true;
+  const spin = () => {
+    if (reduce || t >= 14) { $('pickName').textContent = win; pk().push(win); put('t:picked', picked); renderPick(); $('pickBtn').disabled = false; return; }
+    $('pickName').textContent = pool[Math.floor(Math.random() * pool.length)]; t++; setTimeout(spin, 60 + t * 12);
+  };
+  spin();
+};
+$('pickReset').onclick = () => { picked[cls] = []; put('t:picked', picked); $('pickName').textContent = '—'; renderPick(); };
+
+/* журнал */
+let J = get('t:journal', {}); if (!J || typeof J !== 'object') J = {};
+const RE = /^\s*(\S+?),\s*(.+?)\s*·\s*Диагонали 8\.2\.2\.2\s*·\s*(\d+)\s*\/\s*10\s*·\s*решены:\s*([^·]*?)\s*·\s*рефлексия:\s*(.*?)\s*$/;
+$('addRes').onclick = () => {
+  let ok = 0, bad = 0, other = new Set();
+  for (const line of $('paste').value.split('\n')) {
+    if (!line.trim()) continue;
+    const m = line.match(RE); if (!m) { bad++; continue; }
+    const [, c, name, , list, refl] = m;
+    const tasks = list === 'нет' ? [] : list.split(',').map(x => +x.trim()).filter(x => x >= 1 && x <= 10);
+    (J[c] = J[c] || {})[name] = {tasks: [...new Set(tasks)].sort((a, b) => a - b), refl: refl === '—' ? '' : refl, at: new Date().toLocaleString('ru-RU')};
+    ok++; if (c !== cls) other.add(c);
+  }
+  put('t:journal', J);
+  $('jMsg').className = 'msg ' + (bad ? 'bad' : 'ok');
+  $('jMsg').textContent = `Добавлено: ${ok}` + (bad ? ` · не распознано строк: ${bad} (нужна строка целиком, как её копирует ученик)` : '') + (other.size ? ` · есть записи других классов: ${[...other].join(', ')}` : '');
+  if (ok) $('paste').value = '';
+  renderJournal();
+};
+$('clearCls').onclick = () => {
+  if ($('clearCls').dataset.sure !== '1') { $('clearCls').dataset.sure = '1'; $('clearCls').textContent = 'Точно очистить ' + cls + '?'; return; }
+  delete J[cls]; put('t:journal', J); $('clearCls').dataset.sure = ''; $('clearCls').textContent = 'Очистить журнал класса'; renderJournal();
+};
+const lvl = s => s >= 9 ? 'высокий' : s >= 6 ? 'средний' : 'базовый';
+function rows() {
+  const j = J[cls] || {}, names = roster();
+  Object.keys(j).forEach(n => { if (!names.includes(n)) names.push(n); });
+  return names.map(n => ({n, r: j[n] || null, extra: !roster().includes(n)}));
+}
+function renderJournal() {
+  const R = rows(), got = R.filter(x => x.r), n = got.length;
+  $('jTitle').textContent = `${cls} · сдали ${n} из ${roster().length}`;
+  const sc = got.map(x => x.r.tasks.length), avg = n ? (sc.reduce((a, b) => a + b, 0) / n).toFixed(1) : '—';
+  $('kpis').innerHTML = [['Сдали результат', `${n} / ${roster().length}`], ['Средний балл', avg], ['10 из 10', sc.filter(s => s === 10).length], ['Не сдали', roster().length - got.filter(x => !x.extra).length]]
+    .map(([t, v]) => `<div class="kpi"><span class="note">${t}</span><b>${esc(v)}</b></div>`).join('');
+  $('jTable').innerHTML = `<tr><th>Ученик</th>${TASKS.map(t => `<th class="c">${t.k}</th>`).join('')}<th class="c">Балл</th><th>Уровень</th><th>Рефлексия</th></tr>` +
+    R.map(({n, r, extra}) => r
+      ? `<tr><td>${esc(n)}${extra ? ' <span class="note">(нет в списке)</span>' : ''}</td>${TASKS.map(t => r.tasks.includes(t.k) ? '<td class="c yes">✓</td>' : '<td class="c">·</td>').join('')}<td class="c"><b>${r.tasks.length}</b></td><td>${lvl(r.tasks.length)}</td><td>${esc(r.refl || '—')}</td></tr>`
+      : `<tr class="none"><td>${esc(n)}</td><td colspan="${TASKS.length + 3}">нет результата</td></tr>`).join('');
+  $('taskBars').innerHTML = TASKS.map(t => { const c = got.filter(x => x.r.tasks.includes(t.k)).length, p = n ? Math.round(c / n * 100) : 0;
+    return `<div class="br"><span>${t.k}. ${esc(t.title)}</span><span class="t"><i style="width:${p}%"></i></span><span>${c} · ${p}%</span></div>`; }).join('');
+  $('lvlBars').innerHTML = ['высокий', 'средний', 'базовый'].map(L => { const c = sc.filter(s => lvl(s) === L).length, p = n ? Math.round(c / n * 100) : 0;
+    return `<div class="br"><span>${L}</span><span class="t"><i style="width:${p}%"></i></span><span>${c}</span></div>`; }).join('');
+}
+$('copyTsv').onclick = async () => {
+  const head = ['Ученик', ...TASKS.map(t => 'З' + t.k), 'Балл', 'Уровень', 'Рефлексия'].join('\t');
+  const body = rows().map(({n, r}) => r ? [n, ...TASKS.map(t => r.tasks.includes(t.k) ? 1 : 0), r.tasks.length, lvl(r.tasks.length), r.refl || ''].join('\t') : [n, ...TASKS.map(() => ''), '', 'нет результата', ''].join('\t')).join('\n');
+  try { await navigator.clipboard.writeText(head + '\n' + body); $('jMsg').className = 'msg ok'; $('jMsg').textContent = 'Таблица скопирована: вставьте её в Excel или Google Таблицы.'; }
+  catch (e) { $('paste').value = head + '\n' + body; $('jMsg').className = 'msg bad'; $('jMsg').textContent = 'Браузер не дал скопировать: таблица в поле выше, скопируйте её вручную.'; }
+};
+
+/* ответы */
+const LV = {A:'Уровень A', B:'Уровень B', C:'Уровень C'};
+$('keys').innerHTML = TASKS.map(t => `<details class="task"><summary><span class="lv">${LV[t.L]}</span> Задача ${t.k}. ${esc(t.title)}</summary>
+<div style="display:flex;flex-direction:column;gap:12px"><p>${esc(t.cond)}</p><pre>${esc(t.sol)}</pre>
+<div class="io"><div><p>Пример · ввод</p>${esc(t.ex.i.trim())}</div><div><p>Пример · вывод</p>${esc(t.ex.o.trim())}</div>
+<div><p>Проверочный тест · ввод</p>${esc(t.t2.i.trim())}</div><div><p>Проверочный тест · вывод</p>${esc(t.t2.o.trim())}</div></div></div></details>`).join('');
+const DESC = ['выводит элементы главной диагонали (a[i][i])','выводит элементы побочной диагонали (a[i][n − 1 − i])','находит сумму элементов главной диагонали','находит максимум побочной диагонали с учётом отрицательных чисел','изменяет элементы главной диагонали и выводит матрицу','сравнивает суммы двух диагоналей и выводит ответ по условию','считает элементы обеих диагоналей, пересечение — один раз','меняет местами элементы главной и побочной диагоналей','заполняет матрицу по условиям i == j и i + j == n − 1','использует сразу два условия: i < j и i + j < n − 1'];
+$('descr').innerHTML = '<tr><th>Задача</th><th>Обучающийся</th><th class="c">Балл</th></tr>' + TASKS.map((t, k) => `<tr><td>${t.k} (${t.L})</td><td style="white-space:normal">${esc(DESC[k])}</td><td class="c">1</td></tr>`).join('') + '<tr><td><b>Всего</b></td><td></td><td class="c"><b>10</b></td></tr>';
+
+tick(); renderPick(); renderJournal(); route();
+}
+</script>
+</body>
+</html>
