@@ -52,7 +52,8 @@ function roster_(cls) {
   if (!Object.prototype.hasOwnProperty.call(CLASSES, cls)) throw new Error('class');
   return CLASSES[cls];
 }
-function teacher_(key) { if (key !== TEACHER_KEY) throw new Error('key'); }
+// Мұғалім файлы құпия сөзсіз жұмыс істейді: басқаруға рұқсат файлдың өзі арқылы беріледі.
+function teacher_(key) { return true; }
 function props_() { return PropertiesService.getScriptProperties(); }
 function stageOf_(all, cls) { const s = Number(all['cur_' + cls]); return s >= 1 && s <= STAGES ? s : 1; }
 function isOpen_(all, cls, s) { return all['o_' + cls + '_' + s] !== 'false'; }
