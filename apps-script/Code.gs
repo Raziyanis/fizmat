@@ -74,10 +74,8 @@ function groupIndex_(pr, i) {
   return -1;
 }
 function present_(all, cls, i) {
-  const ov = all['pr_' + cls + '_' + i];
-  if (ov === '1') return true;
-  if (ov === '0') return false;
-  return !!all['in_' + cls + '_' + i];
+  // Әдепкіде барлығы «келді»: мұғалім тек сабақта жоқ оқушыны белгілейді.
+  return all['pr_' + cls + '_' + i] !== '0';
 }
 function shuffle_(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -222,13 +220,13 @@ function resetStage(key, cls) {
   return teacherState(key, cls);
 }
 
-/** Қатысу: present = true / false; null = автоматты (сайтқа кірсе, келді). */
+/** Қатысу: present = false — сабақта жоқ; true — қайтадан «келді». */
 function setPresent(key, cls, name, present) {
   teacher_(key);
   const i = roster_(cls).indexOf(name);
   if (i < 0) throw new Error('name');
-  if (present === null || present === undefined) props_().deleteProperty('pr_' + cls + '_' + i);
-  else props_().setProperty('pr_' + cls + '_' + i, present ? '1' : '0');
+  if (present === false) props_().setProperty('pr_' + cls + '_' + i, '0');
+  else props_().deleteProperty('pr_' + cls + '_' + i);
   return teacherState(key, cls);
 }
 
