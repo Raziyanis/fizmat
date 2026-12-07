@@ -112,6 +112,11 @@ details summary{cursor:pointer;font-weight:700}
 .run{font-size:19px}
 .run td.zero{background:#FBE3CF;font-weight:700}
 .run td.blank{background:#F4F5F6}
+.tabbar{display:flex;flex-wrap:wrap;gap:2px;border-bottom:2px solid #DADDE0;margin-top:8px}
+.tabbar button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;margin-bottom:-2px;font-size:16px;color:#5B6166}
+.tabbar button.on{border-bottom-color:#B4501A;color:#B4501A;background:none}
+.pane{padding-top:6px}
+.pane>.att,.pane>.task:first-child{margin-top:14px}
 .hide{display:none}
 .empty{color:#5B6166;margin-top:24px}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -143,12 +148,13 @@ details summary{cursor:pointer;font-weight:700}
       reset:'Осы кезеңді тазалау',sure:'Растау: жауаптарды өшіру',reveal:'Дұрыс жауапты көрсету',hide:'Жауапты жасыру',start:'Бастау',pause:'Пауза',
       list:'Әр оқушының жауабы',none:'жауап жоқ',yes:'Қабылданды',stage:'кезең',
       head:['№','A: Оқушы','B: Бойы, см','C: Жасы','D: Нәтиже'],lbl:{max:'Ең биік',min:'Ең аласа',avg:'Орташа бой'},
+      tabs:{task:'Тапсырма',pairs:'Жұптар',res:'Нәтижелер',list:'Әр оқушы',groups:'Әр топ',key:'Кілт',att:'Қатысу'},
       oldSrv:'Google жобасындағы Code.gs ескі. Жаңа Code.gs-ті қойып, сақтаңыз да, «Управление развертываниями → қарындаш → Версия: Новая версия → Развернуть» жасаңыз. Жаңа развертывание жасамаңыз.',
       att:'Қатысу',attHint:'Әдепкіде барлық оқушы «келді» деп тұрады. Сабақта жоқ оқушының атын басыңыз: аты сызылады. Қате бассаңыз, қайта басыңыз. ● — сайтқа кірген оқушы.',
         newL:'Жаңа сабақ',newSure:'Растау: осы сыныптың жауаптары, қатысуы және жұптары өшеді',
       s6:{task:'Жаттықтырушы 8 ойыншының 60 метрге жүгіру уақытын үш рет өлшеді (секундпен). <b>Уақыт неғұрлым аз болса, нәтиже соғұрлым жақсы.</b> Эстафетаға 2 ойыншы таңдау керек.',src:'Деректер оқу мақсатында құрастырылған.',
         head:['№','A: Ойыншы','B: 1-жүгіру','C: 2-жүгіру','D: 3-жүгіру'],
-        roles:'<b>Оператор</b> тапсырманы көреді, Excel-де формуланы тереді, жауапты жазады. <b>Штурман</b> тапсырманы көрмейді: формуланы айтып отырады, диапазонды тексереді, «Неге?» деп сұрайды. Белгі бойынша рөлдер ауысады, жауап топқа ортақ.',
+        roles:'<b>Оператор</b> Excel-де формуланы тереді, жауапты жазады. <b>Штурман</b> тапсырманы өз экранынан оқиды: формуланы айтып отырады, диапазонды тексереді, «Неге?» деп сұрайды. Белгі бойынша рөлдер ауысады, жауап топқа ортақ.',
         tasks:['<b>A. Функция.</b> Ең жақсы нәтижені қай функция табады? Тимурдың ең жақсы, Жансаяның ең нашар, Ерасылдың орташа уақыты.','<b>B. Қақпан.</b> Камилада 0, Даниярда бос ұяшық. МИН неге 0 береді? 0-ді өшіріп, қайта есептеңдер.','<b>C. Шешім.</b> Эстафетаға 2 ойыншы таңдаңдар және қай функцияға сүйенгендеріңді сандармен дәлелдеңдер.'],
         make:'Жұптарды құру',remake:'Қайта араластыру',remakeSure:'Растау: жұптар жаңадан құрылады',late:'Кешіккендерді қосу',swap:'Рөлдерді ауыстыру',
         groups:'Жұптар',noPairs:'Жұптар әлі құрылған жоқ. Қатысуды тексеріп, «Жұптарды құру» батырмасын басыңыз.',
@@ -198,12 +204,13 @@ details summary{cursor:pointer;font-weight:700}
       reset:'Очистить этот этап',sure:'Подтвердить: удалить ответы',reveal:'Показать правильный ответ',hide:'Скрыть ответ',start:'Старт',pause:'Пауза',
       list:'Ответ каждого ученика',none:'нет ответа',yes:'Принят',stage:'этап',
       head:['№','A: Ученик','B: Рост, см','C: Возраст','D: Результат'],lbl:{max:'Самый высокий',min:'Самый низкий',avg:'Средний рост'},
+      tabs:{task:'Задание',pairs:'Пары',res:'Результаты',list:'Каждый ученик',groups:'Каждая группа',key:'Ключ',att:'Посещаемость'},
       oldSrv:'В проекте Google старый Code.gs. Вставьте новый Code.gs, сохраните и выполните «Управление развертываниями → карандаш → Версия: Новая версия → Развернуть». Не создавайте новое развертывание.',
       att:'Посещаемость',attHint:'По умолчанию все ученики отмечены как пришедшие. Нажмите на имя отсутствующего: оно зачеркнётся. Если ошиблись, нажмите ещё раз. ● — ученик вошёл на сайт.',
         newL:'Новый урок',newSure:'Подтвердить: ответы, посещаемость и пары класса удалятся',
       s6:{task:'Тренер трижды замерил время бега на 60 метров у 8 игроков (в секундах). <b>Чем меньше время, тем лучше результат.</b> На эстафету нужно выбрать 2 игроков.',src:'Данные составлены в учебных целях.',
         head:['№','A: Игрок','B: Забег 1','C: Забег 2','D: Забег 3'],
-        roles:'<b>Оператор</b> видит задание, набирает формулу в Excel, записывает ответ. <b>Штурман</b> задания не видит: подсказывает формулу, проверяет диапазон, спрашивает «Почему?». По сигналу роли меняются, ответ у группы общий.',
+        roles:'<b>Оператор</b> набирает формулу в Excel и записывает ответ. <b>Штурман</b> читает задание со своего экрана: подсказывает формулу, проверяет диапазон, спрашивает «Почему?». По сигналу роли меняются, ответ у группы общий.',
         tasks:['<b>A. Функция.</b> Какая функция находит лучший результат? Лучшее время Тимура, худшее время Жансаи, среднее время Ерасыла.','<b>B. Ловушка.</b> У Камилы 0, у Данияра пустая ячейка. Почему МИН даёт 0? Удалите 0 и пересчитайте.','<b>C. Решение.</b> Выберите 2 игроков на эстафету и обоснуйте числами, на какую функцию опирались.'],
         make:'Составить пары',remake:'Перемешать заново',remakeSure:'Подтвердить: пары составятся заново',late:'Добавить опоздавших',swap:'Поменять роли',
         groups:'Пары',noPairs:'Пары ещё не составлены. Проверьте посещаемость и нажмите «Составить пары».',
@@ -257,7 +264,7 @@ details summary{cursor:pointer;font-weight:700}
   var BASE=calc(ROWS.map(function(r){return r[1];}));
   var EXR=EXPV.map(function(e){var s=ROWS.map(function(r){return r[1];});s[e.r]=e.v;return calc(s);});
 
-  var demo={sheet:ROWS.map(function(r){return r[1];}),sel:'G2'},keyOpen=false,attOpen=true,sureNew=false,sureMix=false;
+  var demo={sheet:ROWS.map(function(r){return r[1];}),sel:'G2'},keyOpen=true,attOpen=true,tab='task',sureNew=false,sureMix=false;
   var lang='kk',cls='',shown=false,sure=false,last=null,tLeft=SEC[0],tRun=null,tStage=0;
   try{lang=localStorage.getItem('fsTLang')||'kk';cls=localStorage.getItem('fsTCls')||'';}catch(e){}
   if(CLASSES.indexOf(cls)<0)cls='';
@@ -321,9 +328,9 @@ details summary{cursor:pointer;font-weight:700}
     var rows=s.people.map(function(p,k){var c=p.d?p.d.c:[];var g='';
       if(shown&&c.length){var has=c.indexOf(s.correct)>=0;g=has&&c.length===1?'<td class="ok2">✓ '+x.okL+'</td>':has?'<td class="part">≈ '+x.partL+'</td>':'<td class="miss">✗ '+x.badL+'</td>';}else if(shown)g='<td></td>';
       return '<tr><td>'+(k+1)+'</td><td>'+esc(p.name)+'</td>'+(c.length?'<td><b>'+c.join(', ')+'</b></td>':'<td class="miss">'+t.none+'</td>')+g+'</tr>';});
-    return '<div class="grid"><div><p class="rule">'+x.rule+'</p><div class="formula">=ЕСЛИ(И(B2&gt;=150;C2&gt;=13);"'+t.yes+'";"—")</div><p class="rule">'+x.story+'</p>'+detTable(shown)+steps(x.steps)+'</div>'+
-      '<div>'+head(s)+'<div class="bars">'+bars+'</div>'+(shown?'<p class="state">'+x.exact+': '+exact+'</p>':'')+controls(s,true)+'</div></div>'+
-      '<h2>'+t.list+'</h2>'+table(x.cols.slice(0,shown?4:3),rows);
+    return {task:'<p class="rule">'+x.rule+'</p><div class="formula">=ЕСЛИ(И(B2&gt;=150;C2&gt;=13);"'+t.yes+'";"—")</div><p class="rule">'+x.story+'</p>'+detTable(false)+steps(x.steps),
+      res:'<div class="grid"><div>'+head(s)+'<div class="bars">'+bars+'</div>'+(shown?'<p class="state">'+x.exact+': '+exact+'</p>':'')+controls(s,true)+'</div><div>'+detTable(shown)+'</div></div>',
+      list:table(x.cols.slice(0,shown?4:3),rows)};
   }
   function normG(v){return String(v||'').trim().toUpperCase().replace(/\s+/g,' ');}
   function b2(s){
@@ -332,9 +339,10 @@ details summary{cursor:pointer;font-weight:700}
       order.sort(function(a,b){return m[b]-m[a];});
       return '<p style="margin-bottom:0"><b>'+t.lbl[k]+'</b></p><div class="chips">'+(order.map(function(g){return '<span>'+esc(g)+(m[g]>1?'<i>×'+m[g]+'</i>':'')+'</span>';}).join('')||'<span class="muted" style="background:none;border:0;font-weight:400">—</span>')+'</div>';}).join('');
     var rows=s.people.map(function(p,k){var d=p.d;return '<tr><td>'+(k+1)+'</td><td>'+esc(p.name)+'</td>'+(d?'<td>'+esc(d.how)+'</td>'+KEYS.map(function(q){return '<td><b>'+esc(d.g[q])+'</b></td>';}).join(''):'<td class="miss" colspan="4">'+t.none+'</td>')+'</tr>';});
-    return '<div class="grid"><div><h1>'+x.q+'</h1><p><b>'+x.sum+'</b></p>'+sumCard()+detTable(false)+'<div class="task"><p class="rule">'+x.lead+'</p>'+steps(x.steps)+
-      '<p class="muted" style="margin-bottom:0">'+x.mock+':</p><div class="mock"><div style="grid-column:1/-1">'+T[lang].s2how+'</div>'+KEYS.map(function(k){return '<div>'+t.lbl[k]+'</div>';}).join('')+'</div></div></div>'+
-      '<div>'+head(s)+'<h2>'+x.wall+'</h2>'+(ans.length?wall:'<p class="muted">'+x.empty+'</p>')+controls(s,false)+'</div></div><h2>'+t.list+'</h2>'+table(x.cols,rows);
+    return {task:'<div class="grid"><div><h1>'+x.q+'</h1><p><b>'+x.sum+'</b></p>'+sumCard()+detTable(false)+'</div><div class="task"><p class="rule">'+x.lead+'</p>'+steps(x.steps)+
+      '<p class="muted" style="margin-bottom:0">'+x.mock+':</p><div class="mock"><div style="grid-column:1/-1">'+T[lang].s2how+'</div>'+KEYS.map(function(k){return '<div>'+t.lbl[k]+'</div>';}).join('')+'</div></div></div>',
+      res:'<div class="grid"><div><h2>'+x.wall+'</h2>'+(ans.length?wall:'<p class="muted">'+x.empty+'</p>')+'</div><div>'+head(s)+controls(s,false)+'</div></div>',
+      list:table(x.cols,rows)};
   }
   function b3(){
     var x=T[lang].s3;
@@ -356,7 +364,9 @@ details summary{cursor:pointer;font-weight:700}
       return '<div class="bar'+(shown&&n===x.correct?' ok':'')+'"><div class="n">'+x.opts[i]+'</div><div class="track"><div class="fill" style="width:'+(c*100/mx)+'%"></div></div><div class="v">'+c+' ('+pct+'%)</div></div>'+(shown&&x.why[n]?'<div class="why">'+x.why[n]+'</div>':'');}).join('');
     var rows=s.people.map(function(p,k){var c=p.d?p.d.c:[];var v=c.length?x.opts[c[0]-1]:'';
       return '<tr><td>'+(k+1)+'</td><td>'+esc(p.name)+'</td>'+(v?'<td><b>'+v+'</b>'+(shown?(c[0]===x.correct?' <span class="ok2">✓</span>':' <span class="miss">✗</span>'):'')+'</td>':'<td class="miss">'+t.none+'</td>')+'</tr>';});
-    return '<h1>'+x.title+'</h1>'+explain(x)+'<h2 class="res">'+x.q+'</h2><div class="grid"><div><div class="bars">'+bars+'</div></div><div>'+head(s)+controls(s,true)+'</div></div><h2>'+t.list+'</h2>'+table(x.pcols,rows);
+    return {task:'<h1>'+x.title+'</h1>'+explain(x),
+      res:'<h2>'+x.q+'</h2><div class="grid"><div><div class="bars">'+bars+'</div></div><div>'+head(s)+controls(s,true)+'</div></div>',
+      list:table(x.pcols,rows)};
   }
   function b4(s){
     var t=T[lang],x=t.s4,ans=answered(s),n=ans.length||1;
@@ -374,9 +384,10 @@ details summary{cursor:pointer;font-weight:700}
       [[x.base,BASE]].concat(x.ex.map(function(l,i){return [l,EXR[i]];})).map(function(r){return '<tr><td>'+r[0]+'</td>'+KEYS.map(function(k){return '<td class="n">'+fmt(r[1][k])+'</td>';}).join('')+'</tr>';}).join('')+'</table></div></details>';
     var task='<div class="task"><p class="rule">'+x.lead2+'</p>'+sheet()+
       '<h2>'+x.p1+'</h2>'+steps(x.p1s)+'<h2>'+x.p2+'</h2><p class="rule">'+x.p2s+'</p><ol>'+x.exFull.map(function(e){return '<li>'+e+'</li>';}).join('')+'</ol><h2>'+x.p3+'</h2><p class="rule">'+x.p3s+'</p></div>';
-    return task+'<h2 class="res">'+x.res+'</h2><div class="grid"><div><p class="rule">'+x.lead+'</p><h2>'+x.pass+'</h2><div class="stat">'+found+'</div><h2>'+x.exp+'</h2>'+exps+''+
-      '<p class="state" style="margin-top:12px">'+x.same+': '+same+'</p><p class="rule" style="margin-top:16px"><b>'+x.q+'</b></p></div>'+
-      '<div>'+head(s)+controls(s,true)+key+'</div></div><h2>'+t.list+'</h2>'+'<p class="muted" style="font-size:14px">'+x.trio+'</p>'+table(x.cols,rows);
+    return {task:task,
+      res:'<div class="grid"><div><p class="rule">'+x.lead+'</p><h2>'+x.pass+'</h2><div class="stat">'+found+'</div><h2>'+x.exp+'</h2>'+exps+
+      '<p class="state" style="margin-top:12px">'+x.same+': '+same+'</p><p class="rule" style="margin-top:16px"><b>'+x.q+'</b></p></div><div>'+head(s)+controls(s,true)+'</div></div>',
+      list:'<p class="muted" style="font-size:14px">'+x.trio+'</p>'+table(x.cols,rows),key:key};
   }
 
   function runTable(){var x=T[lang].s6;return '<div class="scroll"><table class="dt run"><tr>'+x.head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+
@@ -410,9 +421,11 @@ details summary{cursor:pointer;font-weight:700}
       x.keyRows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div></details>';
     var task='<div class="task"><div class="grid"><div><p class="rule">'+x.task+'</p>'+runTable()+'<p class="muted" style="font-size:14px">'+x.src+'</p></div><div><p class="rule">'+x.roles+'</p>'+
       '<ol>'+x.tasks.map(function(q){return '<li style="list-style:none;margin-left:-26px">'+q+'</li>';}).join('')+'</ol></div></div></div>';
-    return task+'<h2>'+x.groups+'</h2>'+pc+loose+cards+'<h2 class="res">'+x.res+'</h2><div class="grid"><div><p class="total">'+x.done+': <b>'+ans.length+'</b> / '+gs.length+'</p><p class="state">'+(s.open?t.on:t.off)+'</p>'+
+    return {task:task,pairs:pc+loose+cards,
+      res:'<div class="grid"><div><p class="total">'+x.done+': <b>'+ans.length+'</b> / '+gs.length+'</p><p class="state">'+(s.open?t.on:t.off)+'</p>'+
       (shown?'<div class="stat">'+x.stat.map(function(l,i){return '<div>'+l+'<b>'+st[i]+' / '+ans.length+'</b></div>';}).join('')+'</div>':'')+
-      '<p class="rule" style="margin-top:16px"><b>'+x.q+'</b></p></div><div>'+controls(s,true)+key+'</div></div>'+table(x.cols,rows);
+      '<p class="rule" style="margin-top:16px"><b>'+x.q+'</b></p></div><div>'+controls(s,true)+'</div></div>',
+      list:table(x.cols,rows),key:key};
   }
 
   function paint(){
@@ -422,11 +435,17 @@ details summary{cursor:pointer;font-weight:700}
     $('board').className=cls?'':'hide';
     var cur=last&&last.cls===cls?last.stage:0;
     $('steps').innerHTML=cls?t.st.map(function(n,i){return '<button data-st="'+(i+1)+'" class="'+(cur===i+1?'on':'')+'">'+(i+1)+'. '+n+' · '+Math.round(SEC[i]/6)/10+' '+t.min+'</button>';}).join(''):'';
-    if(cur&&cur!==tStage){tStage=cur;clearInterval(tRun);tRun=null;tLeft=SEC[cur-1];}
+    if(cur&&cur!==tStage){tStage=cur;tab='task';clearInterval(tRun);tRun=null;tLeft=SEC[cur-1];}
     timerUI();
     if(!cur)return;
     var y=window.scrollY,ae=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.act:null;
-    $('board').innerHTML=(last.ver===NEED?'':'<div class="warn"><b>⚠ '+t.oldSrv+'</b></div>')+attPanel(last)+'<p class="kick">'+cur+'-'+t.stage+' · '+t.st[cur-1]+'</p>'+[null,b1,b2,b3,bX,b4,b6][cur](last);
+    var sv=shown;if(tab==='list')shown=true;var parts=[null,b1,b2,b3,bX,b4,b6][cur](last);shown=sv;if(typeof parts==='string')parts={task:parts};parts.att=attPanel(last);
+    if(!parts[tab])tab='task';
+    var nAns=cur===6?(last.groups||[]).filter(function(g){return g.d;}).length+' / '+(last.groups||[]).length:answered(last).length+' / '+last.size;
+    var bar='<nav class="tabbar">'+['task','pairs','res','list','key','att'].filter(function(k){return parts[k];}).map(function(k){
+      var lbl=k==='list'&&cur===6?t.tabs.groups:t.tabs[k];if(k==='res')lbl+=' · '+nAns;if(k==='att')lbl+=' · '+last.people.filter(function(p){return p.present;}).length+' / '+last.size;
+      return '<button data-tab="'+k+'" class="'+(k===tab?'on':'')+'">'+lbl+'</button>';}).join('')+'</nav>';
+    $('board').innerHTML=(last.ver===NEED?'':'<div class="warn"><b>⚠ '+t.oldSrv+'</b></div>')+'<p class="kick">'+cur+'-'+t.stage+' · '+t.st[cur-1]+'</p>'+bar+'<div class="pane">'+parts[tab]+'</div>';
     window.scrollTo(0,y);
     if(ae){var f=document.querySelector('[data-act="'+ae+'"]');if(f)f.focus();}
   }
@@ -440,6 +459,7 @@ details summary{cursor:pointer;font-weight:700}
     var td=e.target.closest('td[data-cell]');if(td){demo.sel=td.dataset.cell;paint();return;}
     var b=e.target.closest('button');if(!b)return;var d=b.dataset;
     if(d.demo!==undefined){var i=+d.demo;demo.sheet=ROWS.map(function(r){return r[1];});if(i>=0)demo.sheet[EXPV[i].r]=EXPV[i].v;demo.sel='G4';paint();return;}
+    if(d.tab){tab=d.tab;paint();window.scrollTo(0,0);return;}
     if(d.lang){lang=d.lang;try{localStorage.setItem('fsTLang',lang);}catch(err){}paint();return;}
     if(d.st){shown=false;sure=false;sureNew=false;sureMix=false;call('setStage',+d.st);return;}
     if(d.tm==='go'){if(tRun){clearInterval(tRun);tRun=null;}else tRun=setInterval(tick,1000);timerUI();return;}

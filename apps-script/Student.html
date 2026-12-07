@@ -175,9 +175,9 @@ td.n{text-align:right}
         copy:'Кестені көшіру',copied:'Көшірілді. Excel-де A1 ұяшығын таңдап, Ctrl+V басыңдар.',copyErr:'Көшірілмеді. Кестені тінтуірмен белгілеп, Ctrl+C басыңдар.',
         how:'Кестені Excel-ге көшіріп, функциялармен есептеңдер. Жауапты осында жазыңдар.',
         op:'Оператор',nav:'Штурман',you:'сен',opDo:'тапсырманы оқиды, Excel-де формуланы тереді, жауапты жазады',navDo:'формуланы айтып отырады, диапазонды тексереді, «Неге?» деп сұрайды',
-        waitT:function(n){return 'Тапсырма — '+n+' экранында.';},waitR:'Сенің рөлің — <b>Штурман</b>. Экранға бірге қараңдар:',
+        waitT:function(n){return 'Жауапты '+n+' жазады.';},readOnly:'Тапсырма (тек оқуға)',waitR:'Сенің рөлің — <b>Штурман</b>. Экранға бірге қараңдар:',
         navList:['Функцияның атын және диапазонын айтып отыр.','Оператор тапқан санды кестеден тексер.','«Неге бұлай шықты?» деп сұра: жауап екеуіңе ортақ.'],
-        swapNote:'Мұғалім рөлдерді ауыстырғанда тапсырма сенің экраныңа өтеді.',
+        swapNote:'Мұғалім рөлдерді ауыстырғанда жауап жазу сенің экраныңа өтеді.',
         nogroup:'Мұғалім сені жұпқа әлі қосқан жоқ. Күте тұр, бет өздігінен жаңарады.',
         tabs:['A. Функция','B. Қақпан','C. Шешім'],
         aT:'A. Функцияны таңда',aQ:'Жүгіруде ең жақсы нәтижені қай функция табады?',aF:{t:'Тимурдың ең жақсы уақыты',z:'Жансаяның ең нашар уақыты',e:'Ерасылдың орташа уақыты (0,01-ге дейін)'},
@@ -225,9 +225,9 @@ td.n{text-align:right}
         copy:'Скопировать таблицу',copied:'Скопировано. В Excel выделите ячейку A1 и нажмите Ctrl+V.',copyErr:'Не удалось скопировать. Выделите таблицу мышью и нажмите Ctrl+C.',
         how:'Скопируйте таблицу в Excel и посчитайте с помощью функций. Ответ запишите здесь.',
         op:'Оператор',nav:'Штурман',you:'ты',opDo:'читает задание, набирает формулу в Excel, записывает ответ',navDo:'подсказывает формулу, проверяет диапазон, спрашивает «Почему?»',
-        waitT:function(n){return 'Задание на экране: '+n+'.';},waitR:'Твоя роль — <b>Штурман</b>. Смотрите на экран вместе:',
+        waitT:function(n){return 'Ответ записывает '+n+'.';},readOnly:'Задание (только для чтения)',waitR:'Твоя роль — <b>Штурман</b>. Смотрите на экран вместе:',
         navList:['Называй функцию и диапазон.','Проверяй по таблице число, которое нашёл оператор.','Спрашивай «Почему так получилось?»: ответ у вас общий.'],
-        swapNote:'Когда учитель поменяет роли, задание перейдёт на твой экран.',
+        swapNote:'Когда учитель поменяет роли, запись ответа перейдёт на твой экран.',
         nogroup:'Учитель ещё не добавил тебя в пару. Подожди, страница обновится сама.',
         tabs:['A. Функция','B. Ловушка','C. Решение'],
         aT:'A. Выбери функцию',aQ:'Какая функция находит лучший результат в беге?',aF:{t:'Лучшее время Тимура',z:'Худшее время Жансаи',e:'Среднее время Ерасыла (до 0,01)'},
@@ -465,8 +465,14 @@ td.n{text-align:right}
   function stage6(){
     var t=T[lang],s=t.s6;
     if(!grp)return kicker()+'<h1>'+s.title+'</h1><p class="wait">'+s.nogroup+'</p>';
-    if(grp.me!==grp.lead)return kicker()+'<h1>'+s.title+'</h1>'+pairBox()+'<div class="card hot"><p style="font-size:20px;font-weight:700">'+s.waitT(esc(grp.names[grp.lead]))+'</p><p>'+s.waitR+'</p><ol>'+
-      s.navList.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol><p class="hint">'+s.swapNote+'</p></div>';
+    if(grp.me!==grp.lead){
+      var li=function(o){return '<ul>'+Object.keys(o).map(function(k){return '<li>'+o[k]+'</li>';}).join('')+'</ul>';};
+      var read='<h2>'+s.aT+'</h2><p>'+s.aQ+'</p>'+li(s.aF)+'<h2>'+s.bT+'</h2><p>'+s.bIntro+'</p><p>'+s.bWhy+'</p><p>'+s.bFix+'</p>'+li(s.bF)+
+        '<h2>'+s.cT+'</h2><p>'+s.cQ+'</p><p>'+s.cBy+' '+s.byOpts.min+' / '+s.byOpts.avg+'</p><p>'+s.cWhy+'</p>';
+      return kicker()+'<h1>'+s.title+'</h1>'+pairBox()+'<div class="card hot"><p style="font-size:20px;font-weight:700">'+s.waitT(esc(grp.names[grp.lead]))+'</p><p>'+s.waitR+'</p><ol>'+
+      s.navList.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol><p class="hint">'+s.swapNote+'</p></div>'+
+      '<div class="lab"><div class="labL"><p>'+s.story+'</p>'+runTable()+'<p class="hint">'+s.src+'</p></div><div class="labR card"><p class="kick">'+s.readOnly+'</p>'+read+'</div></div>';
+    }
     var d=draft.s6,tab=d.tab||0,body='';
     var tabs='<div class="tabs">'+s.tabs.map(function(n,i){return '<button data-tab6="'+i+'" class="'+(i===tab?'on':'')+'">'+n+'</button>';}).join('')+'</div>';
     if(tab===0)body='<h2>'+s.aT+'</h2><p>'+s.aQ+'</p>'+opts('fn',KEYS.map(function(k){return [k,FN[k]];}),function(k){return d.a.fn===k;})+
