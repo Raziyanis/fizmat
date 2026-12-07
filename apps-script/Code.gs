@@ -22,6 +22,32 @@ function doGet(e) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+/**
+ * HTML файлдан (сілтемесіз) келетін сұраулар. Файл fetch арқылы
+ * {fn, args} жібереді, жауап JSON түрінде қайтады.
+ */
+const API_ = {
+  getRoster: function (a) { return getRoster(a[0]); },
+  studentState: function (a) { return studentState(a[0], a[1]); },
+  submit: function (a) { return submit(a[0], a[1], a[2], a[3]); },
+  teacherState: function (a) { return teacherState(a[0], a[1]); },
+  setStage: function (a) { return setStage(a[0], a[1], a[2]); },
+  setOpen: function (a) { return setOpen(a[0], a[1], a[2]); },
+  resetStage: function (a) { return resetStage(a[0], a[1]); }
+};
+
+function doPost(e) {
+  let out;
+  try {
+    const req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (!Object.prototype.hasOwnProperty.call(API_, req.fn)) throw new Error('fn');
+    out = { result: API_[req.fn](Array.isArray(req.args) ? req.args : []) };
+  } catch (err) {
+    out = { error: String((err && err.message) || err) };
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
 function roster_(cls) {
   if (!Object.prototype.hasOwnProperty.call(CLASSES, cls)) throw new Error('class');
   return CLASSES[cls];
