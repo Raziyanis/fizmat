@@ -7,6 +7,12 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;font:17px/1.5 Arial,sans-serif;color:#2F3437;background:#FFFFFF}
 main{max-width:1000px;margin:0 auto;padding:16px 16px 48px}
+body.wide main{max-width:1500px}
+.lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:12px}
+.labL{position:sticky;top:8px}
+.lab .pass{grid-template-columns:minmax(0,1fr)}
+.lab .pass .card{padding:12px}
+@media(max-width:1100px){.lab{grid-template-columns:minmax(0,1fr)}.labL{position:static}.lab .pass{grid-template-columns:repeat(3,minmax(0,1fr))}}
 h1{font-size:26px;margin:0 0 12px;line-height:1.15}
 h2{font-size:19px;margin:22px 0 8px}
 p{margin:8px 0}
@@ -358,15 +364,16 @@ td.n{text-align:right}
         (x.done?'':'<button class="go" data-run="'+i+'">'+s.run+'</button>')+res+'</div>';
     }).join('');
     var both=d.ex[0].done&&d.ex[1].done;
-    return kicker()+'<h1>'+s.title+'</h1><p>'+s.lead+'</p>'+sheet()+
-      '<h2>'+s.pass+'</h2><p class="hint">'+s.passHint+'</p><div class="pass">'+pass+'</div>'+
+    return kicker()+'<h1>'+s.title+'</h1><p>'+s.lead+'</p><div class="lab"><div class="labL">'+sheet()+'</div><div class="labR">'+
+      '<h2 style="margin-top:0">'+s.pass+'</h2><p class="hint">'+s.passHint+'</p><div class="pass">'+pass+'</div>'+
       '<h2>'+s.exp+'</h2><p class="hint">'+s.expHint+'</p><div class="card">'+exps+'<p><button data-reset="1">'+s.reset+'</button></p></div>'+
       '<div class="card hot'+(both?'':' hide')+'"><b>'+s.think+'</b><label style="margin-top:10px">'+s.why+'<textarea data-why="1">'+esc(d.why)+'</textarea></label></div>'+
-      '<p style="margin-top:16px"><button class="go" id="send" data-send="5"></button></p><p class="msg" id="msg" role="status"></p>';
+      '<p style="margin-top:16px"><button class="go" id="send" data-send="5"></button></p><p class="msg" id="msg" role="status"></p></div></div>';
   }
   function render(){
     var y=window.scrollY,f=[null,stage1,stage2,stage3,stageX,stage4][stage];
     if(!f)return;
+    document.body.className=stage===5?'wide':'';
     $('stage').innerHTML=f();
     if(stage!==3)paintButtons();
     paintClosed();
