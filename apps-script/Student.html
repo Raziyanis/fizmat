@@ -68,8 +68,17 @@ td.n{text-align:right}
 .wait{background:#F4F5F6;border-radius:12px;padding:14px 16px;font-weight:700;margin-top:16px}
 .goal{border:2px solid #EBC3A3;border-radius:14px;padding:4px 16px}
 .goal span{color:#5B6166}
+.xp code{font-family:'Courier New',monospace;font-weight:700}
+.xp ol{padding-left:24px}
+.syn{margin-top:12px}
+.syn td{vertical-align:top}
+.syn code.sx{font:700 16px 'Courier New',monospace;white-space:nowrap}
+.syn code.ex{color:#B4501A}
+.syn b.big{font-size:26px;color:#B4501A}
+.parts td:first-child{width:110px;text-align:center}
+.parts code{font:700 18px 'Courier New',monospace;color:#B4501A}
 .hide{display:none}
-@media(max-width:620px){.sum,.three,.pass{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.sum,.three,.pass{grid-template-columns:minmax(0,1fr)}.syn code.sx{white-space:normal}.syn b.big{font-size:20px}.parts td:first-child{width:70px}}
 </style>
 </head>
 <body>
@@ -108,7 +117,19 @@ td.n{text-align:right}
       s2:{title:'Кері жобалау',lead:'Мұғалім футбол секциясының кестесінен алынған қорытындыны көрсетті. Бұл сандар қалай шықты? Excel-де оларды қандай функция табады деп ойлайсың?',
         sum:'Секция бойынша қорытынды',how:'Бұл сандарды қалай есептедің?',fn:'Функцияның аты қандай болуы мүмкін?',ph:'атауы',note:'4-кезеңде болжамыңды тексересің.'},
       s3:{topic:'Сабақ тақырыбы',topicT:'Статистикалық функциялар',goal:'Оқу мақсаты',goalT:'8.2.2.3 — электрондық кестеде статистикалық функцияларды қолдану',title:'Сабақтың соңында мен…',crit:['<b>К1.</b> Орташа, ең үлкен және ең кіші мәнді табатын функцияларды тауып, дұрыс жазамын.','<b>К2.</b> Диапазонды саналы таңдаймын: бос ұяшық пен 0-дің нәтижеге әсерін түсіндіремін.','<b>К3.</b> Нәтижеге сүйеніп, қорытынды жасаймын.']},
-      s4:{title:'Формула-археология',lead:'Секция кестесіндегі қорытынды сандардың ішінде формулалар жасырылған. Функцияларды өзің тап.',
+      sx:{title:'Жаңа тақырып: статистикалық функциялар',
+        fn:'<b>Функция</b> — Excel-дің дайын формуласы. Ол «=» белгісінен басталады, сосын функцияның аты жазылады, жақшаның ішінде — диапазон:',
+        range:'<b>Диапазон</b> <code>B2:B6</code> — B2-ден B6-ға дейінгі барлық ұяшық. Қос нүкте (:) «...-ден ...-ге дейін» дегенді білдіреді.',
+        name:'АТАУЫ',cards:[['МАКС','=МАКС(число1; [число2]; …)','=МАКС(B2:B6)','Аргументтердің ішіндегі ең үлкен мәнді табады.','160'],['МИН','=МИН(число1; [число2]; …)','=МИН(B2:B6)','Аргументтердің ішіндегі ең кіші мәнді табады.','148'],['СРЗНАЧ','=СРЗНАЧ(число1; [число2]; …)','=СРЗНАЧ(B2:B6)','Орташа арифметикалық мәнді табады: мәндердің қосындысын олардың санына бөледі.','153']],
+        cols:['Функция','Синтаксисі және мысалы','Түсіндірме','Нәтиже'],
+        partsT:'Формула қалай құрылады: <code>=МАКС(B2:B6)</code>',parts:[['=','формуланың басы: Excel мұны есептеу керек екенін түсінеді'],['МАКС','функцияның аты'],['( )','жақша: ішіне аргументтер жазылады'],['B2:B6','аргумент: қай ұяшықтардың мәні алынады'],[';','бірнеше аргументті бөледі: <code>=МАКС(B2:B6; D2:D6)</code>']],
+        args:'<code>число1</code> — міндетті аргумент: сан, ұяшық немесе диапазон. <code>[число2]</code> — қосымша аргумент: шаршы жақша оны жазбауға болатынын білдіреді.',
+        calc:'(152 + 148 + 160 + 150 + 155) ÷ 5 = 765 ÷ 5 = 153',
+        how:'Функцияны қалай енгіземіз?',hows:['Ұяшыққа <code>=МАКС(</code> деп теріп, диапазонды тінтуірмен белгілейміз, <code>)</code> жабамыз да, Enter басамыз.','Немесе формула жолындағы <b>fx</b> батырмасы → «Статистические» санаты → функцияны таңдаймыз.','Немесе «Главная» қойындысындағы <b>Σ Автосумма</b> тізімінен: Среднее, Максимум, Минимум.'],
+        en:'Ағылшын тіліндегі Excel-де: MAX, MIN, AVERAGE.',
+        q:'Тексер: <code>B2:B6</code> диапазонында неше ұяшық бар?',opts:['2','4','5','6'],hint:'Бір жауапты таңдап, «Жіберу» батырмасын бас.',
+        ok:function(v){return 'Жауабың жіберілді: '+v+'. Өзгерткің келсе, басқасын таңдап, қайта жібер.';}},
+      s4:{title:'Зерттеу: функциялар қалай есептейді?',lead:'G2, G3, G4 ұяшықтарында қандай функция тұрғанын тексер. Сосын деректі өзгертіп, функциялардың қалай есептейтінін зертте.',
         hdr:{A:'Оқушы',B:'Бойы, см',C:'Жасы',D:'Нәтиже',F:'Қорытынды'},
         tip:'Ұяшықты бас, формула жолында оның ішінде не жазылғанын көресің. B бағанындағы сандарды өзгертуге болады.',
         pass:'1. Функция паспорты',passHint:'G2, G3, G4 ұяшықтарын басып, формула жолынан функцияның атын оқы.',pname:'Excel-дегі аты',pph:'формула жолынан оқы',mine:'Менің болжамым',
@@ -129,7 +150,19 @@ td.n{text-align:right}
       s2:{title:'Обратное проектирование',lead:'Учитель показал итоги по таблице футбольной секции. Как получились эти числа? Какая функция Excel, по-твоему, их находит?',
         sum:'Итоги по секции',how:'Как ты посчитал эти числа?',fn:'Как может называться функция?',ph:'название',note:'На 4-м этапе ты проверишь свою догадку.'},
       s3:{topic:'Тема урока',topicT:'Статистические функции',goal:'Цель обучения',goalT:'8.2.2.3 — использовать статистические функции в электронной таблице',title:'К концу урока я…',crit:['<b>К1.</b> Нахожу и правильно записываю функции, которые вычисляют среднее, наибольшее и наименьшее значение.','<b>К2.</b> Осознанно выбираю диапазон: объясняю, как пустая ячейка и 0 влияют на результат.','<b>К3.</b> Делаю вывод на основе результата.']},
-      s4:{title:'Формула-археология',lead:'В итоговых числах таблицы спрятаны формулы. Найди функции сам.',
+      sx:{title:'Новая тема: статистические функции',
+        fn:'<b>Функция</b> — готовая формула Excel. Она начинается со знака «=», затем пишется имя функции, а в скобках — диапазон:',
+        range:'<b>Диапазон</b> <code>B2:B6</code> — все ячейки от B2 до B6. Двоеточие (:) означает «от ... до ...».',
+        name:'ИМЯ',cards:[['МАКС','=МАКС(число1; [число2]; …)','=МАКС(B2:B6)','Находит наибольшее значение среди аргументов.','160'],['МИН','=МИН(число1; [число2]; …)','=МИН(B2:B6)','Находит наименьшее значение среди аргументов.','148'],['СРЗНАЧ','=СРЗНАЧ(число1; [число2]; …)','=СРЗНАЧ(B2:B6)','Находит среднее арифметическое: сумму значений делит на их количество.','153']],
+        cols:['Функция','Синтаксис и пример','Пояснение','Результат'],
+        partsT:'Из чего состоит формула <code>=МАКС(B2:B6)</code>',parts:[['=','начало формулы: Excel понимает, что нужно вычислить'],['МАКС','имя функции'],['( )','скобки: внутри записываются аргументы'],['B2:B6','аргумент: из каких ячеек берутся значения'],[';','разделяет несколько аргументов: <code>=МАКС(B2:B6; D2:D6)</code>']],
+        args:'<code>число1</code> — обязательный аргумент: число, ячейка или диапазон. <code>[число2]</code> — необязательный аргумент: квадратные скобки означают, что его можно не писать.',
+        calc:'(152 + 148 + 160 + 150 + 155) ÷ 5 = 765 ÷ 5 = 153',
+        how:'Как ввести функцию?',hows:['Набрать в ячейке <code>=МАКС(</code>, выделить диапазон мышью, закрыть <code>)</code> и нажать Enter.','Или кнопка <b>fx</b> в строке формул → категория «Статистические» → выбрать функцию.','Или список <b>Σ Автосумма</b> на вкладке «Главная»: Среднее, Максимум, Минимум.'],
+        en:'В англоязычном Excel: MAX, MIN, AVERAGE.',
+        q:'Проверь себя: сколько ячеек в диапазоне <code>B2:B6</code>?',opts:['2','4','5','6'],hint:'Выбери один ответ и нажми «Отправить».',
+        ok:function(v){return 'Ответ отправлен: '+v+'. Если передумаешь, выбери другой и отправь заново.';}},
+      s4:{title:'Исследование: как считают функции?',lead:'Проверь, какие функции стоят в ячейках G2, G3, G4. Затем меняй данные и исследуй, как функции считают.',
         hdr:{A:'Ученик',B:'Рост, см',C:'Возраст',D:'Результат',F:'Итог'},
         tip:'Нажми на ячейку: в строке формул увидишь, что в ней записано. Числа в столбце B можно менять.',
         pass:'1. Паспорт функции',passHint:'Нажимай на ячейки G2, G3, G4 и читай название функции в строке формул.',pname:'Название в Excel',pph:'прочитай в строке формул',mine:'Моя догадка',
@@ -151,9 +184,9 @@ td.n{text-align:right}
   var lang=prof.lang||'kk',stage=0,open=true,busy=false,timer=null,draft=null,sentMsg='';
   function saveProf(){try{localStorage.setItem('fsProfile',JSON.stringify(prof));}catch(e){}}
   function dkey(){return 'fsDraft_'+prof.cls+'_'+prof.name;}
-  function freshDraft(){return {s1:{sel:[],sent:null},s2:{how:'',g:{max:'',min:'',avg:''},sent:false},
+  function freshDraft(){return {s1:{sel:[],sent:null},sx:{sel:null,sent:null},s2:{how:'',g:{max:'',min:'',avg:''},sent:false},
     s4:{pp:{max:'',min:'',avg:''},ex:[0,1,2].map(function(){return {max:'',min:'',avg:'',done:false,got:null};}),why:'',sheet:ROWS.map(function(r){return r[1];}),sel:'A1',sent:false}};}
-  function loadDraft(){var d=freshDraft();try{var x=JSON.parse(localStorage.getItem(dkey())||'null');if(x){d.s1=x.s1||d.s1;d.s2=x.s2||d.s2;d.s4=x.s4||d.s4;}}catch(e){}return d;}
+  function loadDraft(){var d=freshDraft();try{var x=JSON.parse(localStorage.getItem(dkey())||'null');if(x){d.s1=x.s1||d.s1;d.sx=x.sx||d.sx;d.s2=x.s2||d.s2;d.s4=x.s4||d.s4;}}catch(e){}return d;}
   function saveDraft(){try{localStorage.setItem(dkey(),JSON.stringify(draft));}catch(e){}}
 
   /* ---------- кіру беті ---------- */
@@ -200,7 +233,8 @@ td.n{text-align:right}
     if(!m)return;
     if(stage===1&&m.c){draft.s1.sent=m.c;if(!draft.s1.sel.length)draft.s1.sel=m.c.slice();}
     if(stage===2)draft.s2.sent=true;
-    if(stage===4)draft.s4.sent=true;
+    if(stage===4&&m.c&&m.c.length){draft.sx.sent=m.c[0];if(draft.sx.sel==null)draft.sx.sel=m.c[0];}
+    if(stage===5)draft.s4.sent=true;
     saveDraft();
   }
   function paintClosed(){var c=$('closed');var show=!open&&stage!==3;c.className=show?'wait':'wait hide';c.textContent=T[lang].closed;
@@ -229,6 +263,9 @@ td.n{text-align:right}
       Array.prototype.forEach.call($('picks').children,function(x){var on=draft.s1.sel.indexOf(+x.dataset.n)>=0;x.className=on?'on':'';x.setAttribute('aria-pressed',on);x.disabled=busy;});
       var same=draft.s1.sent&&draft.s1.sent.join()===draft.s1.sel.slice().sort().join();
       b.textContent=draft.s1.sent?t.resend:t.send;b.disabled=busy||!open||!draft.s1.sel.length||same;
+    }else if(stage===4){
+      Array.prototype.forEach.call($('xpicks').children,function(x){var on=draft.sx.sel===+x.dataset.x;x.className=on?'on':'';x.setAttribute('aria-pressed',on);x.disabled=busy;});
+      b.textContent=draft.sx.sent!=null?t.resend:t.send;b.disabled=busy||!open||draft.sx.sel==null||draft.sx.sent===draft.sx.sel;
     }else{
       var s=stage===2?draft.s2:draft.s4;b.textContent=s.sent?t.resend:t.send;b.disabled=busy||!open;
     }
@@ -294,6 +331,18 @@ td.n{text-align:right}
     }
     return '<div class="win"><div class="fbar"><span class="nbox">'+sel+'</span><span class="fx" aria-hidden="true">fx</span><div class="fcode">'+esc(cellText(sel))+'</div></div><div class="scroll"><table class="sheet">'+h+'</table></div><p class="tip">'+T[lang].s4.tip+'</p></div>';
   }
+  function explain(x){
+    return '<div class="xp"><p>'+x.fn+'</p><div class="formula">=<i>'+x.name+'</i>(B2:B6)</div><p>'+x.range+'</p>'+
+      '<h2>'+x.partsT+'</h2><div class="scroll"><table class="dt parts">'+x.parts.map(function(r){return '<tr><td><code>'+r[0]+'</code></td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div>'+
+      '<div class="scroll"><table class="dt syn"><tr>'+x.cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>'+
+      x.cards.map(function(c){return '<tr><td><b>'+c[0]+'</b></td><td><code class="sx">'+c[1]+'</code><br><code class="sx ex">'+c[2]+'</code></td><td>'+c[3]+'</td><td class="n"><b class="big">'+c[4]+'</b></td></tr>';}).join('')+'</table></div>'+
+      '<p class="hint">'+x.args+'</p><p class="hint">СРЗНАЧ: '+x.calc+'</p><h2>'+x.how+'</h2><ol>'+x.hows.map(function(h){return '<li>'+h+'</li>';}).join('')+'</ol><p class="hint">'+x.en+'</p></div>';
+  }
+  function stageX(){
+    var x=T[lang].sx;
+    return kicker()+'<h1>'+x.title+'</h1>'+explain(x)+'<div class="card hot"><p style="font-weight:700;font-size:18px">'+x.q+'</p><p class="hint">'+x.hint+'</p><div class="picks" id="xpicks">'+
+      x.opts.map(function(o,i){return '<button data-x="'+(i+1)+'">'+o+'</button>';}).join('')+'</div><p style="margin-top:14px"><button class="go" id="send" data-send="4"></button></p><p class="msg" id="msg" role="status"></p></div>';
+  }
   function stage4(){
     var t=T[lang],s=t.s4,d=draft.s4,g=draft.s2.g;
     var pass=KEYS.map(function(k,i){
@@ -313,10 +362,10 @@ td.n{text-align:right}
       '<h2>'+s.pass+'</h2><p class="hint">'+s.passHint+'</p><div class="pass">'+pass+'</div>'+
       '<h2>'+s.exp+'</h2><p class="hint">'+s.expHint+'</p><div class="card">'+exps+'<p><button data-reset="1">'+s.reset+'</button></p></div>'+
       '<div class="card hot'+(both?'':' hide')+'"><b>'+s.think+'</b><label style="margin-top:10px">'+s.why+'<textarea data-why="1">'+esc(d.why)+'</textarea></label></div>'+
-      '<p style="margin-top:16px"><button class="go" id="send" data-send="4"></button></p><p class="msg" id="msg" role="status"></p>';
+      '<p style="margin-top:16px"><button class="go" id="send" data-send="5"></button></p><p class="msg" id="msg" role="status"></p>';
   }
   function render(){
-    var y=window.scrollY,f=[null,stage1,stage2,stage3,stage4][stage];
+    var y=window.scrollY,f=[null,stage1,stage2,stage3,stageX,stage4][stage];
     if(!f)return;
     $('stage').innerHTML=f();
     if(stage!==3)paintButtons();
@@ -327,23 +376,26 @@ td.n{text-align:right}
   function rerender(){var y=window.scrollY;render();window.scrollTo(0,y);}
   function data4(){var d=draft.s4;return {pp:d.pp,ex:d.ex.map(function(x){return {max:x.max,min:x.min,avg:x.avg,done:x.done};}),why:d.why};}
   var autoT=null;
-  function autoSend4(){clearTimeout(autoT);if(!open)return;autoT=setTimeout(function(){send(4,data4(),true,function(){draft.s4.sent=true;saveDraft();paintButtons();});},700);}
+  function autoSend4(){clearTimeout(autoT);if(!open)return;autoT=setTimeout(function(){send(5,data4(),true,function(){draft.s4.sent=true;saveDraft();paintButtons();});},700);}
 
   /* ---------- оқиғалар ---------- */
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-lang]');
     if(b){lang=b.dataset.lang;prof.lang=lang;saveProf();paintLogin();
-      if(draft){$('notMe').textContent=T[lang].notMe;sentMsg=stage===1&&draft.s1.sent&&sentMsg?T[lang].s1.ok(draft.s1.sent.join(', ')):'';if(stage)rerender();else $('stage').innerHTML='<p class="hint">'+T[lang].loading+'</p>';}
+      if(draft){$('notMe').textContent=T[lang].notMe;sentMsg=stage===1&&draft.s1.sent&&sentMsg?T[lang].s1.ok(draft.s1.sent.join(', ')):stage===4&&draft.sx.sent!=null&&sentMsg?T[lang].sx.ok(T[lang].sx.opts[draft.sx.sent-1]):'';if(stage)rerender();else $('stage').innerHTML='<p class="hint">'+T[lang].loading+'</p>';}
       return;}
     if(!draft)return;
     var p=e.target.closest('#picks button');
+    var xp=e.target.closest('#xpicks button');
+    if(xp&&!busy){draft.sx.sel=+xp.dataset.x;saveDraft();paintButtons();return;}
     if(p&&!busy){var n=+p.dataset.n,i=draft.s1.sel.indexOf(n);if(i>=0)draft.s1.sel.splice(i,1);else draft.s1.sel.push(n);saveDraft();paintButtons();return;}
     var sb=e.target.closest('[data-send]');
     if(sb&&!busy){
       var st=+sb.dataset.send;
       if(st===1){var c=draft.s1.sel.slice().sort();send(1,{c:c},false,function(d){draft.s1.sent=d.c;sentMsg=T[lang].s1.ok(d.c.join(', '));saveDraft();});}
       if(st===2)send(2,{how:draft.s2.how,g:draft.s2.g},false,function(){draft.s2.sent=true;sentMsg='';saveDraft();});
-      if(st===4)send(4,data4(),false,function(){draft.s4.sent=true;sentMsg='';saveDraft();});
+      if(st===4){var v=draft.sx.sel;send(4,{c:[v]},false,function(d){draft.sx.sent=d.c[0];sentMsg=T[lang].sx.ok(T[lang].sx.opts[d.c[0]-1]);saveDraft();});}
+      if(st===5)send(5,data4(),false,function(){draft.s4.sent=true;sentMsg='';saveDraft();});
       return;
     }
     var td=e.target.closest('td[data-cell]');

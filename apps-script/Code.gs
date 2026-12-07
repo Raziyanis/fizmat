@@ -1,5 +1,5 @@
 /**
- * «Статистикалық функциялар» сабағының веб-ресурсы (1–4 кезең).
+ * «Статистикалық функциялар» сабағының веб-ресурсы (1–5 кезең).
  * Оқушы тілді, сыныпты және аты-жөнін таңдайды. Мұғалім кезеңді ашады,
  * оқушының экраны соған ілеседі. Мұғалім әр оқушының жауабын көреді.
  * Сынып тізімдері CLASSES тұрақтысында (бөлек файлда немесе осы файлдың соңында).
@@ -9,7 +9,7 @@
 const TEACHER_KEY = 'mugalim2026';
 // 1-кезеңнің дұрыс жауабы (жол нөмірі).
 const CORRECT = 3;
-const STAGES = 4;
+const STAGES = 5;
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -73,13 +73,13 @@ function str_(v, n) { return String(v == null ? '' : v).slice(0, n); }
 function trio_(o, n) { o = o || {}; return { max: str_(o.max, n), min: str_(o.min, n), avg: str_(o.avg, n) }; }
 function clean_(stage, d) {
   d = d || {};
-  if (stage === 1) {
+  if (stage === 1 || stage === 4) {
     const out = [];
     (Array.isArray(d.c) ? d.c : []).forEach(function (x) { x = Number(x); if (x >= 1 && x <= 5 && out.indexOf(x) < 0) out.push(x); });
     return { c: out.sort() };
   }
   if (stage === 2) return { how: str_(d.how, 300), g: trio_(d.g, 30) };
-  if (stage === 4) {
+  if (stage === 5) {
     const ex = (Array.isArray(d.ex) ? d.ex : []).slice(0, 3).map(function (x) {
       x = x || {}; const o = trio_(x, 12); o.done = !!x.done; return o;
     });
