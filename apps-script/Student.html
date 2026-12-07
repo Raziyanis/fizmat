@@ -27,6 +27,7 @@ td.n{text-align:right}
 .picks{display:flex;gap:10px;flex-wrap:wrap}
 .picks button{font-size:24px;width:64px;height:64px;padding:0}
 #msg{margin-top:14px;font-weight:700;min-height:26px}
+.hint{font-size:15px;color:#5B6166;margin:0 0 10px}
 .hide{display:none}
 </style>
 </head>
@@ -50,7 +51,9 @@ td.n{text-align:right}
 <p id="story"></p>
 <div class="scroll"><table id="tbl"></table></div>
 <h2 id="tPick"></h2>
+<p id="multi" class="hint"></p>
 <div class="picks" id="picks"></div>
+<p style="margin-top:16px"><button class="go" id="send" disabled></button></p>
 <p id="msg" role="status"></p>
 </section>
 </main>
@@ -63,22 +66,22 @@ td.n{text-align:right}
       rule:'Футбол секциясына бойы 150 см-ден кем емес <b>ЖӘНЕ</b> жасы 13-тен кем емес оқушылар қабылданады.',
       story:'Жаттықтырушы тізімді Excel-де жасады. D бағанындағы нәтижелерді формула есептеді, бірақ бір оқушының нәтижесін жаттықтырушы <b>қолмен</b> жазып, қателесті. <b>Қай оқушының нәтижесі қате?</b>',
       head:['№','A: Оқушы','B: Бойы, см','C: Жасы','D: Нәтиже'],yes:'Қабылданды',
-      pick:'Қате жолдың нөмірін таңда',sending:'Жіберілуде…',
-      ok:function(n){return 'Жауабың қабылданды: '+n+'-жол. Ойыңды өзгертсең, басқа нөмірді бас.';},
+      pick:'Қате жолдың нөмірін таңда',multi:'Бір немесе бірнеше нөмірді белгілеп, «Жіберу» батырмасын бас.',send:'Жіберу',resend:'Қайта жіберу',sending:'Жіберілуде…',
+      ok:function(n){return 'Жауабың жіберілді: '+n+'. Өзгерткің келсе, белгіні ауыстырып, қайта жібер.';},
       closed:'Дауыс беру жабылды.',err:'Байланыс болмады. Қайта бас.',notMe:'Басқа оқушы ретінде кіру'},
     ru:{cls:'Выбери класс',name:'Выбери фамилию и имя',pickName:'— выбери —',start:'Начать',loading:'Загрузка списка…',
       title:'Детектив данных',
       rule:'В футбольную секцию принимают учеников ростом не менее 150 см <b>И</b> в возрасте не менее 13 лет.',
       story:'Тренер составил список в Excel. Результаты в столбце D посчитала формула, но результат одного ученика тренер вписал <b>вручную</b> и ошибся. <b>У какого ученика результат неверный?</b>',
       head:['№','A: Ученик','B: Рост, см','C: Возраст','D: Результат'],yes:'Принят',
-      pick:'Выбери номер неверной строки',sending:'Отправка…',
-      ok:function(n){return 'Ответ принят: строка '+n+'. Если передумаешь, нажми другой номер.';},
+      pick:'Выбери номер неверной строки',multi:'Отметь один или несколько номеров и нажми «Отправить».',send:'Отправить',resend:'Отправить заново',sending:'Отправка…',
+      ok:function(n){return 'Ответ отправлен: '+n+'. Если передумаешь, измени отметки и отправь заново.';},
       closed:'Голосование закрыто.',err:'Нет связи. Нажми ещё раз.',notMe:'Войти как другой ученик'}
   };
   var ROWS=[['Арман',152,13,1],['Дана',148,14,0],['Ерлан',160,12,1],['Әсем',150,13,1],['Нұрлан',155,12,0]];
   var $=function(id){return document.getElementById(id);};
   var prof={};try{prof=JSON.parse(localStorage.getItem('detProfile')||'{}');}catch(e){}
-  var lang=prof.lang||'kk',mine=null,busy=false;
+  var lang=prof.lang||'kk',sel=[],sent=null,busy=false;
   function saveProf(){try{localStorage.setItem('detProfile',JSON.stringify(prof));}catch(e){}}
 
   function opt(sel,val,txt){var o=document.createElement('option');o.value=val;o.textContent=txt;sel.appendChild(o);}
@@ -106,7 +109,7 @@ td.n{text-align:right}
   $('cls').onchange=function(){loadNames(this.value);};
   $('name').onchange=function(){$('start').disabled=!this.value;};
   $('start').onclick=function(){prof={lang:lang,cls:$('cls').value,name:$('name').value};saveProf();showTask();};
-  $('notMe').onclick=function(){prof={lang:lang};saveProf();mine=null;$('task').className='hide';$('login').className='';$('cls').value='';loadNames('');paintLogin();};
+  $('notMe').onclick=function(){prof={lang:lang};saveProf();sel=[];sent=null;$('task').className='hide';$('login').className='';$('cls').value='';loadNames('');paintLogin();};
 
   function showTask(){
     var t=T[lang];
@@ -117,26 +120,33 @@ td.n{text-align:right}
     var tb=$('tbl');tb.innerHTML='';
     var tr=tb.insertRow();t.head.forEach(function(h){var th=document.createElement('th');th.textContent=h;tr.appendChild(th);});
     ROWS.forEach(function(r,i){var row=tb.insertRow();[i+1,r[0],r[1],r[2],r[3]?t.yes:'—'].forEach(function(v,j){var c=row.insertCell();c.textContent=v;if(j===0||j===2||j===3)c.className='n';});});
-    $('tPick').textContent=t.pick;$('msg').textContent='';
+    $('tPick').textContent=t.pick;$('multi').textContent=t.multi;$('msg').textContent='';
     var p=$('picks');p.innerHTML='';
     for(var n=1;n<=5;n++){var b=document.createElement('button');b.textContent=n;b.dataset.n=n;p.appendChild(b);}
     paintPicks();
   }
-  function paintPicks(){Array.prototype.forEach.call($('picks').children,function(b){b.className=(+b.dataset.n===mine)?'on':'';b.disabled=busy;});}
-  function send(n,tries){
-    var t=T[lang];busy=true;paintPicks();$('msg').textContent=t.sending;
+  function paintPicks(){
+    var t=T[lang];
+    Array.prototype.forEach.call($('picks').children,function(b){b.className=sel.indexOf(+b.dataset.n)>=0?'on':'';b.disabled=busy;b.setAttribute('aria-pressed',sel.indexOf(+b.dataset.n)>=0);});
+    var same=sent&&sent.join()===sel.slice().sort().join();
+    $('send').textContent=sent?t.resend:t.send;
+    $('send').disabled=busy||!sel.length||same;
+  }
+  function send(tries){
+    var t=T[lang],c=sel.slice().sort();busy=true;paintPicks();$('msg').textContent=t.sending;
     google.script.run.withSuccessHandler(function(r){
       busy=false;
-      if(r&&r.ok){mine=n;$('msg').textContent=t.ok(n);}
+      if(r&&r.ok){sent=r.choices;$('msg').textContent=t.ok(sent.join(', '));}
       else if(r&&r.closed){$('msg').textContent=t.closed;}
       else{$('msg').textContent=t.err;}
       paintPicks();
     }).withFailureHandler(function(){
-      if(tries<3){setTimeout(function(){send(n,tries+1);},500+Math.random()*1500);}
+      if(tries<3){setTimeout(function(){send(tries+1);},500+Math.random()*1500);}
       else{busy=false;paintPicks();$('msg').textContent=t.err;}
-    }).vote(prof.cls,prof.name,n);
+    }).vote(prof.cls,prof.name,c);
   }
-  $('picks').onclick=function(e){var b=e.target.closest('button');if(b&&!busy)send(+b.dataset.n,0);};
+  $('picks').onclick=function(e){var b=e.target.closest('button');if(!b||busy)return;var n=+b.dataset.n,i=sel.indexOf(n);if(i>=0)sel.splice(i,1);else sel.push(n);paintPicks();};
+  $('send').onclick=function(){if(!busy&&sel.length)send(0);};
 
   paintLogin();
   if(prof.cls&&prof.name&&CLASSES.indexOf(prof.cls)>=0){showTask();}

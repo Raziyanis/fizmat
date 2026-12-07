@@ -52,17 +52,25 @@ function withLock_(fn) {
   try { return fn(); } finally { lock.releaseLock(); }
 }
 
-/** Оқушы жауап жібереді; қайта жіберсе, жауабы ауысады. */
-function vote(cls, name, choice) {
-  choice = Number(choice);
+/** Мәнді сұрыпталған нөмірлер тізіміне келтіреді (ескі сан форматын да қабылдайды). */
+function norm_(v) {
+  const arr = Array.isArray(v) ? v : (v ? [v] : []);
+  const out = [];
+  arr.forEach(function (x) { x = Number(x); if (x >= 1 && x <= 5 && out.indexOf(x) < 0) out.push(x); });
+  return out.sort();
+}
+
+/** Оқушы бір немесе бірнеше нөмірді жібереді; қайта жіберсе, жауабы ауысады. */
+function vote(cls, name, choices) {
   const list = roster_(cls);
-  if (list.indexOf(name) < 0 || !(choice >= 1 && choice <= 5)) return { ok: false, error: 'bad' };
+  const c = norm_(choices);
+  if (list.indexOf(name) < 0 || !c.length) return { ok: false, error: 'bad' };
   return withLock_(function () {
     const s = load_(cls);
     if (!s.open) return { ok: false, closed: true };
-    s.votes[name] = choice;
+    s.votes[name] = { c: c, t: new Date().toISOString() };
     save_(cls, s);
-    return { ok: true };
+    return { ok: true, choices: c };
   });
 }
 
@@ -70,19 +78,23 @@ function checkKey_(key) {
   if (key !== TEACHER_KEY) throw new Error('key');
 }
 
-/** Мұғалім беті: сынып бойынша статистика. */
+/** Мұғалім беті: сынып бойынша статистика және әр оқушының жауабы. */
 function stats(key, cls) {
   checkKey_(key);
   const list = roster_(cls);
   const s = load_(cls);
   const counts = [0, 0, 0, 0, 0];
+  let exact = 0;
   const people = list.map(function (n) {
-    const c = s.votes[n] || null;
-    if (c) counts[c - 1]++;
-    return { name: n, choice: c };
+    const v = s.votes[n];
+    const c = norm_(v && v.c !== undefined ? v.c : v);
+    c.forEach(function (x) { counts[x - 1]++; });
+    if (c.length === 1 && c[0] === CORRECT) exact++;
+    return { name: n, choices: c, time: (v && v.t) || null };
   });
-  return { cls: cls, counts: counts, total: people.filter(function (x) { return x.choice; }).length,
-           size: list.length, people: people, open: s.open, correct: CORRECT };
+  const total = people.filter(function (x) { return x.choices.length; }).length;
+  return { cls: cls, counts: counts, total: total, exact: exact, size: list.length,
+           people: people, open: s.open, correct: CORRECT };
 }
 
 function setOpen(key, cls, open) {

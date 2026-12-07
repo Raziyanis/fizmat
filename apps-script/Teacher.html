@@ -26,9 +26,13 @@ button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
 .bar .v{font-size:22px;font-weight:700;white-space:nowrap}
 .why{margin:-6px 0 0 72px;font-size:16px;color:#5B6166}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.people{margin-top:20px;columns:2 260px;column-gap:24px}
-.people div{break-inside:avoid;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #DADDE0;padding:6px 0;font-size:16px}
-.people b{white-space:nowrap}
+.scroll{overflow-x:auto}
+.people{border-collapse:collapse;width:100%;font-size:17px}
+.people th,.people td{border-bottom:1px solid #DADDE0;padding:8px 10px;text-align:left}
+.people th{background:#F4F5F6;font-size:15px}
+.people td.c{font-weight:700;white-space:nowrap}
+.ok2{color:#B4501A;font-weight:700}
+.part{color:#8A6100;font-weight:700}
 .miss{color:#B42318}
 .hide{display:none}
 .empty{color:#5B6166;margin-top:24px}
@@ -46,11 +50,11 @@ button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
 <div class="bars" id="bars"></div>
 <div class="row">
 <button class="go" id="reveal"></button>
-<button id="names"></button>
 <button id="open"></button>
 <button id="reset"></button>
 </div>
-<div class="people hide" id="people"></div>
+<h2 id="tList" style="font-size:22px;margin:28px 0 8px"></h2>
+<div class="scroll"><table class="people" id="people"></table></div>
 </div>
 <p class="empty" id="pickCls"></p>
 </main>
@@ -59,16 +63,16 @@ button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
   var KEY=<?!= JSON.stringify(key) ?>,CLASSES=<?!= JSON.stringify(classes) ?>;
   var T={
     kk:{title:'Деректер детективі: жауаптар',pickCls:'Сыныпты таңдаңыз.',ans:'Жауап бергендер',on:'Жауаптар қабылданып жатыр.',off:'Қабылдау тоқтатылды.',
-      reveal:'Дұрыс жауапты көрсету',hide:'Жауапты жасыру',names:'Аттарды көрсету',hideNames:'Аттарды жасыру',stop:'Қабылдауды тоқтату',open:'Қабылдауды ашу',
+      reveal:'Дұрыс жауапты көрсету',hide:'Жауапты жасыру',list:'Әр оқушының жауабы',cols:['№','Оқушы','Таңдаған жолдары','Бағасы'],okL:'Дұрыс',partL:'Ішінара (3 және басқа)',badL:'Қате',exact:'Тек 3-ті таңдағандар',stop:'Қабылдауды тоқтату',open:'Қабылдауды ашу',
       reset:'Жаңадан бастау',sure:'Растау: бәрін өшіру',none:'жауап жоқ',row:'жол',
       why:{3:'Дұрыс: Ерланның бойы жетеді, бірақ жасы 12. И үшін екі шарт та керек.',5:'И-ді ИЛИ деп түсінеді: «бойы жетсе болды».',4:'>= белгісін > деп оқиды: 150-ді шартқа кірмейді деп санайды.'}},
     ru:{title:'Детектив данных: ответы',pickCls:'Выберите класс.',ans:'Ответили',on:'Ответы принимаются.',off:'Приём остановлен.',
-      reveal:'Показать правильный ответ',hide:'Скрыть ответ',names:'Показать имена',hideNames:'Скрыть имена',stop:'Остановить приём',open:'Открыть приём',
+      reveal:'Показать правильный ответ',hide:'Скрыть ответ',list:'Ответ каждого ученика',cols:['№','Ученик','Выбранные строки','Оценка'],okL:'Верно',partL:'Частично (3 и другие)',badL:'Неверно',exact:'Выбрали только 3',stop:'Остановить приём',open:'Открыть приём',
       reset:'Начать заново',sure:'Подтвердить: удалить всё',none:'нет ответа',row:'строка',
       why:{3:'Верно: рост Ерлана подходит, но ему 12 лет. Для И нужны оба условия.',5:'Путает И с ИЛИ: «достаточно роста».',4:'Читает >= как >: считает, что 150 не подходит.'}}
   };
   var $=function(id){return document.getElementById(id);};
-  var lang='kk',cls='',shown=false,showNames=false,sure=false,last=null,timer=null;
+  var lang='kk',cls='',shown=false,sure=false,last=null,timer=null;
   try{lang=localStorage.getItem('detTLang')||'kk';cls=localStorage.getItem('detTCls')||'';}catch(e){}
   if(CLASSES.indexOf(cls)<0)cls='';
   var sel=$('cls');
@@ -82,7 +86,6 @@ button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
     $('board').className=cls?'':'hide';
     $('tAns').textContent=t.ans;
     $('reveal').textContent=shown?t.hide:t.reveal;
-    $('names').textContent=showNames?t.hideNames:t.names;
     $('reset').textContent=sure?t.sure:t.reset;
     if(!last||last.cls!==cls)return;
     var s=last;
@@ -97,13 +100,18 @@ button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
       row.querySelector('.v').textContent=c+' ('+pct+'%)';bars.appendChild(row);
       if(shown&&t.why[n]){var w=document.createElement('div');w.className='why';w.textContent=t.why[n];bars.appendChild(w);}
     });
-    var pp=$('people');pp.className='people'+(showNames?'':' hide');pp.innerHTML='';
-    s.people.forEach(function(x){
-      var d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');
-      a.textContent=x.name;
-      if(x.choice){b.textContent=x.choice+' '+t.row+(shown?(x.choice===s.correct?' ✓':' ✗'):'');}
-      else{b.textContent=t.none;b.className='miss';}
-      d.appendChild(a);d.appendChild(b);pp.appendChild(d);
+    $('state').textContent=(s.open?t.on:t.off)+(shown?' · '+t.exact+': '+s.exact:'');
+    $('tList').textContent=t.list;
+    var pp=$('people');pp.innerHTML='';
+    var hr=pp.insertRow();t.cols.forEach(function(h,k){if(k===3&&!shown)return;var th=document.createElement('th');th.textContent=h;hr.appendChild(th);});
+    s.people.forEach(function(x,k){
+      var r=pp.insertRow();r.insertCell().textContent=k+1;r.insertCell().textContent=x.name;
+      var c=r.insertCell();
+      if(x.choices.length){c.textContent=x.choices.join(', ');c.className='c';}else{c.textContent=t.none;c.className='miss';}
+      if(shown){var g=r.insertCell();if(x.choices.length){var has=x.choices.indexOf(s.correct)>=0;
+        if(has&&x.choices.length===1){g.textContent='✓ '+t.okL;g.className='ok2';}
+        else if(has){g.textContent='≈ '+t.partL;g.className='part';}
+        else{g.textContent='✗ '+t.badL;g.className='miss';}}}
     });
   }
   function poll(){if(!cls)return;var c=cls;google.script.run.withSuccessHandler(function(s){if(c===cls){last=s;paint();}}).withFailureHandler(function(){}).stats(KEY,c);}
@@ -112,7 +120,6 @@ button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
   sel.onchange=function(){cls=this.value;last=null;shown=false;sure=false;try{localStorage.setItem('detTCls',cls);}catch(e){}paint();poll();};
   document.addEventListener('click',function(e){var b=e.target.closest('[data-lang]');if(b){lang=b.dataset.lang;try{localStorage.setItem('detTLang',lang);}catch(err){}paint();}});
   $('reveal').onclick=function(){shown=!shown;paint();};
-  $('names').onclick=function(){showNames=!showNames;paint();};
   $('open').onclick=function(){call('setOpen',!(last&&last.open));};
   $('reset').onclick=function(){if(sure){sure=false;shown=false;call('resetVotes');}else{sure=true;paint();}};
 
