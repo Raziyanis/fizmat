@@ -21,6 +21,7 @@ label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
 .langs{display:flex;gap:10px;flex-wrap:wrap}
 .who{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font-size:15px;color:#5B6166;margin-bottom:12px;border-bottom:1px solid #DADDE0;padding-bottom:10px}
 .who button{min-height:36px;font-size:14px;padding:0 12px}
+.wbtn{display:flex;gap:6px;flex-wrap:wrap}
 .kick{color:#B4501A;font-weight:700;font-size:15px;margin:0 0 4px}
 .rule{font-size:18px}
 .formula{font:700 17px 'Courier New',monospace;background:#F4F5F6;border:1px solid #DADDE0;border-radius:8px;padding:10px 12px;margin:12px 0;overflow-wrap:anywhere}
@@ -82,7 +83,7 @@ td.n{text-align:right}
 </section>
 
 <section id="app" class="hide">
-<div class="who"><span id="whoTxt"></span><button id="notMe"></button></div>
+<div class="who"><span id="whoTxt"></span><span class="wbtn"><button data-lang="kk">ҚАЗ</button><button data-lang="ru">РУС</button><button id="notMe"></button></span></div>
 <div id="stage"></div>
 <p id="closed" class="wait hide"></p>
 </section>
@@ -329,7 +330,9 @@ td.n{text-align:right}
   /* ---------- оқиғалар ---------- */
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-lang]');
-    if(b){lang=b.dataset.lang;prof.lang=lang;saveProf();paintLogin();return;}
+    if(b){lang=b.dataset.lang;prof.lang=lang;saveProf();paintLogin();
+      if(draft){$('notMe').textContent=T[lang].notMe;sentMsg=stage===1&&draft.s1.sent&&sentMsg?T[lang].s1.ok(draft.s1.sent.join(', ')):'';if(stage)rerender();else $('stage').innerHTML='<p class="hint">'+T[lang].loading+'</p>';}
+      return;}
     if(!draft)return;
     var p=e.target.closest('#picks button');
     if(p&&!busy){var n=+p.dataset.n,i=draft.s1.sel.indexOf(n);if(i>=0)draft.s1.sel.splice(i,1);else draft.s1.sel.push(n);saveDraft();paintButtons();return;}
