@@ -131,11 +131,11 @@ details summary{cursor:pointer;font-weight:700}
         p2:'2. Эксперимент: болжа, өзгерт, тексер',p2s:'Әр өзгерістен <b>бұрын</b> Ең биік, Ең аласа, Орташа бой қандай болатынын болжап жаз, сосын «Өзгерт те тексер» батырмасын бас. Болжамды кейін өзгертуге болмайды.',
         exFull:['Нұрлан бойын өлшетуге келмеді, ұяшыққа 0 жаздық','Нұрланның ұяшығын бос қалдырдық','Қате терілді: 155 орнына 1550'],
         p3:'3. Ойлан',p3s:'1 мен 2-тәжірибеде нәтиже неге әртүрлі шықты? Бос ұяшық пен 0-дің айырмашылығы неде? Жауабыңды жазып, «Жіберу» бас.',
-        demo:'Тақтада көрсету:',demoBase:'Бастапқы кесте',res:'Нәтижелер',
+        demo:'Тақтада көрсету:',demoBase:'Бастапқы кесте',res:'Нәтижелер',wait:'тексермеді',
         lead:'Оқушылар G2, G3, G4 ұяшықтарынан функцияларды табады, сосын болжап, өзгертіп, тексереді.',pass:'Функция паспорты: тапқандар',
-        exp:'Эксперимент: орташа бойды дәл болжағандар',ex:['0 жазылды','Бос қалды','1550 терілді'],
+        exp:'Эксперимент: дәл болжағандар',expCols:['Тәжірибе','Жасағандар'],ex:['0 жазылды','Бос қалды','1550 терілді'],
         same:'Бос ұяшық пен 0-ге бірдей орташа болжағандар',q:'Талқылау: «Бос ұяшық пен 0 неге әртүрлі нәтиже берді?»',
-        cols:['№','Оқушы','Паспорт','0: орташа','Бос: орташа','1550: орташа','Түсіндірмесі'],key:'Күтілетін нәтижелер (тақтада ашпаңыз)',base:'Бастапқы',chg:'Өзгеріс',done:'жасады'}},
+        cols:['№','Оқушы','Паспорт (G2 · G3 · G4)','1. 0 жазылды','2. Бос қалды','3. 1550 терілді','Түсіндірмесі'],trio:'биік · аласа · орташа',key:'Күтілетін нәтижелер (тақтада ашпаңыз)',base:'Бастапқы',chg:'Өзгеріс',done:'жасады'}},
     ru:{pickCls:'Выберите класс.',st:['Повторение','Обратное проектирование','Ожидаемый результат','Формула-археология'],min:'мин',
       ans:'Ответили',s2how:'Как ты посчитал эти числа?',on:'Ответы принимаются.',off:'Приём остановлен.',stop:'Остановить приём',open:'Открыть приём',
       reset:'Очистить этот этап',sure:'Подтвердить: удалить ответы',reveal:'Показать правильный ответ',hide:'Скрыть ответ',start:'Старт',pause:'Пауза',
@@ -158,11 +158,11 @@ details summary{cursor:pointer;font-weight:700}
         p2:'2. Эксперимент: предскажи, измени, проверь',p2s:'<b>До</b> каждого изменения запиши, каким будет Самый высокий, Самый низкий и Средний рост, затем нажми «Изменить и проверить». Прогноз потом изменить нельзя.',
         exFull:['Нұрлан не пришёл на измерение, в ячейку записали 0','Ячейку Нұрлана оставили пустой','Опечатка: вместо 155 набрали 1550'],
         p3:'3. Подумай',p3s:'Почему в 1-м и 2-м опытах результаты разные? Чем пустая ячейка отличается от 0? Напиши ответ и нажми «Отправить».',
-        demo:'Показать на доске:',demoBase:'Исходная таблица',res:'Результаты',
+        demo:'Показать на доске:',demoBase:'Исходная таблица',res:'Результаты',wait:'не проверил',
         lead:'Ученики находят функции в ячейках G2, G3, G4, затем предсказывают, меняют и проверяют.',pass:'Паспорт функции: нашли',
-        exp:'Эксперимент: точно предсказали средний рост',ex:['Записали 0','Оставили пустой','Набрали 1550'],
+        exp:'Эксперимент: точно предсказали',expCols:['Опыт','Выполнили'],ex:['Записали 0','Оставили пустой','Набрали 1550'],
         same:'Одинаково предсказали среднее для пустой ячейки и 0',q:'Обсуждение: «Почему пустая ячейка и 0 дали разные результаты?»',
-        cols:['№','Ученик','Паспорт','0: среднее','Пусто: среднее','1550: среднее','Объяснение'],key:'Ожидаемые результаты (не открывайте на доске)',base:'Исходная',chg:'Изменение',done:'выполнили'}}
+        cols:['№','Ученик','Паспорт (G2 · G3 · G4)','1. Записали 0','2. Пусто','3. Набрали 1550','Объяснение'],trio:'выс. · низ. · сред.',key:'Ожидаемые результаты (не открывайте на доске)',base:'Исходная',chg:'Изменение',done:'выполнили'}}
   };
   var $=function(id){return document.getElementById(id);};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -259,21 +259,22 @@ details summary{cursor:pointer;font-weight:700}
   function b4(s){
     var t=T[lang],x=t.s4,ans=answered(s),n=ans.length||1;
     var found=KEYS.map(function(k){var c=0;ans.forEach(function(p){if(ALT[k].indexOf(normG(p.d.pp[k]))>=0)c++;});return '<div>'+t.lbl[k]+'<b>'+c+' / '+ans.length+'</b></div>';}).join('');
-    var exps=x.ex.map(function(lbl,i){var done=0,ok=0;ans.forEach(function(p){var e=p.d.ex[i];if(e&&e.done){done++;if(close(num(e.avg),EXR[i].avg))ok++;}});
-      return '<div>'+lbl+'<b>'+(shown?ok+' / '+done:done)+'</b>'+(shown?'':x.done)+'</div>';}).join('');
+    var exps='<div class="scroll"><table class="people"><tr><th>'+x.expCols[0]+'</th><th>'+x.expCols[1]+'</th>'+KEYS.map(function(k){return '<th>'+t.lbl[k]+' ✓</th>';}).join('')+'</tr>'+
+      x.ex.map(function(lbl,i){var done=0,ok={max:0,min:0,avg:0};ans.forEach(function(p){var e=p.d.ex[i];if(e&&e.done){done++;KEYS.forEach(function(k){if(close(num(e[k]),EXR[i][k]))ok[k]++;});}});
+        return '<tr><td>'+(i+1)+'. '+lbl+'</td><td><b>'+done+'</b></td>'+KEYS.map(function(k){return '<td><b>'+(shown?ok[k]+' / '+done:'·')+'</b></td>';}).join('')+'</tr>';}).join('')+'</table></div>';
     var same=0;ans.forEach(function(p){var a=num(p.d.ex[0]&&p.d.ex[0].avg),b=num(p.d.ex[1]&&p.d.ex[1].avg);if(a!==null&&b!==null&&Math.abs(a-b)<0.05)same++;});
     var rows=s.people.map(function(p,k){var d=p.d;if(!d)return '<tr><td>'+(k+1)+'</td><td>'+esc(p.name)+'</td><td class="miss" colspan="5">'+t.none+'</td></tr>';
-      var pass=KEYS.map(function(q){return ALT[q].indexOf(normG(d.pp[q]))>=0?'<span class="ok2">✓</span>':(d.pp[q]?'<span class="miss">✗</span>':'<span class="muted">·</span>');}).join(' ');
-      var ex=[0,1,2].map(function(i){var e=d.ex[i]||{};var v=e.avg;if(!e.done&&!v)return '<td class="muted">—</td>';var good=close(num(v),EXR[i].avg);
-        return '<td><b>'+esc(v||'?')+'</b>'+(shown&&e.done?(good?' <span class="ok2">✓</span>':' <span class="miss">✗</span>'):'')+'</td>';}).join('');
+      var pass=KEYS.map(function(q){var v=d.pp[q];if(!v)return '<span class="muted">—</span>';return '<b>'+esc(v)+'</b>'+(ALT[q].indexOf(normG(v))>=0?' <span class="ok2">✓</span>':' <span class="miss">✗</span>');}).join(' · ');
+      var ex=[0,1,2].map(function(i){var e=d.ex[i]||{};if(!e.done&&!e.max&&!e.min&&!e.avg)return '<td class="muted">—</td>';
+        return '<td style="white-space:nowrap">'+KEYS.map(function(q){var v=e[q];var mark=shown&&e.done&&v?(close(num(v),EXR[i][q])?' <span class="ok2">✓</span>':' <span class="miss">✗</span>'):'';return '<b>'+(v?esc(v):'?')+'</b>'+mark;}).join(' · ')+(e.done?'':' <span class="muted">('+t.s4.wait+')</span>')+'</td>';}).join('');
       return '<tr><td>'+(k+1)+'</td><td>'+esc(p.name)+'</td><td>'+pass+'</td>'+ex+'<td>'+esc(d.why)+'</td></tr>';});
     var key='<details id="keyBox" class="card" style="margin-top:16px"'+(keyOpen?' open':'')+'><summary>'+x.key+'</summary><div class="scroll"><table class="dt"><tr><th>'+x.chg+'</th>'+KEYS.map(function(k){return '<th>'+t.lbl[k]+'</th>';}).join('')+'</tr>'+
       [[x.base,BASE]].concat(x.ex.map(function(l,i){return [l,EXR[i]];})).map(function(r){return '<tr><td>'+r[0]+'</td>'+KEYS.map(function(k){return '<td class="n">'+fmt(r[1][k])+'</td>';}).join('')+'</tr>';}).join('')+'</table></div></details>';
     var task='<div class="task"><p class="rule">'+x.lead2+'</p>'+sheet()+
       '<h2>'+x.p1+'</h2>'+steps(x.p1s)+'<h2>'+x.p2+'</h2><p class="rule">'+x.p2s+'</p><ol>'+x.exFull.map(function(e){return '<li>'+e+'</li>';}).join('')+'</ol><h2>'+x.p3+'</h2><p class="rule">'+x.p3s+'</p></div>';
-    return task+'<h2 class="res">'+x.res+'</h2><div class="grid"><div><p class="rule">'+x.lead+'</p><h2>'+x.pass+'</h2><div class="stat">'+found+'</div><h2>'+x.exp+'</h2><div class="stat">'+exps+'</div>'+
+    return task+'<h2 class="res">'+x.res+'</h2><div class="grid"><div><p class="rule">'+x.lead+'</p><h2>'+x.pass+'</h2><div class="stat">'+found+'</div><h2>'+x.exp+'</h2>'+exps+''+
       '<p class="state" style="margin-top:12px">'+x.same+': '+same+'</p><p class="rule" style="margin-top:16px"><b>'+x.q+'</b></p></div>'+
-      '<div>'+head(s)+controls(s,true)+key+'</div></div><h2>'+t.list+'</h2>'+table(x.cols,rows);
+      '<div>'+head(s)+controls(s,true)+key+'</div></div><h2>'+t.list+'</h2>'+'<p class="muted" style="font-size:14px">'+x.trio+'</p>'+table(x.cols,rows);
   }
 
   function paint(){
