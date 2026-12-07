@@ -64,6 +64,28 @@ details summary{cursor:pointer;font-weight:700}
 .stat b{display:block;font-size:28px}
 .goal{border:2px solid #EBC3A3;border-radius:14px;padding:6px 18px;margin-top:12px;font-size:22px}
 .goal span{color:#5B6166}
+.task{border:2px solid #DADDE0;border-radius:14px;padding:4px 20px 16px;margin-top:12px}
+.task h2{margin-top:14px}
+.task ol{font-size:20px;padding-left:26px;margin:8px 0}
+.task ol li+li{margin-top:4px}
+.res{font-size:22px;margin-top:22px;border-top:2px solid #DADDE0;padding-top:4px}
+.mock{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.mock div{border:2px dashed #DADDE0;border-radius:10px;padding:8px 12px;font-size:16px;color:#5B6166}
+.win{border:1px solid #DADDE0;border-radius:14px;overflow:hidden;margin-top:12px}
+.fbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #DADDE0;background:#F4F5F6}
+.nbox{font:700 16px 'Courier New',monospace;background:#FFFFFF;border:1px solid #DADDE0;border-radius:6px;padding:6px 10px;min-width:52px;text-align:center}
+.fx{font:italic 700 20px Georgia,serif;color:#B4501A}
+.fcode{flex:1;font:700 20px 'Courier New',monospace;background:#FFFFFF;border:1px solid #DADDE0;border-radius:6px;padding:6px 10px;overflow-wrap:anywhere;min-height:38px}
+.sheet{font-size:19px;min-width:680px}
+.sheet th,.sheet td{border:1px solid #DADDE0;height:46px;padding:0 12px;white-space:nowrap}
+.sheet th{background:#F4F5F6;color:#5B6166;font-size:14px;text-align:center}
+.sheet td{cursor:pointer}
+.sheet td.h{font-weight:700}
+.sheet td.f{font-weight:700;color:#B4501A}
+.sheet td.on{outline:3px solid #B4501A;outline-offset:-3px}
+.sheet td.rng{background:#FBE3CF}
+.demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid #DADDE0;font-size:15px;color:#5B6166}
+.demo button{min-height:38px;font-size:15px}
 .hide{display:none}
 .empty{color:#5B6166;margin-top:24px}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -88,32 +110,56 @@ details summary{cursor:pointer;font-weight:700}
   var EXPV=[{r:4,v:'0'},{r:4,v:''},{r:4,v:'1550'}];
   var T={
     kk:{pickCls:'Сыныпты таңдаңыз.',st:['Өткенді қайталау','Кері жобалау','Күтілетін нәтиже','Формула-археология'],min:'мин',
-      ans:'Жауап бергендер',on:'Жауаптар қабылданып жатыр.',off:'Қабылдау тоқтатылды.',stop:'Қабылдауды тоқтату',open:'Қабылдауды ашу',
+      ans:'Жауап бергендер',s2how:'Бұл сандарды қалай есептедің?',on:'Жауаптар қабылданып жатыр.',off:'Қабылдау тоқтатылды.',stop:'Қабылдауды тоқтату',open:'Қабылдауды ашу',
       reset:'Осы кезеңді тазалау',sure:'Растау: жауаптарды өшіру',reveal:'Дұрыс жауапты көрсету',hide:'Жауапты жасыру',start:'Бастау',pause:'Пауза',
       list:'Әр оқушының жауабы',none:'жауап жоқ',yes:'Қабылданды',stage:'кезең',
       head:['№','A: Оқушы','B: Бойы, см','C: Жасы','D: Нәтиже'],lbl:{max:'Ең биік',min:'Ең аласа',avg:'Орташа бой'},
       s1:{rule:'Футбол секциясына бойы 150 см-ден кем емес <b>ЖӘНЕ</b> жасы 13-тен кем емес оқушылар қабылданады.',task:'Бір оқушының нәтижесін жаттықтырушы қолмен жазып, қателесті. Қай жол қате?',
         cols:['№','Оқушы','Таңдаған жолдары','Бағасы'],okL:'Дұрыс',partL:'Ішінара',badL:'Қате',exact:'Тек 3-ті таңдағандар',
+        story:'Жаттықтырушы тізімді Excel-де жасады. D бағанындағы нәтижелерді формула есептеді, бірақ бір оқушының нәтижесін жаттықтырушы <b>қолмен</b> жазып, қателесті. <b>Қай оқушының нәтижесі қате?</b>',
+        steps:['Ережені оқы.','Әр оқушыны екі шарт бойынша тексер: бойы ≥ 150 ме? жасы ≥ 13 пе?','Нәтижесі ережеге сәйкес келмейтін жолды тап.','Қате жолдың нөмірін белгілеп (біреуін немесе бірнешеуін), «Жіберу» батырмасын бас.'],
         why:{3:'Дұрыс: Ерланның бойы жетеді, бірақ жасы 12. И үшін екі шарт та керек.',5:'И-ді ИЛИ деп түсінеді: «бойы жетсе болды».',4:'>= белгісін > деп оқиды: 150-ді шартқа кірмейді деп санайды.'}},
-      s2:{q:'Бұл сандар кестеден қалай алынды? Оларды табатын функция Excel-де қалай аталуы мүмкін?',sum:'Секция бойынша қорытынды',wall:'Сыныптың болжамдары',cols:['№','Оқушы','Қалай есептеді','Ең биік','Ең аласа','Орташа'],empty:'Әзірге болжам жоқ.'},
+      s2:{lead:'Мұғалім футбол секциясының кестесінен алынған қорытындыны көрсетті. Бұл сандар қалай шықты? Excel-де оларды қандай функция табады деп ойлайсың?',
+        steps:['Қорытынды сандардың (160, 148, 153) кестеден қалай шыққанын өзің есептеп көр.','«Бұл сандарды қалай есептедің?» өрісіне есептеу жолын жаз.','Әр санды табатын функцияның атын болжап жаз: Ең биік, Ең аласа, Орташа бой.','«Жіберу» батырмасын бас. Болжамыңды 4-кезеңде тексересің.'],
+        mock:'Оқушы толтыратын өрістер',
+        q:'Бұл сандар кестеден қалай алынды? Оларды табатын функция Excel-де қалай аталуы мүмкін?',sum:'Секция бойынша қорытынды',wall:'Сыныптың болжамдары',cols:['№','Оқушы','Қалай есептеді','Ең биік','Ең аласа','Орташа'],empty:'Әзірге болжам жоқ.'},
       s3:{topic:'Сабақ тақырыбы',topicT:'Статистикалық функциялар',goal:'Оқу мақсаты',goalT:'8.2.2.3 — электрондық кестеде статистикалық функцияларды қолдану',q:'Мына сандарды Excel-де өзіміз есептеп шығару үшін сабақтың соңында не істей алуымыз керек?',show:'Критерийлерді көрсету',hideC:'Критерийлерді жасыру',
         crit:['<b>К1.</b> Орташа, ең үлкен және ең кіші мәнді табатын функцияларды тауып, дұрыс жазамын.','<b>К2.</b> Диапазонды саналы таңдаймын: бос ұяшық пен 0-дің нәтижеге әсерін түсіндіремін.','<b>К3.</b> Нәтижеге сүйеніп, қорытынды жасаймын.']},
-      s4:{lead:'Оқушылар G2, G3, G4 ұяшықтарынан функцияларды табады, сосын болжап, өзгертіп, тексереді.',pass:'Функция паспорты: тапқандар',
+      s4:{lead2:'Секция кестесіндегі қорытынды сандардың ішінде формулалар жасырылған. Функцияларды өзің тап.',
+        hdr:{A:'Оқушы',B:'Бойы, см',C:'Жасы',D:'Нәтиже',F:'Қорытынды'},
+        p1:'1. Функция паспорты',p1s:['G2, G3, G4 ұяшықтарын бас.','Формула жолынан (fx) функцияның атын оқы.','«Excel-дегі аты» өрісіне жаз да, 2-кезеңдегі болжамыңмен салыстыр.'],
+        p2:'2. Эксперимент: болжа, өзгерт, тексер',p2s:'Әр өзгерістен <b>бұрын</b> Ең биік, Ең аласа, Орташа бой қандай болатынын болжап жаз, сосын «Өзгерт те тексер» батырмасын бас. Болжамды кейін өзгертуге болмайды.',
+        exFull:['Нұрлан бойын өлшетуге келмеді, ұяшыққа 0 жаздық','Нұрланның ұяшығын бос қалдырдық','Қате терілді: 155 орнына 1550'],
+        p3:'3. Ойлан',p3s:'1 мен 2-тәжірибеде нәтиже неге әртүрлі шықты? Бос ұяшық пен 0-дің айырмашылығы неде? Жауабыңды жазып, «Жіберу» бас.',
+        demo:'Тақтада көрсету:',demoBase:'Бастапқы кесте',res:'Нәтижелер',
+        lead:'Оқушылар G2, G3, G4 ұяшықтарынан функцияларды табады, сосын болжап, өзгертіп, тексереді.',pass:'Функция паспорты: тапқандар',
         exp:'Эксперимент: орташа бойды дәл болжағандар',ex:['0 жазылды','Бос қалды','1550 терілді'],
         same:'Бос ұяшық пен 0-ге бірдей орташа болжағандар',q:'Талқылау: «Бос ұяшық пен 0 неге әртүрлі нәтиже берді?»',
         cols:['№','Оқушы','Паспорт','0: орташа','Бос: орташа','1550: орташа','Түсіндірмесі'],key:'Күтілетін нәтижелер (тақтада ашпаңыз)',base:'Бастапқы',chg:'Өзгеріс',done:'жасады'}},
     ru:{pickCls:'Выберите класс.',st:['Повторение','Обратное проектирование','Ожидаемый результат','Формула-археология'],min:'мин',
-      ans:'Ответили',on:'Ответы принимаются.',off:'Приём остановлен.',stop:'Остановить приём',open:'Открыть приём',
+      ans:'Ответили',s2how:'Как ты посчитал эти числа?',on:'Ответы принимаются.',off:'Приём остановлен.',stop:'Остановить приём',open:'Открыть приём',
       reset:'Очистить этот этап',sure:'Подтвердить: удалить ответы',reveal:'Показать правильный ответ',hide:'Скрыть ответ',start:'Старт',pause:'Пауза',
       list:'Ответ каждого ученика',none:'нет ответа',yes:'Принят',stage:'этап',
       head:['№','A: Ученик','B: Рост, см','C: Возраст','D: Результат'],lbl:{max:'Самый высокий',min:'Самый низкий',avg:'Средний рост'},
       s1:{rule:'В футбольную секцию принимают учеников ростом не менее 150 см <b>И</b> в возрасте не менее 13 лет.',task:'Результат одного ученика тренер вписал вручную и ошибся. Какая строка неверна?',
         cols:['№','Ученик','Выбранные строки','Оценка'],okL:'Верно',partL:'Частично',badL:'Неверно',exact:'Выбрали только 3',
+        story:'Тренер составил список в Excel. Результаты в столбце D посчитала формула, но результат одного ученика тренер вписал <b>вручную</b> и ошибся. <b>У какого ученика результат неверный?</b>',
+        steps:['Прочитай правило.','Проверь каждого ученика по двум условиям: рост ≥ 150? возраст ≥ 13?','Найди строку, результат которой не соответствует правилу.','Отметь номер неверной строки (один или несколько) и нажми «Отправить».'],
         why:{3:'Верно: рост Ерлана подходит, но ему 12 лет. Для И нужны оба условия.',5:'Путает И с ИЛИ: «достаточно роста».',4:'Читает >= как >: считает, что 150 не подходит.'}},
-      s2:{q:'Как эти числа получены из таблицы? Как может называться функция Excel, которая их находит?',sum:'Итоги по секции',wall:'Догадки класса',cols:['№','Ученик','Как посчитал','Самый высокий','Самый низкий','Средний'],empty:'Пока догадок нет.'},
+      s2:{lead:'Учитель показал итоги по таблице футбольной секции. Как получились эти числа? Какая функция Excel, по-твоему, их находит?',
+        steps:['Посчитай сам, как итоговые числа (160, 148, 153) получены из таблицы.','В поле «Как ты посчитал эти числа?» запиши способ вычисления.','Запиши догадку о названии функции для каждого числа: Самый высокий, Самый низкий, Средний рост.','Нажми «Отправить». Догадку проверишь на 4-м этапе.'],
+        mock:'Поля, которые заполняет ученик',
+        q:'Как эти числа получены из таблицы? Как может называться функция Excel, которая их находит?',sum:'Итоги по секции',wall:'Догадки класса',cols:['№','Ученик','Как посчитал','Самый высокий','Самый низкий','Средний'],empty:'Пока догадок нет.'},
       s3:{topic:'Тема урока',topicT:'Статистические функции',goal:'Цель обучения',goalT:'8.2.2.3 — использовать статистические функции в электронной таблице',q:'Что мы должны уметь к концу урока, чтобы самим вычислить эти числа в Excel?',show:'Показать критерии',hideC:'Скрыть критерии',
         crit:['<b>К1.</b> Нахожу и правильно записываю функции, которые вычисляют среднее, наибольшее и наименьшее значение.','<b>К2.</b> Осознанно выбираю диапазон: объясняю, как пустая ячейка и 0 влияют на результат.','<b>К3.</b> Делаю вывод на основе результата.']},
-      s4:{lead:'Ученики находят функции в ячейках G2, G3, G4, затем предсказывают, меняют и проверяют.',pass:'Паспорт функции: нашли',
+      s4:{lead2:'В итоговых числах таблицы спрятаны формулы. Найди функции сам.',
+        hdr:{A:'Ученик',B:'Рост, см',C:'Возраст',D:'Результат',F:'Итог'},
+        p1:'1. Паспорт функции',p1s:['Нажми на ячейки G2, G3, G4.','Прочитай название функции в строке формул (fx).','Запиши его в поле «Название в Excel» и сравни со своей догадкой со 2-го этапа.'],
+        p2:'2. Эксперимент: предскажи, измени, проверь',p2s:'<b>До</b> каждого изменения запиши, каким будет Самый высокий, Самый низкий и Средний рост, затем нажми «Изменить и проверить». Прогноз потом изменить нельзя.',
+        exFull:['Нұрлан не пришёл на измерение, в ячейку записали 0','Ячейку Нұрлана оставили пустой','Опечатка: вместо 155 набрали 1550'],
+        p3:'3. Подумай',p3s:'Почему в 1-м и 2-м опытах результаты разные? Чем пустая ячейка отличается от 0? Напиши ответ и нажми «Отправить».',
+        demo:'Показать на доске:',demoBase:'Исходная таблица',res:'Результаты',
+        lead:'Ученики находят функции в ячейках G2, G3, G4, затем предсказывают, меняют и проверяют.',pass:'Паспорт функции: нашли',
         exp:'Эксперимент: точно предсказали средний рост',ex:['Записали 0','Оставили пустой','Набрали 1550'],
         same:'Одинаково предсказали среднее для пустой ячейки и 0',q:'Обсуждение: «Почему пустая ячейка и 0 дали разные результаты?»',
         cols:['№','Ученик','Паспорт','0: среднее','Пусто: среднее','1550: среднее','Объяснение'],key:'Ожидаемые результаты (не открывайте на доске)',base:'Исходная',chg:'Изменение',done:'выполнили'}}
@@ -126,6 +172,7 @@ details summary{cursor:pointer;font-weight:700}
   var BASE=calc(ROWS.map(function(r){return r[1];}));
   var EXR=EXPV.map(function(e){var s=ROWS.map(function(r){return r[1];});s[e.r]=e.v;return calc(s);});
 
+  var demo={sheet:ROWS.map(function(r){return r[1];}),sel:'G2'},keyOpen=false;
   var lang='kk',cls='',shown=false,sure=false,last=null,tLeft=SEC[0],tRun=null,tStage=0;
   try{lang=localStorage.getItem('fsTLang')||'kk';cls=localStorage.getItem('fsTCls')||'';}catch(e){}
   if(CLASSES.indexOf(cls)<0)cls='';
@@ -148,6 +195,38 @@ details summary{cursor:pointer;font-weight:700}
     '<button data-act="open">'+(s.open?t.stop:t.open)+'</button><button data-act="reset">'+(sure?t.sure:t.reset)+'</button></div>';}
   function table(cols,rows){return '<div class="scroll"><table class="people"><tr>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>'+rows.join('')+'</table></div>';}
 
+  function steps(a){return '<ol>'+a.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol>';}
+  function cellText(ref){
+    var c=ref[0],r=+ref.slice(1),i=r-2,x=T[lang].s4;
+    if(r===1)return x.hdr[c]||'';
+    if(c==='A'&&ROWS[i])return ROWS[i][0];
+    if(c==='B'&&ROWS[i])return demo.sheet[i];
+    if(c==='C'&&ROWS[i])return ROWS[i][2];
+    if(c==='D'&&ROWS[i])return '=ЕСЛИ(И(B'+r+'>=150;C'+r+'>=13);"'+T[lang].yes+'";"—")';
+    if(c==='F'&&r<=4)return T[lang].lbl[KEYS[r-2]];
+    if(c==='G'&&r<=4)return '='+{max:'МАКС',min:'МИН',avg:'СРЗНАЧ'}[KEYS[r-2]]+'(B2:B6)';
+    return '';
+  }
+  function sheet(){
+    var v=calc(demo.sheet),sel=demo.sel,rng={},cols=['A','B','C','D','E','F','G'],x=T[lang].s4;
+    if(/^G[2-4]$/.test(sel))['B2','B3','B4','B5','B6'].forEach(function(q){rng[q]=1;});
+    if(/^D[2-6]$/.test(sel)){rng['B'+sel.slice(1)]=1;rng['C'+sel.slice(1)]=1;}
+    var h='<tr><th></th>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
+    for(var r=1;r<=6;r++){
+      h+='<tr><th>'+r+'</th>';
+      cols.forEach(function(c){
+        var ref=c+r,inner,k='';
+        if(r===1){inner=esc(cellText(ref));k='h';}
+        else if(c==='D'){inner=((num(demo.sheet[r-2])||0)>=150&&ROWS[r-2][2]>=13)?T[lang].yes:'—';k='f';}
+        else if(c==='G'&&r<=4){inner=fmt(v[KEYS[r-2]]);k='f n';}
+        else{inner=esc(cellText(ref));if(c==='B'||c==='C')k='n';}
+        h+='<td class="'+k+(ref===sel?' on':'')+(rng[ref]?' rng':'')+'" data-cell="'+ref+'">'+inner+'</td>';
+      });
+      h+='</tr>';
+    }
+    return '<div class="win"><div class="fbar"><span class="nbox">'+sel+'</span><span class="fx">fx</span><div class="fcode">'+esc(cellText(sel))+'</div></div><div class="scroll"><table class="sheet">'+h+'</table></div>'+
+      '<div class="demo">'+x.demo+' <button data-demo="-1">'+x.demoBase+'</button>'+x.ex.map(function(l,i){return '<button data-demo="'+i+'">'+(i+1)+'. '+l+'</button>';}).join('')+'</div></div>';
+  }
   function b1(s){
     var t=T[lang],x=t.s1,counts=[0,0,0,0,0],exact=0,ans=answered(s);
     ans.forEach(function(p){p.d.c.forEach(function(n){counts[n-1]++;});if(p.d.c.length===1&&p.d.c[0]===s.correct)exact++;});
@@ -157,7 +236,7 @@ details summary{cursor:pointer;font-weight:700}
     var rows=s.people.map(function(p,k){var c=p.d?p.d.c:[];var g='';
       if(shown&&c.length){var has=c.indexOf(s.correct)>=0;g=has&&c.length===1?'<td class="ok2">✓ '+x.okL+'</td>':has?'<td class="part">≈ '+x.partL+'</td>':'<td class="miss">✗ '+x.badL+'</td>';}else if(shown)g='<td></td>';
       return '<tr><td>'+(k+1)+'</td><td>'+esc(p.name)+'</td>'+(c.length?'<td><b>'+c.join(', ')+'</b></td>':'<td class="miss">'+t.none+'</td>')+g+'</tr>';});
-    return '<div class="grid"><div><p class="rule">'+x.rule+'</p><div class="formula">=ЕСЛИ(И(B2&gt;=150;C2&gt;=13);"'+t.yes+'";"—")</div><p class="rule">'+x.task+'</p>'+detTable(shown)+'</div>'+
+    return '<div class="grid"><div><p class="rule">'+x.rule+'</p><div class="formula">=ЕСЛИ(И(B2&gt;=150;C2&gt;=13);"'+t.yes+'";"—")</div><p class="rule">'+x.story+'</p>'+detTable(shown)+steps(x.steps)+'</div>'+
       '<div>'+head(s)+'<div class="bars">'+bars+'</div>'+(shown?'<p class="state">'+x.exact+': '+exact+'</p>':'')+controls(s,true)+'</div></div>'+
       '<h2>'+t.list+'</h2>'+table(x.cols.slice(0,shown?4:3),rows);
   }
@@ -168,7 +247,8 @@ details summary{cursor:pointer;font-weight:700}
       order.sort(function(a,b){return m[b]-m[a];});
       return '<p style="margin-bottom:0"><b>'+t.lbl[k]+'</b></p><div class="chips">'+(order.map(function(g){return '<span>'+esc(g)+(m[g]>1?'<i>×'+m[g]+'</i>':'')+'</span>';}).join('')||'<span class="muted" style="background:none;border:0;font-weight:400">—</span>')+'</div>';}).join('');
     var rows=s.people.map(function(p,k){var d=p.d;return '<tr><td>'+(k+1)+'</td><td>'+esc(p.name)+'</td>'+(d?'<td>'+esc(d.how)+'</td>'+KEYS.map(function(q){return '<td><b>'+esc(d.g[q])+'</b></td>';}).join(''):'<td class="miss" colspan="4">'+t.none+'</td>')+'</tr>';});
-    return '<div class="grid"><div><h1>'+x.q+'</h1><p><b>'+x.sum+'</b></p>'+sumCard()+detTable(false)+'</div>'+
+    return '<div class="grid"><div><h1>'+x.q+'</h1><p><b>'+x.sum+'</b></p>'+sumCard()+detTable(false)+'<div class="task"><p class="rule">'+x.lead+'</p>'+steps(x.steps)+
+      '<p class="muted" style="margin-bottom:0">'+x.mock+':</p><div class="mock"><div style="grid-column:1/-1">'+T[lang].s2how+'</div>'+KEYS.map(function(k){return '<div>'+t.lbl[k]+'</div>';}).join('')+'</div></div></div>'+
       '<div>'+head(s)+'<h2>'+x.wall+'</h2>'+(ans.length?wall:'<p class="muted">'+x.empty+'</p>')+controls(s,false)+'</div></div><h2>'+t.list+'</h2>'+table(x.cols,rows);
   }
   function b3(){
@@ -187,9 +267,11 @@ details summary{cursor:pointer;font-weight:700}
       var ex=[0,1,2].map(function(i){var e=d.ex[i]||{};var v=e.avg;if(!e.done&&!v)return '<td class="muted">—</td>';var good=close(num(v),EXR[i].avg);
         return '<td><b>'+esc(v||'?')+'</b>'+(shown&&e.done?(good?' <span class="ok2">✓</span>':' <span class="miss">✗</span>'):'')+'</td>';}).join('');
       return '<tr><td>'+(k+1)+'</td><td>'+esc(p.name)+'</td><td>'+pass+'</td>'+ex+'<td>'+esc(d.why)+'</td></tr>';});
-    var key='<details class="card" style="margin-top:16px"><summary>'+x.key+'</summary><div class="scroll"><table class="dt"><tr><th>'+x.chg+'</th>'+KEYS.map(function(k){return '<th>'+t.lbl[k]+'</th>';}).join('')+'</tr>'+
+    var key='<details id="keyBox" class="card" style="margin-top:16px"'+(keyOpen?' open':'')+'><summary>'+x.key+'</summary><div class="scroll"><table class="dt"><tr><th>'+x.chg+'</th>'+KEYS.map(function(k){return '<th>'+t.lbl[k]+'</th>';}).join('')+'</tr>'+
       [[x.base,BASE]].concat(x.ex.map(function(l,i){return [l,EXR[i]];})).map(function(r){return '<tr><td>'+r[0]+'</td>'+KEYS.map(function(k){return '<td class="n">'+fmt(r[1][k])+'</td>';}).join('')+'</tr>';}).join('')+'</table></div></details>';
-    return '<div class="grid"><div><p class="rule">'+x.lead+'</p><h2>'+x.pass+'</h2><div class="stat">'+found+'</div><h2>'+x.exp+'</h2><div class="stat">'+exps+'</div>'+
+    var task='<div class="task"><p class="rule">'+x.lead2+'</p>'+sheet()+
+      '<h2>'+x.p1+'</h2>'+steps(x.p1s)+'<h2>'+x.p2+'</h2><p class="rule">'+x.p2s+'</p><ol>'+x.exFull.map(function(e){return '<li>'+e+'</li>';}).join('')+'</ol><h2>'+x.p3+'</h2><p class="rule">'+x.p3s+'</p></div>';
+    return task+'<h2 class="res">'+x.res+'</h2><div class="grid"><div><p class="rule">'+x.lead+'</p><h2>'+x.pass+'</h2><div class="stat">'+found+'</div><h2>'+x.exp+'</h2><div class="stat">'+exps+'</div>'+
       '<p class="state" style="margin-top:12px">'+x.same+': '+same+'</p><p class="rule" style="margin-top:16px"><b>'+x.q+'</b></p></div>'+
       '<div>'+head(s)+controls(s,true)+key+'</div></div><h2>'+t.list+'</h2>'+table(x.cols,rows);
   }
@@ -214,8 +296,11 @@ details summary{cursor:pointer;font-weight:700}
   function call(fn,arg){var r=google.script.run.withSuccessHandler(apply(cls));if(arg===undefined)r[fn](KEY,cls);else r[fn](KEY,cls,arg);}
 
   sel.onchange=function(){cls=this.value;last=null;shown=false;sure=false;tStage=0;try{localStorage.setItem('fsTCls',cls);}catch(e){}paint();poll();};
+  document.addEventListener('toggle',function(e){if(e.target.id==='keyBox')keyOpen=e.target.open;},true);
   document.addEventListener('click',function(e){
+    var td=e.target.closest('td[data-cell]');if(td){demo.sel=td.dataset.cell;paint();return;}
     var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+    if(d.demo!==undefined){var i=+d.demo;demo.sheet=ROWS.map(function(r){return r[1];});if(i>=0)demo.sheet[EXPV[i].r]=EXPV[i].v;demo.sel='G4';paint();return;}
     if(d.lang){lang=d.lang;try{localStorage.setItem('fsTLang',lang);}catch(err){}paint();return;}
     if(d.st){shown=false;sure=false;call('setStage',+d.st);return;}
     if(d.tm==='go'){if(tRun){clearInterval(tRun);tRun=null;}else tRun=setInterval(tick,1000);timerUI();return;}
