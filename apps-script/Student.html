@@ -144,7 +144,7 @@ td.n{text-align:right}
         exp:'2. Эксперимент: болжа, өзгерт, тексер',expHint:'Әр өзгерістен <b>бұрын</b> нәтиже қандай болатынын болжап жаз. Әр тәжірибе бастапқы кестеден басталады.',
         ex:['Нұрлан бойын өлшетуге келмеді, ұяшыққа 0 жаздық','Нұрланның ұяшығын бос қалдырдық','Қате терілді: 155 орнына 1550'],
         guess:'болжам',run:'Өзгерт те тексер',hit:'✓ болжам дәл',was:'болжам: ',reset:'Бастапқы кестеге қайтар',
-        think:'Ойлан',why:'1 мен 2-тәжірибеде нәтиже неге әртүрлі шықты? Бос ұяшық пен 0-дің айырмашылығы неде?'}},
+        think:'3. Ойлан',after:'Алдымен 1 және 2-тәжірибені орында, сосын жаз.',why:'1 мен 2-тәжірибеде нәтиже неге әртүрлі шықты? Бос ұяшық пен 0-дің айырмашылығы неде?'}},
     ru:{cls:'Выбери класс',name:'Выбери фамилию и имя',pick:'— выбери —',start:'Начать',loading:'Загрузка списка…',notMe:'Войти как другой ученик',
       send:'Отправить',resend:'Отправить заново',sending:'Отправка…',sent:'Ответ отправлен.',closed:'Учитель остановил приём ответов.',err:'Нет связи. Нажми ещё раз.',moved:'Учитель перешёл к следующему этапу.',
       stage:'этап',yes:'Принят',
@@ -177,7 +177,7 @@ td.n{text-align:right}
         exp:'2. Эксперимент: предскажи, измени, проверь',expHint:'<b>До</b> каждого изменения запиши, каким будет результат. Каждый опыт начинается с исходной таблицы.',
         ex:['Нұрлан не пришёл на измерение, в ячейку записали 0','Ячейку Нұрлана оставили пустой','Опечатка: вместо 155 набрали 1550'],
         guess:'прогноз',run:'Изменить и проверить',hit:'✓ прогноз точный',was:'прогноз: ',reset:'Вернуть исходную таблицу',
-        think:'Подумай',why:'Почему в 1-м и 2-м опытах результаты разные? Чем пустая ячейка отличается от 0?'}}
+        think:'3. Подумай',after:'Сначала выполни 1-й и 2-й опыты, затем напиши ответ.',why:'Почему в 1-м и 2-м опытах результаты разные? Чем пустая ячейка отличается от 0?'}}
   };
   var $=function(id){return document.getElementById(id);};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -367,7 +367,7 @@ td.n{text-align:right}
     return kicker()+'<h1>'+s.title+'</h1><p>'+s.lead+'</p><div class="lab"><div class="labL">'+sheet()+'</div><div class="labR">'+
       '<h2 style="margin-top:0">'+s.pass+'</h2><p class="hint">'+s.passHint+'</p><div class="pass">'+pass+'</div>'+
       '<h2>'+s.exp+'</h2><p class="hint">'+s.expHint+'</p><div class="card">'+exps+'<p><button data-reset="1">'+s.reset+'</button></p></div>'+
-      '<div class="card hot'+(both?'':' hide')+'"><b>'+s.think+'</b><label style="margin-top:10px">'+s.why+'<textarea data-why="1">'+esc(d.why)+'</textarea></label></div>'+
+      '<div class="card hot"><b>'+s.think+'</b><label style="margin-top:10px">'+s.why+'<textarea data-why="1">'+esc(d.why)+'</textarea></label>'+(both?'':'<p class="hint">'+s.after+'</p>')+'</div>'+
       '<p style="margin-top:16px"><button class="go" id="send" data-send="5"></button></p><p class="msg" id="msg" role="status"></p></div></div>';
   }
   function render(){
