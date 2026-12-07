@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.5 Arial,sans-serif;color:#2F3437;background:#FFFFFF}
+main{max-width:1000px;margin:0 auto;padding:20px 20px 40px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{font-size:28px;margin:0}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,button{font:700 16px Arial,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #DADDE0;background:#FFFFFF;color:#2F3437}
+button{cursor:pointer}
+button.on{border-color:#B4501A;background:#FDF1E7;color:#B4501A}
+button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
+.total{font-size:22px;margin-top:16px}
+.total b{font-size:40px;color:#B4501A}
+#state{font-weight:700;color:#5B6166}
+.bars{margin-top:20px;display:flex;flex-direction:column;gap:14px}
+.bar{display:grid;grid-template-columns:60px minmax(0,1fr) 120px;gap:12px;align-items:center}
+.bar .n{font-size:28px;font-weight:700;text-align:center}
+.track{height:44px;background:#F4F5F6;border-radius:8px;overflow:hidden}
+.fill{height:100%;background:#C9CDD1;transition:width .4s}
+.bar.ok .fill{background:#B4501A}
+.bar .v{font-size:22px;font-weight:700;white-space:nowrap}
+.why{margin:-6px 0 0 72px;font-size:16px;color:#5B6166}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.people{margin-top:20px;columns:2 260px;column-gap:24px}
+.people div{break-inside:avoid;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #DADDE0;padding:6px 0;font-size:16px}
+.people b{white-space:nowrap}
+.miss{color:#B42318}
+.hide{display:none}
+.empty{color:#5B6166;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+<h1 id="title"></h1>
+<div class="ctl"><select id="cls" aria-label="Сынып"></select><button data-lang="kk">ҚАЗ</button><button data-lang="ru">РУС</button></div>
+</div>
+<div id="board" class="hide">
+<p class="total"><span id="tAns"></span>: <b id="total">0</b> / <span id="size">0</span></p>
+<p id="state"></p>
+<div class="bars" id="bars"></div>
+<div class="row">
+<button class="go" id="reveal"></button>
+<button id="names"></button>
+<button id="open"></button>
+<button id="reset"></button>
+</div>
+<div class="people hide" id="people"></div>
+</div>
+<p class="empty" id="pickCls"></p>
+</main>
+<script>
+(function(){
+  var KEY=<?!= JSON.stringify(key) ?>,CLASSES=<?!= JSON.stringify(classes) ?>;
+  var T={
+    kk:{title:'Деректер детективі: жауаптар',pickCls:'Сыныпты таңдаңыз.',ans:'Жауап бергендер',on:'Жауаптар қабылданып жатыр.',off:'Қабылдау тоқтатылды.',
+      reveal:'Дұрыс жауапты көрсету',hide:'Жауапты жасыру',names:'Аттарды көрсету',hideNames:'Аттарды жасыру',stop:'Қабылдауды тоқтату',open:'Қабылдауды ашу',
+      reset:'Жаңадан бастау',sure:'Растау: бәрін өшіру',none:'жауап жоқ',row:'жол',
+      why:{3:'Дұрыс: Ерланның бойы жетеді, бірақ жасы 12. И үшін екі шарт та керек.',5:'И-ді ИЛИ деп түсінеді: «бойы жетсе болды».',4:'>= белгісін > деп оқиды: 150-ді шартқа кірмейді деп санайды.'}},
+    ru:{title:'Детектив данных: ответы',pickCls:'Выберите класс.',ans:'Ответили',on:'Ответы принимаются.',off:'Приём остановлен.',
+      reveal:'Показать правильный ответ',hide:'Скрыть ответ',names:'Показать имена',hideNames:'Скрыть имена',stop:'Остановить приём',open:'Открыть приём',
+      reset:'Начать заново',sure:'Подтвердить: удалить всё',none:'нет ответа',row:'строка',
+      why:{3:'Верно: рост Ерлана подходит, но ему 12 лет. Для И нужны оба условия.',5:'Путает И с ИЛИ: «достаточно роста».',4:'Читает >= как >: считает, что 150 не подходит.'}}
+  };
+  var $=function(id){return document.getElementById(id);};
+  var lang='kk',cls='',shown=false,showNames=false,sure=false,last=null,timer=null;
+  try{lang=localStorage.getItem('detTLang')||'kk';cls=localStorage.getItem('detTCls')||'';}catch(e){}
+  if(CLASSES.indexOf(cls)<0)cls='';
+  var sel=$('cls');
+  function opt(v,t){var o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o);}
+  opt('','—');CLASSES.forEach(function(c){opt(c,c);});sel.value=cls;
+
+  function paint(){
+    var t=T[lang];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.className=b.dataset.lang===lang?'on':'';});
+    $('title').textContent=t.title;$('pickCls').textContent=cls?'':t.pickCls;
+    $('board').className=cls?'':'hide';
+    $('tAns').textContent=t.ans;
+    $('reveal').textContent=shown?t.hide:t.reveal;
+    $('names').textContent=showNames?t.hideNames:t.names;
+    $('reset').textContent=sure?t.sure:t.reset;
+    if(!last||last.cls!==cls)return;
+    var s=last;
+    $('total').textContent=s.total;$('size').textContent=s.size;
+    $('state').textContent=s.open?t.on:t.off;$('open').textContent=s.open?t.stop:t.open;
+    var max=Math.max.apply(null,s.counts.concat([1])),bars=$('bars');bars.innerHTML='';
+    s.counts.forEach(function(c,i){
+      var n=i+1,pct=s.total?Math.round(c*100/s.total):0;
+      var row=document.createElement('div');row.className='bar'+(shown&&n===s.correct?' ok':'');
+      row.innerHTML='<div class="n"></div><div class="track"><div class="fill"></div></div><div class="v"></div>';
+      row.querySelector('.n').textContent=n;row.querySelector('.fill').style.width=(c*100/max)+'%';
+      row.querySelector('.v').textContent=c+' ('+pct+'%)';bars.appendChild(row);
+      if(shown&&t.why[n]){var w=document.createElement('div');w.className='why';w.textContent=t.why[n];bars.appendChild(w);}
+    });
+    var pp=$('people');pp.className='people'+(showNames?'':' hide');pp.innerHTML='';
+    s.people.forEach(function(x){
+      var d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');
+      a.textContent=x.name;
+      if(x.choice){b.textContent=x.choice+' '+t.row+(shown?(x.choice===s.correct?' ✓':' ✗'):'');}
+      else{b.textContent=t.none;b.className='miss';}
+      d.appendChild(a);d.appendChild(b);pp.appendChild(d);
+    });
+  }
+  function poll(){if(!cls)return;var c=cls;google.script.run.withSuccessHandler(function(s){if(c===cls){last=s;paint();}}).withFailureHandler(function(){}).stats(KEY,c);}
+  function call(fn,arg){var c=cls;var r=google.script.run.withSuccessHandler(function(s){if(c===cls){last=s;paint();}});if(arg===undefined)r[fn](KEY,c);else r[fn](KEY,c,arg);}
+
+  sel.onchange=function(){cls=this.value;last=null;shown=false;sure=false;try{localStorage.setItem('detTCls',cls);}catch(e){}paint();poll();};
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-lang]');if(b){lang=b.dataset.lang;try{localStorage.setItem('detTLang',lang);}catch(err){}paint();}});
+  $('reveal').onclick=function(){shown=!shown;paint();};
+  $('names').onclick=function(){showNames=!showNames;paint();};
+  $('open').onclick=function(){call('setOpen',!(last&&last.open));};
+  $('reset').onclick=function(){if(sure){sure=false;shown=false;call('resetVotes');}else{sure=true;paint();}};
+
+  paint();poll();timer=setInterval(poll,2000);
+})();
+</script>
+</body>
+</html>

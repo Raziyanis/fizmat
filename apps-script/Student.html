@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.5 Arial,sans-serif;color:#2F3437;background:#FFFFFF}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:0 0 14px}
+h2{font-size:19px;margin:20px 0 8px}
+.langs{display:flex;gap:10px;flex-wrap:wrap}
+button{font:700 17px Arial,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid #DADDE0;background:#FFFFFF;color:#2F3437;cursor:pointer}
+button.on{border-color:#B4501A;background:#FDF1E7;color:#B4501A}
+button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
+button:disabled{opacity:.5;cursor:default}
+select{font:17px Arial,sans-serif;width:100%;min-height:48px;padding:0 12px;border:2px solid #DADDE0;border-radius:12px;background:#FFFFFF;color:#2F3437}
+.who{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font-size:15px;color:#5B6166;margin-bottom:12px}
+.who button{min-height:36px;font-size:14px;padding:0 12px}
+.rule{font-size:18px}
+.formula{font:700 17px 'Courier New',monospace;background:#F4F5F6;border:1px solid #DADDE0;border-radius:8px;padding:10px 12px;margin:12px 0;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #DADDE0;padding:8px 10px;text-align:left}
+th{background:#F4F5F6;font-size:15px}
+td.n{text-align:right}
+.picks{display:flex;gap:10px;flex-wrap:wrap}
+.picks button{font-size:24px;width:64px;height:64px;padding:0}
+#msg{margin-top:14px;font-weight:700;min-height:26px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<section id="login">
+<h2 id="tLang">Тіл / Язык</h2>
+<div class="langs"><button data-lang="kk">Қазақша</button><button data-lang="ru">Русский</button></div>
+<h2 id="tClass"></h2>
+<select id="cls"></select>
+<h2 id="tName"></h2>
+<select id="name" disabled></select>
+<p style="margin-top:20px"><button class="go" id="start" disabled></button></p>
+</section>
+
+<section id="task" class="hide">
+<div class="who"><span id="whoTxt"></span><button id="notMe"></button></div>
+<h1 id="title"></h1>
+<p class="rule" id="rule"></p>
+<div class="formula" id="formula"></div>
+<p id="story"></p>
+<div class="scroll"><table id="tbl"></table></div>
+<h2 id="tPick"></h2>
+<div class="picks" id="picks"></div>
+<p id="msg" role="status"></p>
+</section>
+</main>
+<script>
+(function(){
+  var CLASSES=<?!= JSON.stringify(classes) ?>;
+  var T={
+    kk:{cls:'Сыныбыңды таңда',name:'Аты-жөніңді таңда',pickName:'— таңда —',start:'Бастау',loading:'Тізім жүктелуде…',
+      title:'Деректер детективі',
+      rule:'Футбол секциясына бойы 150 см-ден кем емес <b>ЖӘНЕ</b> жасы 13-тен кем емес оқушылар қабылданады.',
+      story:'Жаттықтырушы тізімді Excel-де жасады. D бағанындағы нәтижелерді формула есептеді, бірақ бір оқушының нәтижесін жаттықтырушы <b>қолмен</b> жазып, қателесті. <b>Қай оқушының нәтижесі қате?</b>',
+      head:['№','A: Оқушы','B: Бойы, см','C: Жасы','D: Нәтиже'],yes:'Қабылданды',
+      pick:'Қате жолдың нөмірін таңда',sending:'Жіберілуде…',
+      ok:function(n){return 'Жауабың қабылданды: '+n+'-жол. Ойыңды өзгертсең, басқа нөмірді бас.';},
+      closed:'Дауыс беру жабылды.',err:'Байланыс болмады. Қайта бас.',notMe:'Басқа оқушы ретінде кіру'},
+    ru:{cls:'Выбери класс',name:'Выбери фамилию и имя',pickName:'— выбери —',start:'Начать',loading:'Загрузка списка…',
+      title:'Детектив данных',
+      rule:'В футбольную секцию принимают учеников ростом не менее 150 см <b>И</b> в возрасте не менее 13 лет.',
+      story:'Тренер составил список в Excel. Результаты в столбце D посчитала формула, но результат одного ученика тренер вписал <b>вручную</b> и ошибся. <b>У какого ученика результат неверный?</b>',
+      head:['№','A: Ученик','B: Рост, см','C: Возраст','D: Результат'],yes:'Принят',
+      pick:'Выбери номер неверной строки',sending:'Отправка…',
+      ok:function(n){return 'Ответ принят: строка '+n+'. Если передумаешь, нажми другой номер.';},
+      closed:'Голосование закрыто.',err:'Нет связи. Нажми ещё раз.',notMe:'Войти как другой ученик'}
+  };
+  var ROWS=[['Арман',152,13,1],['Дана',148,14,0],['Ерлан',160,12,1],['Әсем',150,13,1],['Нұрлан',155,12,0]];
+  var $=function(id){return document.getElementById(id);};
+  var prof={};try{prof=JSON.parse(localStorage.getItem('detProfile')||'{}');}catch(e){}
+  var lang=prof.lang||'kk',mine=null,busy=false;
+  function saveProf(){try{localStorage.setItem('detProfile',JSON.stringify(prof));}catch(e){}}
+
+  function opt(sel,val,txt){var o=document.createElement('option');o.value=val;o.textContent=txt;sel.appendChild(o);}
+  function paintLogin(){
+    var t=T[lang];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.className=b.dataset.lang===lang?'on':'';});
+    $('tClass').textContent=t.cls;$('tName').textContent=t.name;$('start').textContent=t.start;
+    if(!$('cls').options.length){opt($('cls'),'',t.pickName);CLASSES.forEach(function(c){opt($('cls'),c,c);});}
+    $('cls').options[0].textContent=t.pickName;
+    if($('name').options.length)$('name').options[0].textContent=t.pickName;
+  }
+  function loadNames(cls,then){
+    var sel=$('name');sel.innerHTML='';sel.disabled=true;$('start').disabled=true;
+    if(!cls)return;
+    opt(sel,'',T[lang].loading);
+    google.script.run.withSuccessHandler(function(list){
+      sel.innerHTML='';opt(sel,'',T[lang].pickName);
+      list.forEach(function(n){opt(sel,n,n);});sel.disabled=false;if(then)then();
+    }).withFailureHandler(function(){sel.innerHTML='';opt(sel,'',T[lang].err);}).getRoster(cls);
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-lang]');
+    if(b){lang=b.dataset.lang;prof.lang=lang;saveProf();paintLogin();}
+  });
+  $('cls').onchange=function(){loadNames(this.value);};
+  $('name').onchange=function(){$('start').disabled=!this.value;};
+  $('start').onclick=function(){prof={lang:lang,cls:$('cls').value,name:$('name').value};saveProf();showTask();};
+  $('notMe').onclick=function(){prof={lang:lang};saveProf();mine=null;$('task').className='hide';$('login').className='';$('cls').value='';loadNames('');paintLogin();};
+
+  function showTask(){
+    var t=T[lang];
+    $('login').className='hide';$('task').className='';
+    $('whoTxt').textContent=prof.cls+' · '+prof.name;$('notMe').textContent=t.notMe;
+    $('title').textContent=t.title;$('rule').innerHTML=t.rule;$('story').innerHTML=t.story;
+    $('formula').textContent='=ЕСЛИ(И(B2>=150;C2>=13);"'+t.yes+'";"—")';
+    var tb=$('tbl');tb.innerHTML='';
+    var tr=tb.insertRow();t.head.forEach(function(h){var th=document.createElement('th');th.textContent=h;tr.appendChild(th);});
+    ROWS.forEach(function(r,i){var row=tb.insertRow();[i+1,r[0],r[1],r[2],r[3]?t.yes:'—'].forEach(function(v,j){var c=row.insertCell();c.textContent=v;if(j===0||j===2||j===3)c.className='n';});});
+    $('tPick').textContent=t.pick;$('msg').textContent='';
+    var p=$('picks');p.innerHTML='';
+    for(var n=1;n<=5;n++){var b=document.createElement('button');b.textContent=n;b.dataset.n=n;p.appendChild(b);}
+    paintPicks();
+  }
+  function paintPicks(){Array.prototype.forEach.call($('picks').children,function(b){b.className=(+b.dataset.n===mine)?'on':'';b.disabled=busy;});}
+  function send(n,tries){
+    var t=T[lang];busy=true;paintPicks();$('msg').textContent=t.sending;
+    google.script.run.withSuccessHandler(function(r){
+      busy=false;
+      if(r&&r.ok){mine=n;$('msg').textContent=t.ok(n);}
+      else if(r&&r.closed){$('msg').textContent=t.closed;}
+      else{$('msg').textContent=t.err;}
+      paintPicks();
+    }).withFailureHandler(function(){
+      if(tries<3){setTimeout(function(){send(n,tries+1);},500+Math.random()*1500);}
+      else{busy=false;paintPicks();$('msg').textContent=t.err;}
+    }).vote(prof.cls,prof.name,n);
+  }
+  $('picks').onclick=function(e){var b=e.target.closest('button');if(b&&!busy)send(+b.dataset.n,0);};
+
+  paintLogin();
+  if(prof.cls&&prof.name&&CLASSES.indexOf(prof.cls)>=0){showTask();}
+})();
+</script>
+</body>
+</html>
