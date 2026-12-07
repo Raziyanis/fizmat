@@ -1,5 +1,5 @@
 /**
- * «Статистикалық функциялар» сабағының веб-ресурсы (1–6 кезең).
+ * «Статистикалық функциялар» сабағының веб-ресурсы (1–7 кезең).
  * Оқушы тілді, сыныпты және аты-жөнін таңдайды. Мұғалім кезеңді ашады,
  * оқушының экраны соған ілеседі. Мұғалім әр оқушының жауабын көреді.
  * 6-кезең жұппен орындалады: жауапты оператор жазады, штурман тапсырманы тек оқиды.
@@ -10,10 +10,10 @@
 const TEACHER_KEY = 'mugalim2026';
 // 1-кезеңнің дұрыс жауабы (жол нөмірі).
 const CORRECT = 3;
-const STAGES = 6;
+const STAGES = 7;
 const PAIR_STAGE = 6;
 // Сервер нұсқасы: мұғалім беті ескі Code.gs-ті осы арқылы таниды.
-const VERSION = 7;
+const VERSION = 8;
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -154,6 +154,11 @@ function clean_(stage, d) {
       b: { why0: str_(b.why0, 300), k: str_(b.k, 12), d: str_(b.d, 12) },
       c: { pick: pick, by: str_(c.by, 10), why: str_(c.why, 400) }
     };
+  }
+  if (stage === 7) {
+    const n = Number(String(d.score).replace(',', '.'));
+    if (!(n >= 0 && n <= 10) || Math.round(n) !== n) throw new Error('score');
+    return { score: n };
   }
   throw new Error('stage');
 }
