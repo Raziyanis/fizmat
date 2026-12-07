@@ -12,6 +12,8 @@ const TEACHER_KEY = 'mugalim2026';
 const CORRECT = 3;
 const STAGES = 6;
 const PAIR_STAGE = 6;
+// Сервер нұсқасы: мұғалім беті ескі Code.gs-ті осы арқылы таниды.
+const VERSION = 7;
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -189,7 +191,7 @@ function teacherState(key, cls) {
     return { names: g.map(function (x) { return list[x]; }), lead: pr.lead[k], d: r ? r.d : null, time: r ? r.t : '' };
   }) : [];
   const loose = list.filter(function (n, i) { return present_(all, cls, i) && groupIndex_(pr, i) < 0; });
-  return { cls: cls, stage: s, open: isOpen_(all, cls, s), size: list.length, people: people, correct: CORRECT, groups: groups, loose: loose, pv: pr ? pr.v : 0 };
+  return { cls: cls, stage: s, open: isOpen_(all, cls, s), size: list.length, people: people, correct: CORRECT, groups: groups, loose: loose, pv: pr ? pr.v : 0, ver: VERSION };
 }
 
 function setStage(key, cls, stage) {
