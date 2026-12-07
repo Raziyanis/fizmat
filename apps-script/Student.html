@@ -10,9 +10,20 @@ main{max-width:1000px;margin:0 auto;padding:16px 16px 48px}
 body.wide main{max-width:1500px}
 .lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:12px}
 .labL{position:sticky;top:8px}
-.lab .pass{grid-template-columns:minmax(0,1fr)}
-.lab .pass .card{padding:12px}
-@media(max-width:1100px){.lab{grid-template-columns:minmax(0,1fr)}.labL{position:static}.lab .pass{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lab .labR{margin-top:0;padding:16px 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{min-height:38px;font-size:14px;padding:0 12px}
+.labR h2{margin-top:16px}
+.ptab td,.ptab th{border-bottom:1px solid #DADDE0;padding:8px 6px;text-align:left;vertical-align:top}
+.ptab th{font-size:14px;color:#5B6166}
+.ptab input{min-height:42px}
+.pfb{font-size:14px;margin-top:4px}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.res div{background:#F4F5F6;border-radius:10px;padding:10px;font-size:15px}
+.res b{font-size:22px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;border-top:1px solid #DADDE0;padding-top:14px}
+button.wide{width:100%}
+@media(max-width:1100px){.lab{grid-template-columns:minmax(0,1fr)}.labL{position:static}}
 h1{font-size:26px;margin:0 0 12px;line-height:1.15}
 h2{font-size:19px;margin:22px 0 8px}
 p{margin:8px 0}
@@ -144,7 +155,7 @@ td.n{text-align:right}
         exp:'2. Эксперимент: болжа, өзгерт, тексер',expHint:'Әр өзгерістен <b>бұрын</b> нәтиже қандай болатынын болжап жаз. Әр тәжірибе бастапқы кестеден басталады.',
         ex:['Нұрлан бойын өлшетуге келмеді, ұяшыққа 0 жаздық','Нұрланның ұяшығын бос қалдырдық','Қате терілді: 155 орнына 1550'],
         guess:'болжам',run:'Өзгерт те тексер',hit:'✓ болжам дәл',was:'болжам: ',reset:'Бастапқы кестеге қайтар',
-        think:'3. Ойлан',after:'Алдымен 1 және 2-тәжірибені орында, сосын жаз.',why:'1 мен 2-тәжірибеде нәтиже неге әртүрлі шықты? Бос ұяшық пен 0-дің айырмашылығы неде?'}},
+        think:'Ойлан',steps:['Паспорт','1-тәжірибе','2-тәжірибе','3-тәжірибе','Ойлан'],cell:'Ұяшық',next:'Келесі',back:'Артқа',after:'Алдымен 1 және 2-тәжірибені орында, сосын жаз.',why:'1 мен 2-тәжірибеде нәтиже неге әртүрлі шықты? Бос ұяшық пен 0-дің айырмашылығы неде?'}},
     ru:{cls:'Выбери класс',name:'Выбери фамилию и имя',pick:'— выбери —',start:'Начать',loading:'Загрузка списка…',notMe:'Войти как другой ученик',
       send:'Отправить',resend:'Отправить заново',sending:'Отправка…',sent:'Ответ отправлен.',closed:'Учитель остановил приём ответов.',err:'Нет связи. Нажми ещё раз.',moved:'Учитель перешёл к следующему этапу.',
       stage:'этап',yes:'Принят',
@@ -177,7 +188,7 @@ td.n{text-align:right}
         exp:'2. Эксперимент: предскажи, измени, проверь',expHint:'<b>До</b> каждого изменения запиши, каким будет результат. Каждый опыт начинается с исходной таблицы.',
         ex:['Нұрлан не пришёл на измерение, в ячейку записали 0','Ячейку Нұрлана оставили пустой','Опечатка: вместо 155 набрали 1550'],
         guess:'прогноз',run:'Изменить и проверить',hit:'✓ прогноз точный',was:'прогноз: ',reset:'Вернуть исходную таблицу',
-        think:'3. Подумай',after:'Сначала выполни 1-й и 2-й опыты, затем напиши ответ.',why:'Почему в 1-м и 2-м опытах результаты разные? Чем пустая ячейка отличается от 0?'}}
+        think:'Подумай',steps:['Паспорт','Опыт 1','Опыт 2','Опыт 3','Подумай'],cell:'Ячейка',next:'Далее',back:'Назад',after:'Сначала выполни 1-й и 2-й опыты, затем напиши ответ.',why:'Почему в 1-м и 2-м опытах результаты разные? Чем пустая ячейка отличается от 0?'}}
   };
   var $=function(id){return document.getElementById(id);};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -349,26 +360,32 @@ td.n{text-align:right}
     return kicker()+'<h1>'+x.title+'</h1>'+explain(x)+'<div class="card hot"><p style="font-weight:700;font-size:18px">'+x.q+'</p><p class="hint">'+x.hint+'</p><div class="picks" id="xpicks">'+
       x.opts.map(function(o,i){return '<button data-x="'+(i+1)+'">'+o+'</button>';}).join('')+'</div><p style="margin-top:14px"><button class="go" id="send" data-send="4"></button></p><p class="msg" id="msg" role="status"></p></div>';
   }
+  function sheetFor(step){
+    var base=ROWS.map(function(r){return r[1];});
+    if(step>=1&&step<=3&&draft.s4.ex[step-1].done){var x=EXPV[step-1];base[x.r]=x.v;}
+    return base;
+  }
   function stage4(){
-    var t=T[lang],s=t.s4,d=draft.s4,g=draft.s2.g;
-    var pass=KEYS.map(function(k,i){
-      var val=String(d.pp[k]).trim().toUpperCase(),hit=ALT[k].indexOf(val)>=0,gg=String(g[k]||'').trim();
-      var fb=!val?'':hit?'<span class="ok">'+s.found+'</span> '+s.expl[k]+'. '+(gg&&ALT[k].indexOf(gg.toUpperCase())>=0?s.same:s.cmp):'<span class="no">'+s.again+'</span>';
-      return '<div class="card" style="margin-top:0"><b>'+t.lbl[k]+' · G'+(i+2)+'</b><label style="margin-top:10px">'+s.pname+'<input data-pp="'+k+'" value="'+esc(d.pp[k])+'" placeholder="'+s.pph+'" maxlength="20"></label><p class="hint">'+s.mine+': <b>'+(esc(gg)||'—')+'</b></p><p>'+fb+'</p></div>';
-    }).join('');
-    var exps=s.ex.map(function(txt,i){
-      var x=d.ex[i],res='';
-      if(x.done&&x.got)res='<p class="res">'+KEYS.map(function(k){var p=num(x[k]),a=x.got[k],good=p!==null&&a!==null&&Math.abs(p-a)<0.05;
-        return '<span>'+t.lbl[k]+': <b>'+fmt(a)+'</b> '+(p===null?'':good?'<span class="ok">'+s.hit+'</span>':'<span class="no">'+s.was+esc(x[k])+'</span>')+'</span>';}).join('')+'</p>';
-      return '<div class="exp"><div class="t">'+(i+1)+'. '+txt+'</div>'+KEYS.map(function(k){return '<label>'+t.lbl[k]+'<input data-ex="'+i+'" data-k="'+k+'" value="'+esc(x[k])+'" inputmode="decimal" placeholder="'+s.guess+'" maxlength="12"'+(x.done?' disabled':'')+'></label>';}).join('')+
-        (x.done?'':'<button class="go" data-run="'+i+'">'+s.run+'</button>')+res+'</div>';
-    }).join('');
-    var both=d.ex[0].done&&d.ex[1].done;
-    return kicker()+'<h1>'+s.title+'</h1><p>'+s.lead+'</p><div class="lab"><div class="labL">'+sheet()+'</div><div class="labR">'+
-      '<h2 style="margin-top:0">'+s.pass+'</h2><p class="hint">'+s.passHint+'</p><div class="pass">'+pass+'</div>'+
-      '<h2>'+s.exp+'</h2><p class="hint">'+s.expHint+'</p><div class="card">'+exps+'<p><button data-reset="1">'+s.reset+'</button></p></div>'+
-      '<div class="card hot"><b>'+s.think+'</b><label style="margin-top:10px">'+s.why+'<textarea data-why="1">'+esc(d.why)+'</textarea></label>'+(both?'':'<p class="hint">'+s.after+'</p>')+'</div>'+
-      '<p style="margin-top:16px"><button class="go" id="send" data-send="5"></button></p><p class="msg" id="msg" role="status"></p></div></div>';
+    var t=T[lang],s=t.s4,d=draft.s4,g=draft.s2.g,st=d.step||0,body='';
+    var tabs='<div class="tabs">'+s.steps.map(function(n,i){var done=i===0?KEYS.every(function(k){return ALT[k].indexOf(String(d.pp[k]).trim().toUpperCase())>=0;}):i<=3?d.ex[i-1].done:!!String(d.why).trim();
+      return '<button data-step="'+i+'" class="'+(i===st?'on':'')+'">'+(done?'✓ ':'')+n+'</button>';}).join('')+'</div>';
+    if(st===0){
+      body='<h2>'+s.pass+'</h2><p class="hint">'+s.passHint+'</p><table class="ptab"><tr><th>'+s.cell+'</th><th>'+s.pname+'</th><th>'+s.mine+'</th></tr>'+KEYS.map(function(k,i){
+        var val=String(d.pp[k]).trim().toUpperCase(),hit=ALT[k].indexOf(val)>=0,gg=String(g[k]||'').trim();
+        var fb=!val?'':hit?'<span class="ok">✓</span> <span class="hint">'+s.expl[k]+'</span>':'<span class="no">'+s.again+'</span>';
+        return '<tr><td><b>G'+(i+2)+'</b><br><span class="hint">'+t.lbl[k]+'</span></td><td><input data-pp="'+k+'" value="'+esc(d.pp[k])+'" placeholder="'+s.pph+'" maxlength="20"><div class="pfb">'+fb+'</div></td><td>'+(esc(gg)||'—')+'</td></tr>';}).join('')+'</table>';
+    }else if(st<=3){
+      var i=st-1,x=d.ex[i],res='';
+      if(x.done&&x.got)res='<div class="res">'+KEYS.map(function(k){var p=num(x[k]),a=x.got[k],good=p!==null&&a!==null&&Math.abs(p-a)<0.05;
+        return '<div>'+t.lbl[k]+': <b>'+fmt(a)+'</b><br>'+(p===null?'':good?'<span class="ok">'+s.hit+'</span>':'<span class="no">'+s.was+esc(x[k])+'</span>')+'</div>';}).join('')+'</div>';
+      body='<h2>'+s.steps[st]+': '+s.ex[i]+'</h2><p class="hint">'+s.expHint+'</p><div class="three">'+KEYS.map(function(k){return '<label>'+t.lbl[k]+'<input data-ex="'+i+'" data-k="'+k+'" value="'+esc(x[k])+'" inputmode="decimal" placeholder="'+s.guess+'" maxlength="12"'+(x.done?' disabled':'')+'></label>';}).join('')+'</div>'+
+        (x.done?res:'<p><button class="go wide" data-run="'+i+'">'+s.run+'</button></p>');
+    }else{
+      var both=d.ex[0].done&&d.ex[1].done;
+      body='<h2>'+s.think+'</h2><label>'+s.why+'<textarea data-why="1" rows="5">'+esc(d.why)+'</textarea></label>'+(both?'':'<p class="hint">'+s.after+'</p>');
+    }
+    var nav='<div class="nav">'+(st>0?'<button data-step="'+(st-1)+'">← '+s.back+'</button>':'<span></span>')+(st<4?'<button class="go" data-step="'+(st+1)+'">'+s.next+' →</button>':'<button class="go" id="send" data-send="5"></button>')+'</div>';
+    return kicker()+'<h1>'+s.title+'</h1><p>'+s.lead+'</p><div class="lab"><div class="labL">'+sheet()+'</div><div class="labR card">'+tabs+body+nav+'<p class="msg" id="msg" role="status"></p></div></div>';
   }
   function render(){
     var y=window.scrollY,f=[null,stage1,stage2,stage3,stageX,stage4][stage];
@@ -410,6 +427,8 @@ td.n{text-align:right}
     var run=e.target.closest('[data-run]');
     if(run){var k=+run.dataset.run,x=EXPV[k],d=draft.s4;d.sheet=ROWS.map(function(r){return r[1];});d.sheet[x.r]=x.v;var c2=calc(d.sheet);
       d.ex[k].done=true;d.ex[k].got={max:c2.max,min:c2.min,avg:c2.avg};d.sel='G4';saveDraft();rerender();autoSend4();return;}
+    var stp=e.target.closest('[data-step]');
+    if(stp){var d4=draft.s4;d4.step=+stp.dataset.step;d4.sheet=sheetFor(d4.step);d4.sel=d4.step===0?'G2':'G4';saveDraft();rerender();return;}
     if(e.target.closest('[data-reset]')){draft.s4.sheet=ROWS.map(function(r){return r[1];});saveDraft();rerender();return;}
   });
   document.addEventListener('keydown',function(e){
