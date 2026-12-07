@@ -4,37 +4,75 @@
 <base target="_top">
 <meta charset="utf-8">
 <style>
-*{box-sizing:border-box}
+*{box-sizing:border-box;min-width:0}
 body{margin:0;font:17px/1.5 Arial,sans-serif;color:#2F3437;background:#FFFFFF}
-main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:26px;margin:0 0 14px}
-h2{font-size:19px;margin:20px 0 8px}
-.langs{display:flex;gap:10px;flex-wrap:wrap}
+main{max-width:1000px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:26px;margin:0 0 12px;line-height:1.15}
+h2{font-size:19px;margin:22px 0 8px}
+p{margin:8px 0}
 button{font:700 17px Arial,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid #DADDE0;background:#FFFFFF;color:#2F3437;cursor:pointer}
 button.on{border-color:#B4501A;background:#FDF1E7;color:#B4501A}
 button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
 button:disabled{opacity:.5;cursor:default}
-select{font:17px Arial,sans-serif;width:100%;min-height:48px;padding:0 12px;border:2px solid #DADDE0;border-radius:12px;background:#FFFFFF;color:#2F3437}
-.who{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font-size:15px;color:#5B6166;margin-bottom:12px}
+select,input,textarea{font:17px Arial,sans-serif;width:100%;min-height:48px;padding:8px 12px;border:2px solid #DADDE0;border-radius:12px;background:#FFFFFF;color:#2F3437}
+textarea{min-height:80px;resize:vertical}
+input:disabled{background:#F4F5F6}
+label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
+.langs{display:flex;gap:10px;flex-wrap:wrap}
+.who{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font-size:15px;color:#5B6166;margin-bottom:12px;border-bottom:1px solid #DADDE0;padding-bottom:10px}
 .who button{min-height:36px;font-size:14px;padding:0 12px}
+.kick{color:#B4501A;font-weight:700;font-size:15px;margin:0 0 4px}
 .rule{font-size:18px}
 .formula{font:700 17px 'Courier New',monospace;background:#F4F5F6;border:1px solid #DADDE0;border-radius:8px;padding:10px 12px;margin:12px 0;overflow-wrap:anywhere}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin:12px 0}
-th,td{border:1px solid #DADDE0;padding:8px 10px;text-align:left}
-th{background:#F4F5F6;font-size:15px}
+.dt th,.dt td{border:1px solid #DADDE0;padding:8px 10px;text-align:left}
+.dt th{background:#F4F5F6;font-size:15px}
 td.n{text-align:right}
 .picks{display:flex;gap:10px;flex-wrap:wrap}
 .picks button{font-size:24px;width:64px;height:64px;padding:0}
-#msg{margin-top:14px;font-weight:700;min-height:26px}
-.hint{font-size:15px;color:#5B6166;margin:0 0 10px}
+.msg{margin-top:12px;font-weight:700;min-height:24px}
+.hint{font-size:15px;color:#5B6166}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.sum div{border:2px solid #EBC3A3;background:#FDF1E7;border-radius:12px;padding:12px;text-align:center;font-size:15px}
+.sum b{display:block;font-size:30px;color:#B4501A;white-space:nowrap}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.card{border:1px solid #DADDE0;border-radius:14px;padding:16px;margin-top:14px}
+.hot{background:#FDF1E7;border-color:#EBC3A3}
+.crit div{border-left:4px solid #B4501A;background:#F4F5F6;padding:12px 16px;border-radius:0 10px 10px 0;margin-top:10px}
+.win{border:1px solid #DADDE0;border-radius:14px;overflow:hidden}
+.fbar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #DADDE0;background:#F4F5F6}
+.nbox{font:700 15px 'Courier New',monospace;background:#FFFFFF;border:1px solid #DADDE0;border-radius:6px;padding:6px 10px;min-width:52px;text-align:center}
+.fx{font:italic 700 18px Georgia,serif;color:#B4501A}
+.fcode{flex:1;font:700 17px 'Courier New',monospace;background:#FFFFFF;border:1px solid #DADDE0;border-radius:6px;padding:6px 10px;overflow-wrap:anywhere;min-height:36px}
+.sheet{font-size:16px;min-width:640px;margin:0}
+.sheet th,.sheet td{border:1px solid #DADDE0;height:42px;padding:0 10px;white-space:nowrap}
+.sheet th{background:#F4F5F6;color:#5B6166;font-size:13px;text-align:center}
+.sheet td{cursor:pointer}
+.sheet td.h{font-weight:700}
+.sheet td.f{font-weight:700;color:#B4501A}
+.sheet td.on{outline:2px solid #B4501A;outline-offset:-2px}
+.sheet td.rng{background:#FBE3CF}
+.sheet td.v{padding:0}
+.sheet td.v input{border:0;border-radius:0;min-height:40px;height:40px;text-align:right;background:transparent;padding:0 10px}
+.tip{font-size:15px;color:#5B6166;padding:10px 12px;margin:0}
+.pass{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.exp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;padding:14px 0;border-top:1px solid #DADDE0}
+.exp:first-child{border-top:0;padding-top:0}
+.exp .t,.exp>button,.exp .res{grid-column:1/-1}
+.exp .t{font-weight:700}
+.res span{white-space:nowrap;margin-right:14px;display:inline-block}
+.ok{color:#B4501A;font-weight:700}
+.no{color:#B42318;font-weight:700}
+.wait{background:#F4F5F6;border-radius:12px;padding:14px 16px;font-weight:700;margin-top:16px}
 .hide{display:none}
+@media(max-width:620px){.sum,.three,.pass{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <main>
 <section id="login">
-<h2 id="tLang">Тіл / Язык</h2>
+<h2>Тіл / Язык</h2>
 <div class="langs"><button data-lang="kk">Қазақша</button><button data-lang="ru">Русский</button></div>
 <h2 id="tClass"></h2>
 <select id="cls"></select>
@@ -43,113 +81,291 @@ td.n{text-align:right}
 <p style="margin-top:20px"><button class="go" id="start" disabled></button></p>
 </section>
 
-<section id="task" class="hide">
+<section id="app" class="hide">
 <div class="who"><span id="whoTxt"></span><button id="notMe"></button></div>
-<h1 id="title"></h1>
-<p class="rule" id="rule"></p>
-<div class="formula" id="formula"></div>
-<p id="story"></p>
-<div class="scroll"><table id="tbl"></table></div>
-<h2 id="tPick"></h2>
-<p id="multi" class="hint"></p>
-<div class="picks" id="picks"></div>
-<p style="margin-top:16px"><button class="go" id="send" disabled></button></p>
-<p id="msg" role="status"></p>
+<div id="stage"></div>
+<p id="closed" class="wait hide"></p>
 </section>
 </main>
 <script>
 (function(){
   var CLASSES=<?!= JSON.stringify(classes) ?>;
+  var ROWS=[['Арман','152',13,1],['Дана','148',14,0],['Ерлан','160',12,1],['Әсем','150',13,1],['Нұрлан','155',12,0]];
+  var KEYS=['max','min','avg'],FN={max:'МАКС',min:'МИН',avg:'СРЗНАЧ'},ALT={max:['МАКС','MAX'],min:['МИН','MIN'],avg:['СРЗНАЧ','AVERAGE']};
+  var EXPV=[{r:4,v:'0'},{r:4,v:''},{r:4,v:'1550'}];
   var T={
-    kk:{cls:'Сыныбыңды таңда',name:'Аты-жөніңді таңда',pickName:'— таңда —',start:'Бастау',loading:'Тізім жүктелуде…',
-      title:'Деректер детективі',
-      rule:'Футбол секциясына бойы 150 см-ден кем емес <b>ЖӘНЕ</b> жасы 13-тен кем емес оқушылар қабылданады.',
-      story:'Жаттықтырушы тізімді Excel-де жасады. D бағанындағы нәтижелерді формула есептеді, бірақ бір оқушының нәтижесін жаттықтырушы <b>қолмен</b> жазып, қателесті. <b>Қай оқушының нәтижесі қате?</b>',
-      head:['№','A: Оқушы','B: Бойы, см','C: Жасы','D: Нәтиже'],yes:'Қабылданды',
-      pick:'Қате жолдың нөмірін таңда',multi:'Бір немесе бірнеше нөмірді белгілеп, «Жіберу» батырмасын бас.',send:'Жіберу',resend:'Қайта жіберу',sending:'Жіберілуде…',
-      ok:function(n){return 'Жауабың жіберілді: '+n+'. Өзгерткің келсе, белгіні ауыстырып, қайта жібер.';},
-      closed:'Дауыс беру жабылды.',err:'Байланыс болмады. Қайта бас.',notMe:'Басқа оқушы ретінде кіру'},
-    ru:{cls:'Выбери класс',name:'Выбери фамилию и имя',pickName:'— выбери —',start:'Начать',loading:'Загрузка списка…',
-      title:'Детектив данных',
-      rule:'В футбольную секцию принимают учеников ростом не менее 150 см <b>И</b> в возрасте не менее 13 лет.',
-      story:'Тренер составил список в Excel. Результаты в столбце D посчитала формула, но результат одного ученика тренер вписал <b>вручную</b> и ошибся. <b>У какого ученика результат неверный?</b>',
-      head:['№','A: Ученик','B: Рост, см','C: Возраст','D: Результат'],yes:'Принят',
-      pick:'Выбери номер неверной строки',multi:'Отметь один или несколько номеров и нажми «Отправить».',send:'Отправить',resend:'Отправить заново',sending:'Отправка…',
-      ok:function(n){return 'Ответ отправлен: '+n+'. Если передумаешь, измени отметки и отправь заново.';},
-      closed:'Голосование закрыто.',err:'Нет связи. Нажми ещё раз.',notMe:'Войти как другой ученик'}
+    kk:{cls:'Сыныбыңды таңда',name:'Аты-жөніңді таңда',pick:'— таңда —',start:'Бастау',loading:'Тізім жүктелуде…',notMe:'Басқа оқушы ретінде кіру',
+      send:'Жіберу',resend:'Қайта жіберу',sending:'Жіберілуде…',sent:'Жауабың жіберілді.',closed:'Мұғалім жауап қабылдауды тоқтатты.',err:'Байланыс болмады. Қайта бас.',moved:'Мұғалім келесі кезеңге өтті.',
+      stage:'кезең',yes:'Қабылданды',
+      head:['№','A: Оқушы','B: Бойы, см','C: Жасы','D: Нәтиже'],
+      lbl:{max:'Ең биік',min:'Ең аласа',avg:'Орташа бой'},
+      s1:{title:'Деректер детективі',rule:'Футбол секциясына бойы 150 см-ден кем емес <b>ЖӘНЕ</b> жасы 13-тен кем емес оқушылар қабылданады.',
+        story:'Жаттықтырушы тізімді Excel-де жасады. D бағанындағы нәтижелерді формула есептеді, бірақ бір оқушының нәтижесін жаттықтырушы <b>қолмен</b> жазып, қателесті. <b>Қай оқушының нәтижесі қате?</b>',
+        pick:'Қате жолдың нөмірін таңда',multi:'Бір немесе бірнеше нөмірді белгілеп, «Жіберу» батырмасын бас.',ok:function(n){return 'Жауабың жіберілді: '+n+'. Өзгерткің келсе, белгіні ауыстырып, қайта жібер.';}},
+      s2:{title:'Кері жобалау',lead:'Мұғалім футбол секциясының кестесінен алынған қорытындыны көрсетті. Бұл сандар қалай шықты? Excel-де оларды қандай функция табады деп ойлайсың?',
+        sum:'Секция бойынша қорытынды',how:'Бұл сандарды қалай есептедің?',fn:'Функцияның аты қандай болуы мүмкін?',ph:'атауы',note:'4-кезеңде болжамыңды тексересің.'},
+      s3:{title:'Сабақтың соңында мен…',crit:['<b>К1.</b> Орташа, ең үлкен және ең кіші мәнді табатын функцияларды тауып, дұрыс жазамын.','<b>К2.</b> Диапазонды саналы таңдаймын: бос ұяшық пен 0-дің нәтижеге әсерін түсіндіремін.','<b>К3.</b> Нәтижеге сүйеніп, қорытынды жасаймын.']},
+      s4:{title:'Формула-археология',lead:'Секция кестесіндегі қорытынды сандардың ішінде формулалар жасырылған. Археолог сияқты «қазып», функцияларды өзің тап.',
+        hdr:{A:'Оқушы',B:'Бойы, см',C:'Жасы',D:'Нәтиже',F:'Қорытынды'},
+        tip:'Ұяшықты бас, формула жолында оның ішінде не жазылғанын көресің. B бағанындағы сандарды өзгертуге болады.',
+        pass:'1. Қазба: функция паспорты',passHint:'G2, G3, G4 ұяшықтарын басып, формула жолынан функцияның атын оқы.',pname:'Excel-дегі аты',pph:'формула жолынан оқы',mine:'Менің болжамым',
+        found:'✓ Тапқансың.',same:'Болжамың дәл шықты!',cmp:'Болжамыңмен салыстыр: несі ұқсас, несі өзгеше?',again:'Формула жолын қайта қара.',
+        expl:{max:'МАКС — «максимум», ең үлкен мән',min:'МИН — «минимум», ең кіші мән',avg:'СРЗНАЧ — «среднее значение», орташа мән'},
+        exp:'2. Эксперимент: болжа, өзгерт, тексер',expHint:'Әр өзгерістен <b>бұрын</b> нәтиже қандай болатынын болжап жаз. Әр тәжірибе бастапқы кестеден басталады.',
+        ex:['Нұрлан бойын өлшетуге келмеді, ұяшыққа 0 жаздық','Нұрланның ұяшығын бос қалдырдық','Қате терілді: 155 орнына 1550'],
+        guess:'болжам',run:'Өзгерт те тексер',hit:'✓ болжам дәл',was:'болжам: ',reset:'Бастапқы кестеге қайтар',
+        think:'Ойлан',why:'1 мен 2-тәжірибеде нәтиже неге әртүрлі шықты? Бос ұяшық пен 0-дің айырмашылығы неде?'}},
+    ru:{cls:'Выбери класс',name:'Выбери фамилию и имя',pick:'— выбери —',start:'Начать',loading:'Загрузка списка…',notMe:'Войти как другой ученик',
+      send:'Отправить',resend:'Отправить заново',sending:'Отправка…',sent:'Ответ отправлен.',closed:'Учитель остановил приём ответов.',err:'Нет связи. Нажми ещё раз.',moved:'Учитель перешёл к следующему этапу.',
+      stage:'этап',yes:'Принят',
+      head:['№','A: Ученик','B: Рост, см','C: Возраст','D: Результат'],
+      lbl:{max:'Самый высокий',min:'Самый низкий',avg:'Средний рост'},
+      s1:{title:'Детектив данных',rule:'В футбольную секцию принимают учеников ростом не менее 150 см <b>И</b> в возрасте не менее 13 лет.',
+        story:'Тренер составил список в Excel. Результаты в столбце D посчитала формула, но результат одного ученика тренер вписал <b>вручную</b> и ошибся. <b>У какого ученика результат неверный?</b>',
+        pick:'Выбери номер неверной строки',multi:'Отметь один или несколько номеров и нажми «Отправить».',ok:function(n){return 'Ответ отправлен: '+n+'. Если передумаешь, измени отметки и отправь заново.';}},
+      s2:{title:'Обратное проектирование',lead:'Учитель показал итоги по таблице футбольной секции. Как получились эти числа? Какая функция Excel, по-твоему, их находит?',
+        sum:'Итоги по секции',how:'Как ты посчитал эти числа?',fn:'Как может называться функция?',ph:'название',note:'На 4-м этапе ты проверишь свою догадку.'},
+      s3:{title:'К концу урока я…',crit:['<b>К1.</b> Нахожу и правильно записываю функции, которые вычисляют среднее, наибольшее и наименьшее значение.','<b>К2.</b> Осознанно выбираю диапазон: объясняю, как пустая ячейка и 0 влияют на результат.','<b>К3.</b> Делаю вывод на основе результата.']},
+      s4:{title:'Формула-археология',lead:'В итоговых числах таблицы спрятаны формулы. «Раскопай» их, как археолог, и найди функции сам.',
+        hdr:{A:'Ученик',B:'Рост, см',C:'Возраст',D:'Результат',F:'Итог'},
+        tip:'Нажми на ячейку: в строке формул увидишь, что в ней записано. Числа в столбце B можно менять.',
+        pass:'1. Раскопки: паспорт функции',passHint:'Нажимай на ячейки G2, G3, G4 и читай название функции в строке формул.',pname:'Название в Excel',pph:'прочитай в строке формул',mine:'Моя догадка',
+        found:'✓ Нашёл.',same:'Догадка оказалась точной!',cmp:'Сравни с догадкой: что похоже, что отличается?',again:'Посмотри строку формул ещё раз.',
+        expl:{max:'МАКС — «максимум», наибольшее значение',min:'МИН — «минимум», наименьшее значение',avg:'СРЗНАЧ — «среднее значение»'},
+        exp:'2. Эксперимент: предскажи, измени, проверь',expHint:'<b>До</b> каждого изменения запиши, каким будет результат. Каждый опыт начинается с исходной таблицы.',
+        ex:['Нұрлан не пришёл на измерение, в ячейку записали 0','Ячейку Нұрлана оставили пустой','Опечатка: вместо 155 набрали 1550'],
+        guess:'прогноз',run:'Изменить и проверить',hit:'✓ прогноз точный',was:'прогноз: ',reset:'Вернуть исходную таблицу',
+        think:'Подумай',why:'Почему в 1-м и 2-м опытах результаты разные? Чем пустая ячейка отличается от 0?'}}
   };
-  var ROWS=[['Арман',152,13,1],['Дана',148,14,0],['Ерлан',160,12,1],['Әсем',150,13,1],['Нұрлан',155,12,0]];
   var $=function(id){return document.getElementById(id);};
-  var prof={};try{prof=JSON.parse(localStorage.getItem('detProfile')||'{}');}catch(e){}
-  var lang=prof.lang||'kk',sel=[],sent=null,busy=false;
-  function saveProf(){try{localStorage.setItem('detProfile',JSON.stringify(prof));}catch(e){}}
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+  var num=function(v){var s=String(v).trim().replace(',','.');return s===''||!isFinite(Number(s))?null:Number(s);};
+  var fmt=function(n){return n==null?'#ДЕЛ/0!':String(Math.round(n*100)/100).replace('.',',');};
+  function calc(a){a=a.map(num).filter(function(v){return v!==null;});var s=0;a.forEach(function(v){s+=v;});
+    return{max:a.length?Math.max.apply(null,a):0,min:a.length?Math.min.apply(null,a):0,avg:a.length?s/a.length:null};}
 
+  var prof={};try{prof=JSON.parse(localStorage.getItem('fsProfile')||'{}');}catch(e){}
+  var lang=prof.lang||'kk',stage=0,open=true,busy=false,timer=null,draft=null,sentMsg='';
+  function saveProf(){try{localStorage.setItem('fsProfile',JSON.stringify(prof));}catch(e){}}
+  function dkey(){return 'fsDraft_'+prof.cls+'_'+prof.name;}
+  function freshDraft(){return {s1:{sel:[],sent:null},s2:{how:'',g:{max:'',min:'',avg:''},sent:false},
+    s4:{pp:{max:'',min:'',avg:''},ex:[0,1,2].map(function(){return {max:'',min:'',avg:'',done:false,got:null};}),why:'',sheet:ROWS.map(function(r){return r[1];}),sel:'A1',sent:false}};}
+  function loadDraft(){var d=freshDraft();try{var x=JSON.parse(localStorage.getItem(dkey())||'null');if(x){d.s1=x.s1||d.s1;d.s2=x.s2||d.s2;d.s4=x.s4||d.s4;}}catch(e){}return d;}
+  function saveDraft(){try{localStorage.setItem(dkey(),JSON.stringify(draft));}catch(e){}}
+
+  /* ---------- кіру беті ---------- */
   function opt(sel,val,txt){var o=document.createElement('option');o.value=val;o.textContent=txt;sel.appendChild(o);}
   function paintLogin(){
     var t=T[lang];
     Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.className=b.dataset.lang===lang?'on':'';});
     $('tClass').textContent=t.cls;$('tName').textContent=t.name;$('start').textContent=t.start;
-    if(!$('cls').options.length){opt($('cls'),'',t.pickName);CLASSES.forEach(function(c){opt($('cls'),c,c);});}
-    $('cls').options[0].textContent=t.pickName;
-    if($('name').options.length)$('name').options[0].textContent=t.pickName;
+    if(!$('cls').options.length){opt($('cls'),'',t.pick);CLASSES.forEach(function(c){opt($('cls'),c,c);});}
+    $('cls').options[0].textContent=t.pick;
+    if($('name').options.length)$('name').options[0].textContent=t.pick;
   }
-  function loadNames(cls,then){
+  function loadNames(cls){
     var sel=$('name');sel.innerHTML='';sel.disabled=true;$('start').disabled=true;
     if(!cls)return;
     opt(sel,'',T[lang].loading);
     google.script.run.withSuccessHandler(function(list){
-      sel.innerHTML='';opt(sel,'',T[lang].pickName);
-      list.forEach(function(n){opt(sel,n,n);});sel.disabled=false;if(then)then();
+      sel.innerHTML='';opt(sel,'',T[lang].pick);
+      list.forEach(function(n){opt(sel,n,n);});sel.disabled=false;
     }).withFailureHandler(function(){sel.innerHTML='';opt(sel,'',T[lang].err);}).getRoster(cls);
   }
-  document.addEventListener('click',function(e){
-    var b=e.target.closest('[data-lang]');
-    if(b){lang=b.dataset.lang;prof.lang=lang;saveProf();paintLogin();}
-  });
   $('cls').onchange=function(){loadNames(this.value);};
   $('name').onchange=function(){$('start').disabled=!this.value;};
-  $('start').onclick=function(){prof={lang:lang,cls:$('cls').value,name:$('name').value};saveProf();showTask();};
-  $('notMe').onclick=function(){prof={lang:lang};saveProf();sel=[];sent=null;$('task').className='hide';$('login').className='';$('cls').value='';loadNames('');paintLogin();};
+  $('start').onclick=function(){prof={lang:lang,cls:$('cls').value,name:$('name').value};saveProf();enter();};
+  $('notMe').onclick=function(){clearInterval(timer);prof={lang:lang};saveProf();stage=0;$('app').className='hide';$('login').className='';$('cls').value='';loadNames('');paintLogin();};
 
-  function showTask(){
-    var t=T[lang];
-    $('login').className='hide';$('task').className='';
-    $('whoTxt').textContent=prof.cls+' · '+prof.name;$('notMe').textContent=t.notMe;
-    $('title').textContent=t.title;$('rule').innerHTML=t.rule;$('story').innerHTML=t.story;
-    $('formula').textContent='=ЕСЛИ(И(B2>=150;C2>=13);"'+t.yes+'";"—")';
-    var tb=$('tbl');tb.innerHTML='';
-    var tr=tb.insertRow();t.head.forEach(function(h){var th=document.createElement('th');th.textContent=h;tr.appendChild(th);});
-    ROWS.forEach(function(r,i){var row=tb.insertRow();[i+1,r[0],r[1],r[2],r[3]?t.yes:'—'].forEach(function(v,j){var c=row.insertCell();c.textContent=v;if(j===0||j===2||j===3)c.className='n';});});
-    $('tPick').textContent=t.pick;$('multi').textContent=t.multi;$('msg').textContent='';
-    var p=$('picks');p.innerHTML='';
-    for(var n=1;n<=5;n++){var b=document.createElement('button');b.textContent=n;b.dataset.n=n;p.appendChild(b);}
-    paintPicks();
+  function enter(){
+    draft=loadDraft();
+    $('login').className='hide';$('app').className='';
+    $('whoTxt').textContent=prof.cls+' · '+prof.name;$('notMe').textContent=T[lang].notMe;
+    $('stage').innerHTML='<p class="hint">'+T[lang].loading+'</p>';
+    poll();clearInterval(timer);timer=setInterval(poll,4000);
   }
-  function paintPicks(){
-    var t=T[lang];
-    Array.prototype.forEach.call($('picks').children,function(b){b.className=sel.indexOf(+b.dataset.n)>=0?'on':'';b.disabled=busy;b.setAttribute('aria-pressed',sel.indexOf(+b.dataset.n)>=0);});
-    var same=sent&&sent.join()===sel.slice().sort().join();
-    $('send').textContent=sent?t.resend:t.send;
-    $('send').disabled=busy||!sel.length||same;
+  function poll(){
+    google.script.run.withSuccessHandler(function(s){
+      if(!s)return;
+      var changed=s.stage!==stage;open=s.open;
+      if(changed){stage=s.stage;sentMsg='';adopt(s.mine);render();}
+      paintClosed();
+    }).withFailureHandler(function(){}).studentState(prof.cls,prof.name);
   }
-  function send(tries){
-    var t=T[lang],c=sel.slice().sort();busy=true;paintPicks();$('msg').textContent=t.sending;
+  /* Сервердегі жауапты ескеру (бет қайта ашылса). */
+  function adopt(m){
+    if(!m)return;
+    if(stage===1&&m.c){draft.s1.sent=m.c;if(!draft.s1.sel.length)draft.s1.sel=m.c.slice();}
+    if(stage===2)draft.s2.sent=true;
+    if(stage===4)draft.s4.sent=true;
+    saveDraft();
+  }
+  function paintClosed(){var c=$('closed');var show=!open&&stage!==3;c.className=show?'wait':'wait hide';c.textContent=T[lang].closed;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-send]'),function(b){if(!open)b.disabled=true;});}
+
+  /* ---------- жіберу ---------- */
+  function send(st,data,quiet,done,tries){
+    tries=tries||0;var t=T[lang];busy=true;
+    if(!quiet)setMsg(t.sending);
     google.script.run.withSuccessHandler(function(r){
       busy=false;
-      if(r&&r.ok){sent=r.choices;$('msg').textContent=t.ok(sent.join(', '));}
-      else if(r&&r.closed){$('msg').textContent=t.closed;}
-      else{$('msg').textContent=t.err;}
-      paintPicks();
+      if(r&&r.ok){if(done)done(r.d);if(!quiet)setMsg(sentMsg||t.sent);}
+      else if(r&&r.closed){open=false;setMsg(t.closed);paintClosed();}
+      else if(r&&r.moved){setMsg(t.moved);poll();}
+      else setMsg(t.err);
+      paintButtons();
     }).withFailureHandler(function(){
-      if(tries<3){setTimeout(function(){send(tries+1);},500+Math.random()*1500);}
-      else{busy=false;paintPicks();$('msg').textContent=t.err;}
-    }).vote(prof.cls,prof.name,c);
+      if(tries<3)setTimeout(function(){send(st,data,quiet,done,tries+1);},500+Math.random()*1500);
+      else{busy=false;setMsg(t.err);paintButtons();}
+    }).submit(prof.cls,prof.name,st,data);
   }
-  $('picks').onclick=function(e){var b=e.target.closest('button');if(!b||busy)return;var n=+b.dataset.n,i=sel.indexOf(n);if(i>=0)sel.splice(i,1);else sel.push(n);paintPicks();};
-  $('send').onclick=function(){if(!busy&&sel.length)send(0);};
+  function setMsg(s){var m=$('msg');if(m)m.textContent=s;}
+  function paintButtons(){
+    var t=T[lang],b=$('send');if(!b)return;
+    if(stage===1){
+      Array.prototype.forEach.call($('picks').children,function(x){var on=draft.s1.sel.indexOf(+x.dataset.n)>=0;x.className=on?'on':'';x.setAttribute('aria-pressed',on);x.disabled=busy;});
+      var same=draft.s1.sent&&draft.s1.sent.join()===draft.s1.sel.slice().sort().join();
+      b.textContent=draft.s1.sent?t.resend:t.send;b.disabled=busy||!open||!draft.s1.sel.length||same;
+    }else{
+      var s=stage===2?draft.s2:draft.s4;b.textContent=s.sent?t.resend:t.send;b.disabled=busy||!open;
+    }
+  }
+
+  /* ---------- кезеңдер ---------- */
+  function detTable(){
+    var t=T[lang];
+    return '<div class="scroll"><table class="dt"><tr>'+t.head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+
+      ROWS.map(function(r,i){return '<tr><td class="n">'+(i+1)+'</td><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td><td>'+(r[3]?t.yes:'—')+'</td></tr>';}).join('')+'</table></div>';
+  }
+  function sumCard(){var L=T[lang].lbl;return '<div class="sum"><div>'+L.max+'<b>160 см</b></div><div>'+L.min+'<b>148 см</b></div><div>'+L.avg+'<b>153 см</b></div></div>';}
+  function kicker(){return '<p class="kick">'+stage+'-'+T[lang].stage+'</p>';}
+
+  function stage1(){
+    var t=T[lang],s=t.s1;
+    return kicker()+'<h1>'+s.title+'</h1><p class="rule">'+s.rule+'</p><div class="formula">=ЕСЛИ(И(B2&gt;=150;C2&gt;=13);"'+t.yes+'";"—")</div><p>'+s.story+'</p>'+detTable()+
+      '<h2>'+s.pick+'</h2><p class="hint">'+s.multi+'</p><div class="picks" id="picks">'+[1,2,3,4,5].map(function(n){return '<button data-n="'+n+'">'+n+'</button>';}).join('')+'</div>'+
+      '<p style="margin-top:16px"><button class="go" id="send" data-send="1"></button></p><p class="msg" id="msg" role="status"></p>';
+  }
+  function stage2(){
+    var t=T[lang],s=t.s2,d=draft.s2;
+    return kicker()+'<h1>'+s.title+'</h1><p>'+s.lead+'</p><h2>'+s.sum+'</h2>'+sumCard()+detTable()+
+      '<div class="card"><label>'+s.how+'<textarea data-f2="how">'+esc(d.how)+'</textarea></label><p style="font-weight:700;margin-top:14px">'+s.fn+'</p><div class="three">'+
+      KEYS.map(function(k){return '<label>'+t.lbl[k]+'<input data-g="'+k+'" value="'+esc(d.g[k])+'" placeholder="'+s.ph+'" maxlength="30"></label>';}).join('')+'</div>'+
+      '<p class="hint">'+s.note+'</p><p><button class="go" id="send" data-send="2"></button></p><p class="msg" id="msg" role="status"></p></div>';
+  }
+  function stage3(){
+    var s=T[lang].s3;
+    return kicker()+'<h1>'+s.title+'</h1><div class="crit">'+s.crit.map(function(c){return '<div>'+c+'</div>';}).join('')+'</div>';
+  }
+
+  function cellText(ref){
+    var d=draft.s4,s=T[lang].s4,c=ref[0],r=+ref.slice(1),i=r-2;
+    if(r===1)return s.hdr[c]||'';
+    if(c==='A'&&ROWS[i])return ROWS[i][0];
+    if(c==='B'&&ROWS[i])return d.sheet[i];
+    if(c==='C'&&ROWS[i])return ROWS[i][2];
+    if(c==='D'&&ROWS[i])return '=ЕСЛИ(И(B'+r+'>=150;C'+r+'>=13);"'+T[lang].yes+'";"—")';
+    if(c==='F'&&r<=4)return T[lang].lbl[KEYS[r-2]];
+    if(c==='G'&&r<=4)return '='+FN[KEYS[r-2]]+'(B2:B6)';
+    return '';
+  }
+  function iff(i){return ((num(draft.s4.sheet[i])||0)>=150&&ROWS[i][2]>=13)?T[lang].yes:'—';}
+  function sheet(){
+    var d=draft.s4,v=calc(d.sheet),sel=d.sel,rng={},cols=['A','B','C','D','E','F','G'];
+    if(/^G[2-4]$/.test(sel))['B2','B3','B4','B5','B6'].forEach(function(x){rng[x]=1;});
+    if(/^D[2-6]$/.test(sel)){rng['B'+sel.slice(1)]=1;rng['C'+sel.slice(1)]=1;}
+    function cls(ref){return (ref===sel?' on':'')+(rng[ref]?' rng':'');}
+    var h='<tr><th></th>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
+    for(var r=1;r<=6;r++){
+      h+='<tr><th>'+r+'</th>';
+      cols.forEach(function(c){
+        var ref=c+r,inner='',k='';
+        if(r===1){inner=esc(cellText(ref));k='h';}
+        else if(c==='B'){h+='<td class="v'+cls(ref)+'" data-cell="'+ref+'"><input data-kg="'+(r-2)+'" value="'+esc(d.sheet[r-2])+'" inputmode="decimal" aria-label="'+ref+'"></td>';return;}
+        else if(c==='D'){inner=iff(r-2);k='f';}
+        else if(c==='G'&&r<=4){inner=fmt(v[KEYS[r-2]]);k='f n';}
+        else{inner=esc(cellText(ref));if(c==='C')k='n';}
+        h+='<td class="'+k+cls(ref)+'" data-cell="'+ref+'" tabindex="0">'+inner+'</td>';
+      });
+      h+='</tr>';
+    }
+    return '<div class="win"><div class="fbar"><span class="nbox">'+sel+'</span><span class="fx" aria-hidden="true">fx</span><div class="fcode">'+esc(cellText(sel))+'</div></div><div class="scroll"><table class="sheet">'+h+'</table></div><p class="tip">'+T[lang].s4.tip+'</p></div>';
+  }
+  function stage4(){
+    var t=T[lang],s=t.s4,d=draft.s4,g=draft.s2.g;
+    var pass=KEYS.map(function(k,i){
+      var val=String(d.pp[k]).trim().toUpperCase(),hit=ALT[k].indexOf(val)>=0,gg=String(g[k]||'').trim();
+      var fb=!val?'':hit?'<span class="ok">'+s.found+'</span> '+s.expl[k]+'. '+(gg&&ALT[k].indexOf(gg.toUpperCase())>=0?s.same:s.cmp):'<span class="no">'+s.again+'</span>';
+      return '<div class="card" style="margin-top:0"><b>'+t.lbl[k]+' · G'+(i+2)+'</b><label style="margin-top:10px">'+s.pname+'<input data-pp="'+k+'" value="'+esc(d.pp[k])+'" placeholder="'+s.pph+'" maxlength="20"></label><p class="hint">'+s.mine+': <b>'+(esc(gg)||'—')+'</b></p><p>'+fb+'</p></div>';
+    }).join('');
+    var exps=s.ex.map(function(txt,i){
+      var x=d.ex[i],res='';
+      if(x.done&&x.got)res='<p class="res">'+KEYS.map(function(k){var p=num(x[k]),a=x.got[k],good=p!==null&&a!==null&&Math.abs(p-a)<0.05;
+        return '<span>'+t.lbl[k]+': <b>'+fmt(a)+'</b> '+(p===null?'':good?'<span class="ok">'+s.hit+'</span>':'<span class="no">'+s.was+esc(x[k])+'</span>')+'</span>';}).join('')+'</p>';
+      return '<div class="exp"><div class="t">'+(i+1)+'. '+txt+'</div>'+KEYS.map(function(k){return '<label>'+t.lbl[k]+'<input data-ex="'+i+'" data-k="'+k+'" value="'+esc(x[k])+'" inputmode="decimal" placeholder="'+s.guess+'" maxlength="12"'+(x.done?' disabled':'')+'></label>';}).join('')+
+        (x.done?'':'<button class="go" data-run="'+i+'">'+s.run+'</button>')+res+'</div>';
+    }).join('');
+    var both=d.ex[0].done&&d.ex[1].done;
+    return kicker()+'<h1>'+s.title+'</h1><p>'+s.lead+'</p>'+sheet()+
+      '<h2>'+s.pass+'</h2><p class="hint">'+s.passHint+'</p><div class="pass">'+pass+'</div>'+
+      '<h2>'+s.exp+'</h2><p class="hint">'+s.expHint+'</p><div class="card">'+exps+'<p><button data-reset="1">'+s.reset+'</button></p></div>'+
+      '<div class="card hot'+(both?'':' hide')+'"><b>'+s.think+'</b><label style="margin-top:10px">'+s.why+'<textarea data-why="1">'+esc(d.why)+'</textarea></label></div>'+
+      '<p style="margin-top:16px"><button class="go" id="send" data-send="4"></button></p><p class="msg" id="msg" role="status"></p>';
+  }
+  function render(){
+    var y=window.scrollY,f=[null,stage1,stage2,stage3,stage4][stage];
+    if(!f)return;
+    $('stage').innerHTML=f();
+    if(stage!==3)paintButtons();
+    paintClosed();
+    if(sentMsg)setMsg(sentMsg);
+    return y;
+  }
+  function rerender(){var y=window.scrollY;render();window.scrollTo(0,y);}
+  function data4(){var d=draft.s4;return {pp:d.pp,ex:d.ex.map(function(x){return {max:x.max,min:x.min,avg:x.avg,done:x.done};}),why:d.why};}
+  var autoT=null;
+  function autoSend4(){clearTimeout(autoT);if(!open)return;autoT=setTimeout(function(){send(4,data4(),true,function(){draft.s4.sent=true;saveDraft();paintButtons();});},700);}
+
+  /* ---------- оқиғалар ---------- */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-lang]');
+    if(b){lang=b.dataset.lang;prof.lang=lang;saveProf();paintLogin();return;}
+    if(!draft)return;
+    var p=e.target.closest('#picks button');
+    if(p&&!busy){var n=+p.dataset.n,i=draft.s1.sel.indexOf(n);if(i>=0)draft.s1.sel.splice(i,1);else draft.s1.sel.push(n);saveDraft();paintButtons();return;}
+    var sb=e.target.closest('[data-send]');
+    if(sb&&!busy){
+      var st=+sb.dataset.send;
+      if(st===1){var c=draft.s1.sel.slice().sort();send(1,{c:c},false,function(d){draft.s1.sent=d.c;sentMsg=T[lang].s1.ok(d.c.join(', '));saveDraft();});}
+      if(st===2)send(2,{how:draft.s2.how,g:draft.s2.g},false,function(){draft.s2.sent=true;sentMsg='';saveDraft();});
+      if(st===4)send(4,data4(),false,function(){draft.s4.sent=true;sentMsg='';saveDraft();});
+      return;
+    }
+    var td=e.target.closest('td[data-cell]');
+    if(td&&e.target.tagName!=='INPUT'){draft.s4.sel=td.dataset.cell;saveDraft();rerender();return;}
+    var run=e.target.closest('[data-run]');
+    if(run){var k=+run.dataset.run,x=EXPV[k],d=draft.s4;d.sheet=ROWS.map(function(r){return r[1];});d.sheet[x.r]=x.v;var c2=calc(d.sheet);
+      d.ex[k].done=true;d.ex[k].got={max:c2.max,min:c2.min,avg:c2.avg};d.sel='G4';saveDraft();rerender();autoSend4();return;}
+    if(e.target.closest('[data-reset]')){draft.s4.sheet=ROWS.map(function(r){return r[1];});saveDraft();rerender();return;}
+  });
+  document.addEventListener('keydown',function(e){
+    if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('td[data-cell]')){e.preventDefault();e.target.click();}
+  });
+  document.addEventListener('input',function(e){
+    var t=e.target,d=t.dataset;if(!draft)return;
+    if(d.f2){draft.s2[d.f2]=t.value;saveDraft();}
+    else if(d.g){draft.s2.g[d.g]=t.value;saveDraft();}
+    else if(d.ex!==undefined){draft.s4.ex[+d.ex][d.k]=t.value;saveDraft();}
+    else if(d.why){draft.s4.why=t.value;saveDraft();}
+  });
+  document.addEventListener('change',function(e){
+    var t=e.target,d=t.dataset;if(!draft)return;
+    if(d.kg!==undefined){draft.s4.sheet[+d.kg]=t.value.trim();saveDraft();rerender();}
+    else if(d.pp){draft.s4.pp[d.pp]=t.value;saveDraft();rerender();autoSend4();}
+  });
 
   paintLogin();
-  if(prof.cls&&prof.name&&CLASSES.indexOf(prof.cls)>=0){showTask();}
+  if(prof.cls&&prof.name&&CLASSES.indexOf(prof.cls)>=0)enter();
 })();
 </script>
 </body>

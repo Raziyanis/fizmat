@@ -1,14 +1,15 @@
 /**
- * «Деректер детективі / Детектив данных» — сабақтағы жедел дауыс беру.
- * Оқушы тілді, сыныпты және аты-жөнін таңдап, жауап береді.
- * Мұғалім сынып бойынша статистиканы көреді.
- * Сынып тізімдері Students.gs файлында (CLASSES тұрақтысы).
+ * «Статистикалық функциялар» сабағының веб-ресурсы (1–4 кезең).
+ * Оқушы тілді, сыныпты және аты-жөнін таңдайды. Мұғалім кезеңді ашады,
+ * оқушының экраны соған ілеседі. Мұғалім әр оқушының жауабын көреді.
+ * Сынып тізімдері CLASSES тұрақтысында (бөлек файлда немесе осы файлдың соңында).
  */
 
 // Мұғалім бетінің құпия кілті: міндетті түрде өзгертіңіз.
 const TEACHER_KEY = 'mugalim2026';
-// Дұрыс жауап (жол нөмірі).
+// 1-кезеңнің дұрыс жауабы (жол нөмірі).
 const CORRECT = 3;
+const STAGES = 4;
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -17,7 +18,7 @@ function doGet(e) {
   t.key = isTeacher ? p.key : '';
   t.classes = Object.keys(CLASSES).sort();
   return t.evaluate()
-    .setTitle(isTeacher ? 'Мұғалім / Учитель' : 'Деректер детективі / Детектив данных')
+    .setTitle(isTeacher ? 'Мұғалім / Учитель' : 'Статистикалық функциялар')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -25,88 +26,97 @@ function roster_(cls) {
   if (!Object.prototype.hasOwnProperty.call(CLASSES, cls)) throw new Error('class');
   return CLASSES[cls];
 }
+function teacher_(key) { if (key !== TEACHER_KEY) throw new Error('key'); }
+function props_() { return PropertiesService.getScriptProperties(); }
+function stageOf_(all, cls) { const s = Number(all['cur_' + cls]); return s >= 1 && s <= STAGES ? s : 1; }
+function isOpen_(all, cls, s) { return all['o_' + cls + '_' + s] !== 'false'; }
 
-/** Оқушының бастапқы беті сынып тізімін алады. */
-function getRoster(cls) {
-  return roster_(cls);
+/** Сынып тізімі (бастапқы бет үшін). */
+function getRoster(cls) { return roster_(cls); }
+
+/** Оқушы беті: қазіргі кезең, қабылдау ашық па, өз жауабы. */
+function studentState(cls, name) {
+  const list = roster_(cls), i = list.indexOf(name);
+  const all = props_().getProperties(), s = stageOf_(all, cls);
+  const raw = i >= 0 ? all['a_' + cls + '_' + s + '_' + i] : null;
+  return { stage: s, open: isOpen_(all, cls, s), mine: raw ? JSON.parse(raw).d : null };
 }
 
-function load_(cls) {
-  const props = PropertiesService.getScriptProperties();
-  return {
-    votes: JSON.parse(props.getProperty('v_' + cls) || '{}'),
-    open: props.getProperty('o_' + cls) !== 'false'
-  };
+function str_(v, n) { return String(v == null ? '' : v).slice(0, n); }
+function trio_(o, n) { o = o || {}; return { max: str_(o.max, n), min: str_(o.min, n), avg: str_(o.avg, n) }; }
+function clean_(stage, d) {
+  d = d || {};
+  if (stage === 1) {
+    const out = [];
+    (Array.isArray(d.c) ? d.c : []).forEach(function (x) { x = Number(x); if (x >= 1 && x <= 5 && out.indexOf(x) < 0) out.push(x); });
+    return { c: out.sort() };
+  }
+  if (stage === 2) return { how: str_(d.how, 300), g: trio_(d.g, 30) };
+  if (stage === 4) {
+    const ex = (Array.isArray(d.ex) ? d.ex : []).slice(0, 3).map(function (x) {
+      x = x || {}; const o = trio_(x, 12); o.done = !!x.done; return o;
+    });
+    return { pp: trio_(d.pp, 20), ex: ex, why: str_(d.why, 400) };
+  }
+  throw new Error('stage');
 }
 
-function save_(cls, s) {
-  const o = {};
-  o['v_' + cls] = JSON.stringify(s.votes);
-  o['o_' + cls] = String(s.open);
-  PropertiesService.getScriptProperties().setProperties(o);
+/** Оқушы жауабын сақтайды. Әр оқушының өз кілті бар, сондықтан құлып керек емес. */
+function submit(cls, name, stage, data) {
+  const i = roster_(cls).indexOf(name);
+  if (i < 0) throw new Error('name');
+  stage = Number(stage);
+  const all = props_().getProperties();
+  if (stageOf_(all, cls) !== stage) return { moved: true, stage: stageOf_(all, cls) };
+  if (!isOpen_(all, cls, stage)) return { closed: true };
+  const d = clean_(stage, data);
+  props_().setProperty('a_' + cls + '_' + stage + '_' + i, JSON.stringify({ d: d, t: new Date().toISOString() }));
+  return { ok: true, d: d };
 }
 
-function withLock_(fn) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try { return fn(); } finally { lock.releaseLock(); }
-}
-
-/** Мәнді сұрыпталған нөмірлер тізіміне келтіреді (ескі сан форматын да қабылдайды). */
-function norm_(v) {
-  const arr = Array.isArray(v) ? v : (v ? [v] : []);
-  const out = [];
-  arr.forEach(function (x) { x = Number(x); if (x >= 1 && x <= 5 && out.indexOf(x) < 0) out.push(x); });
-  return out.sort();
-}
-
-/** Оқушы бір немесе бірнеше нөмірді жібереді; қайта жіберсе, жауабы ауысады. */
-function vote(cls, name, choices) {
-  const list = roster_(cls);
-  const c = norm_(choices);
-  if (list.indexOf(name) < 0 || !c.length) return { ok: false, error: 'bad' };
-  return withLock_(function () {
-    const s = load_(cls);
-    if (!s.open) return { ok: false, closed: true };
-    s.votes[name] = { c: c, t: new Date().toISOString() };
-    save_(cls, s);
-    return { ok: true, choices: c };
+/** Мұғалім беті: кезең, сынып көлемі, әр оқушының жауабы. */
+function teacherState(key, cls) {
+  teacher_(key);
+  const list = roster_(cls), all = props_().getProperties(), s = stageOf_(all, cls);
+  const people = list.map(function (n, i) {
+    const raw = all['a_' + cls + '_' + s + '_' + i];
+    const r = raw ? JSON.parse(raw) : null;
+    return { name: n, d: r ? r.d : null, time: r ? r.t : '' };
   });
+  return { cls: cls, stage: s, open: isOpen_(all, cls, s), size: list.length, people: people, correct: CORRECT };
 }
 
-function checkKey_(key) {
-  if (key !== TEACHER_KEY) throw new Error('key');
-}
-
-/** Мұғалім беті: сынып бойынша статистика және әр оқушының жауабы. */
-function stats(key, cls) {
-  checkKey_(key);
-  const list = roster_(cls);
-  const s = load_(cls);
-  const counts = [0, 0, 0, 0, 0];
-  let exact = 0;
-  const people = list.map(function (n) {
-    const v = s.votes[n];
-    const c = norm_(v && v.c !== undefined ? v.c : v);
-    c.forEach(function (x) { counts[x - 1]++; });
-    if (c.length === 1 && c[0] === CORRECT) exact++;
-    return { name: n, choices: c, time: (v && v.t) || null };
-  });
-  const total = people.filter(function (x) { return x.choices.length; }).length;
-  return { cls: cls, counts: counts, total: total, exact: exact, size: list.length,
-           people: people, open: s.open, correct: CORRECT };
+function setStage(key, cls, stage) {
+  teacher_(key); roster_(cls);
+  stage = Number(stage); if (!(stage >= 1 && stage <= STAGES)) throw new Error('stage');
+  props_().setProperty('cur_' + cls, String(stage));
+  return teacherState(key, cls);
 }
 
 function setOpen(key, cls, open) {
-  checkKey_(key);
-  roster_(cls);
-  withLock_(function () { const s = load_(cls); s.open = !!open; save_(cls, s); });
-  return stats(key, cls);
+  teacher_(key); roster_(cls);
+  const s = stageOf_(props_().getProperties(), cls);
+  props_().setProperty('o_' + cls + '_' + s, String(!!open));
+  return teacherState(key, cls);
 }
 
-function resetVotes(key, cls) {
-  checkKey_(key);
-  roster_(cls);
-  withLock_(function () { save_(cls, { votes: {}, open: true }); });
-  return stats(key, cls);
+/** Қазіргі кезеңнің жауаптарын өшіреді. */
+function resetStage(key, cls) {
+  teacher_(key);
+  const list = roster_(cls), p = props_(), s = stageOf_(p.getProperties(), cls);
+  list.forEach(function (n, i) { p.deleteProperty('a_' + cls + '_' + s + '_' + i); });
+  p.deleteProperty('o_' + cls + '_' + s);
+  return teacherState(key, cls);
+}
+
+/**
+ * Бір рет іске қосыңыз (тізімнен «setup» → «Выполнить»): Google рұқсат сұрайды,
+ * сынып тізімдерін тексеріп, журналға жазады. Сайт жұмысы үшін міндетті емес.
+ */
+function setup() {
+  const names = Object.keys(CLASSES).sort();
+  names.forEach(function (c) { Logger.log(c + ': ' + CLASSES[c].length + ' оқушы'); });
+  props_().getProperties();
+  Logger.log('Дайын. Енді «Развертывание» арқылы жариялаңыз.');
+  return names;
 }
