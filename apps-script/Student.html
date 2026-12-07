@@ -94,6 +94,17 @@ td.n{text-align:right}
 .syn b.big{font-size:26px;color:#B4501A}
 .parts td:first-child{width:110px;text-align:center}
 .parts code{font:700 18px 'Courier New',monospace;color:#B4501A}
+.pairs{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.pairs div{border:2px solid #DADDE0;border-radius:12px;padding:10px 14px;min-width:180px;flex:1}
+.pairs div.op{border-color:#B4501A;background:#FDF1E7}
+.pairs b{display:block;font-size:18px}
+.pairs span{font-size:14px;color:#5B6166}
+.pairs div.op span{color:#B4501A;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.opts button{min-height:44px;font-size:16px}
+.run td,.run th{padding:6px 10px}
+.run td.zero{background:#FBE3CF;font-weight:700}
+.run td.blank{background:#F4F5F6}
 .hide{display:none}
 @media(max-width:620px){.sum,.three,.pass{grid-template-columns:minmax(0,1fr)}.syn code.sx{white-space:normal}.syn b.big{font-size:20px}.parts td:first-child{width:70px}}
 </style>
@@ -122,6 +133,8 @@ td.n{text-align:right}
   var ROWS=[['Арман','152',13,1],['Дана','148',14,0],['Ерлан','160',12,1],['Әсем','150',13,1],['Нұрлан','155',12,0]];
   var KEYS=['max','min','avg'],FN={max:'МАКС',min:'МИН',avg:'СРЗНАЧ'},ALT={max:['МАКС','MAX'],min:['МИН','MIN'],avg:['СРЗНАЧ','AVERAGE']};
   var EXPV=[{r:4,v:'0'},{r:4,v:''},{r:4,v:'1550'}];
+  /* 6-кезең: 60 м жүгіру уақыты, секунд (оқу мақсатында құрастырылған деректер). */
+  var RUN=[['Айбек','9,8','9,6','9,9'],['Мадина','10,4','10,1','10,3'],['Тимур','9,5','9,9','9,4'],['Аружан','10,0','10,2','9,9'],['Данияр','9,7','','9,6'],['Жансая','10,6','10,3','10,5'],['Ерасыл','9,3','10,4','9,5'],['Камила','9,9','0','10,1']];
   var T={
     kk:{cls:'Сыныбыңды таңда',name:'Аты-жөніңді таңда',pick:'— таңда —',start:'Бастау',loading:'Тізім жүктелуде…',notMe:'Басқа оқушы ретінде кіру',
       send:'Жіберу',resend:'Қайта жіберу',sending:'Жіберілуде…',sent:'Жауабың жіберілді.',closed:'Мұғалім жауап қабылдауды тоқтатты.',err:'Байланыс болмады. Қайта бас.',moved:'Мұғалім келесі кезеңге өтті.',
@@ -155,7 +168,24 @@ td.n{text-align:right}
         exp:'2. Эксперимент: болжа, өзгерт, тексер',expHint:'Әр өзгерістен <b>бұрын</b> нәтиже қандай болатынын болжап жаз. Әр тәжірибе бастапқы кестеден басталады.',
         ex:['Нұрлан бойын өлшетуге келмеді, ұяшыққа 0 жаздық','Нұрланның ұяшығын бос қалдырдық','Қате терілді: 155 орнына 1550'],
         guess:'болжам',run:'Өзгерт те тексер',hit:'✓ болжам дәл',was:'болжам: ',reset:'Бастапқы кестеге қайтар',
-        think:'Ойлан',steps:['Паспорт','1-тәжірибе','2-тәжірибе','3-тәжірибе','Ойлан'],cell:'Ұяшық',next:'Келесі',back:'Артқа',after:'Алдымен 1 және 2-тәжірибені орында, сосын жаз.',why:'1 мен 2-тәжірибеде нәтиже неге әртүрлі шықты? Бос ұяшық пен 0-дің айырмашылығы неде?'}},
+        think:'Ойлан',steps:['Паспорт','1-тәжірибе','2-тәжірибе','3-тәжірибе','Ойлан'],cell:'Ұяшық',next:'Келесі',back:'Артқа',after:'Алдымен 1 және 2-тәжірибені орында, сосын жаз.',why:'1 мен 2-тәжірибеде нәтиже неге әртүрлі шықты? Бос ұяшық пен 0-дің айырмашылығы неде?'},
+      s6:{title:'Жұптық жұмыс: жаттықтырушының көмекшісі',
+        story:'Жаттықтырушы 8 ойыншының 60 метрге жүгіру уақытын үш рет өлшеді (секундпен). <b>Уақыт неғұрлым аз болса, нәтиже соғұрлым жақсы.</b> Эстафетаға 2 ойыншы таңдау керек.',
+        src:'Деректер оқу мақсатында құрастырылған.',head:['№','A: Ойыншы','B: 1-жүгіру','C: 2-жүгіру','D: 3-жүгіру'],
+        copy:'Кестені көшіру',copied:'Көшірілді. Excel-де A1 ұяшығын таңдап, Ctrl+V басыңдар.',copyErr:'Көшірілмеді. Кестені тінтуірмен белгілеп, Ctrl+C басыңдар.',
+        how:'Кестені Excel-ге көшіріп, функциялармен есептеңдер. Жауапты осында жазыңдар.',
+        op:'Оператор',nav:'Штурман',you:'сен',opDo:'тапсырманы оқиды, Excel-де формуланы тереді, жауапты жазады',navDo:'формуланы айтып отырады, диапазонды тексереді, «Неге?» деп сұрайды',
+        waitT:function(n){return 'Тапсырма — '+n+' экранында.';},waitR:'Сенің рөлің — <b>Штурман</b>. Экранға бірге қараңдар:',
+        navList:['Функцияның атын және диапазонын айтып отыр.','Оператор тапқан санды кестеден тексер.','«Неге бұлай шықты?» деп сұра: жауап екеуіңе ортақ.'],
+        swapNote:'Мұғалім рөлдерді ауыстырғанда тапсырма сенің экраныңа өтеді.',
+        nogroup:'Мұғалім сені жұпқа әлі қосқан жоқ. Күте тұр, бет өздігінен жаңарады.',
+        tabs:['A. Функция','B. Қақпан','C. Шешім'],
+        aT:'A. Функцияны таңда',aQ:'Жүгіруде ең жақсы нәтижені қай функция табады?',aF:{t:'Тимурдың ең жақсы уақыты',z:'Жансаяның ең нашар уақыты',e:'Ерасылдың орташа уақыты (0,01-ге дейін)'},
+        bT:'B. Деректегі қақпан',bIntro:'Камиланың 2-жүгірісінде секундомер істемей қалды, ұяшыққа <b>0</b> жазылды. Данияр 2-жүгіріске қатыспады, оның ұяшығы <b>бос</b>.',
+        bWhy:'Камиланың уақыттарына МИН функциясы неге 0 береді? Бұл нәтиже дұрыс па?',bFix:'Енді түзетіңдер: 0-ді өшіріп, ұяшықты бос қалдырыңдар.',bF:{k:'Түзеткеннен кейін Камиланың ең жақсы уақыты',d:'Даниярдың орташа уақыты'},
+        cT:'C. Шешім қабылда',cQ:'Эстафетаға қай 2 ойыншыны жібересіңдер? Екі ойыншыны белгілеңдер.',cBy:'Неге сүйендіңдер?',byOpts:{min:'Ең жақсы уақытқа (МИН)',avg:'Орташа уақытқа (СРЗНАЧ)'},
+        cWhy:'Шешімді дәлелдеңдер: таңдаған функция неге осы міндетке сай? Сандарға сүйеніңдер.',ph:'сан',
+        shared:'Жауап топтың атынан өздігінен сақталады. Рөл ауысқанда, серігің осы жерден жалғастырады.'}},
     ru:{cls:'Выбери класс',name:'Выбери фамилию и имя',pick:'— выбери —',start:'Начать',loading:'Загрузка списка…',notMe:'Войти как другой ученик',
       send:'Отправить',resend:'Отправить заново',sending:'Отправка…',sent:'Ответ отправлен.',closed:'Учитель остановил приём ответов.',err:'Нет связи. Нажми ещё раз.',moved:'Учитель перешёл к следующему этапу.',
       stage:'этап',yes:'Принят',
@@ -188,7 +218,24 @@ td.n{text-align:right}
         exp:'2. Эксперимент: предскажи, измени, проверь',expHint:'<b>До</b> каждого изменения запиши, каким будет результат. Каждый опыт начинается с исходной таблицы.',
         ex:['Нұрлан не пришёл на измерение, в ячейку записали 0','Ячейку Нұрлана оставили пустой','Опечатка: вместо 155 набрали 1550'],
         guess:'прогноз',run:'Изменить и проверить',hit:'✓ прогноз точный',was:'прогноз: ',reset:'Вернуть исходную таблицу',
-        think:'Подумай',steps:['Паспорт','Опыт 1','Опыт 2','Опыт 3','Подумай'],cell:'Ячейка',next:'Далее',back:'Назад',after:'Сначала выполни 1-й и 2-й опыты, затем напиши ответ.',why:'Почему в 1-м и 2-м опытах результаты разные? Чем пустая ячейка отличается от 0?'}}
+        think:'Подумай',steps:['Паспорт','Опыт 1','Опыт 2','Опыт 3','Подумай'],cell:'Ячейка',next:'Далее',back:'Назад',after:'Сначала выполни 1-й и 2-й опыты, затем напиши ответ.',why:'Почему в 1-м и 2-м опытах результаты разные? Чем пустая ячейка отличается от 0?'},
+      s6:{title:'Работа в парах: помощник тренера',
+        story:'Тренер трижды замерил время бега на 60 метров у 8 игроков (в секундах). <b>Чем меньше время, тем лучше результат.</b> На эстафету нужно выбрать 2 игроков.',
+        src:'Данные составлены в учебных целях.',head:['№','A: Игрок','B: Забег 1','C: Забег 2','D: Забег 3'],
+        copy:'Скопировать таблицу',copied:'Скопировано. В Excel выделите ячейку A1 и нажмите Ctrl+V.',copyErr:'Не удалось скопировать. Выделите таблицу мышью и нажмите Ctrl+C.',
+        how:'Скопируйте таблицу в Excel и посчитайте с помощью функций. Ответ запишите здесь.',
+        op:'Оператор',nav:'Штурман',you:'ты',opDo:'читает задание, набирает формулу в Excel, записывает ответ',navDo:'подсказывает формулу, проверяет диапазон, спрашивает «Почему?»',
+        waitT:function(n){return 'Задание на экране: '+n+'.';},waitR:'Твоя роль — <b>Штурман</b>. Смотрите на экран вместе:',
+        navList:['Называй функцию и диапазон.','Проверяй по таблице число, которое нашёл оператор.','Спрашивай «Почему так получилось?»: ответ у вас общий.'],
+        swapNote:'Когда учитель поменяет роли, задание перейдёт на твой экран.',
+        nogroup:'Учитель ещё не добавил тебя в пару. Подожди, страница обновится сама.',
+        tabs:['A. Функция','B. Ловушка','C. Решение'],
+        aT:'A. Выбери функцию',aQ:'Какая функция находит лучший результат в беге?',aF:{t:'Лучшее время Тимура',z:'Худшее время Жансаи',e:'Среднее время Ерасыла (до 0,01)'},
+        bT:'B. Ловушка в данных',bIntro:'Во 2-м забеге Камилы секундомер не сработал, в ячейку записали <b>0</b>. Данияр не бежал 2-й забег, его ячейка <b>пустая</b>.',
+        bWhy:'Почему функция МИН по времени Камилы даёт 0? Верен ли этот результат?',bFix:'Теперь исправьте: удалите 0 и оставьте ячейку пустой.',bF:{k:'Лучшее время Камилы после исправления',d:'Среднее время Данияра'},
+        cT:'C. Прими решение',cQ:'Каких 2 игроков вы отправите на эстафету? Отметьте двоих.',cBy:'На что вы опирались?',byOpts:{min:'На лучшее время (МИН)',avg:'На среднее время (СРЗНАЧ)'},
+        cWhy:'Обоснуйте решение: почему выбранная функция подходит для этой задачи? Опирайтесь на числа.',ph:'число',
+        shared:'Ответ сохраняется автоматически от имени группы. Когда роли поменяются, партнёр продолжит с этого места.'}}
   };
   var $=function(id){return document.getElementById(id);};
   var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
@@ -198,12 +245,13 @@ td.n{text-align:right}
     return{max:a.length?Math.max.apply(null,a):0,min:a.length?Math.min.apply(null,a):0,avg:a.length?s/a.length:null};}
 
   var prof={};try{prof=JSON.parse(localStorage.getItem('fsProfile')||'{}');}catch(e){}
-  var lang=prof.lang||'kk',stage=0,open=true,busy=false,timer=null,draft=null,sentMsg='';
+  var lang=prof.lang||'kk',stage=0,open=true,busy=false,timer=null,draft=null,sentMsg='',pv=-1,grp=null;
   function saveProf(){try{localStorage.setItem('fsProfile',JSON.stringify(prof));}catch(e){}}
   function dkey(){return 'fsDraft_'+prof.cls+'_'+prof.name;}
   function freshDraft(){return {s1:{sel:[],sent:null},sx:{sel:null,sent:null},s2:{how:'',g:{max:'',min:'',avg:''},sent:false},
-    s4:{pp:{max:'',min:'',avg:''},ex:[0,1,2].map(function(){return {max:'',min:'',avg:'',done:false,got:null};}),why:'',sheet:ROWS.map(function(r){return r[1];}),sel:'A1',sent:false}};}
-  function loadDraft(){var d=freshDraft();try{var x=JSON.parse(localStorage.getItem(dkey())||'null');if(x){d.s1=x.s1||d.s1;d.sx=x.sx||d.sx;d.s2=x.s2||d.s2;d.s4=x.s4||d.s4;}}catch(e){}return d;}
+    s4:{pp:{max:'',min:'',avg:''},ex:[0,1,2].map(function(){return {max:'',min:'',avg:'',done:false,got:null};}),why:'',sheet:ROWS.map(function(r){return r[1];}),sel:'A1',sent:false},s6:fresh6()};}
+  function fresh6(){return {tab:0,a:{fn:'',t:'',z:'',e:''},b:{why0:'',k:'',d:''},c:{pick:[],by:'',why:''},sent:false};}
+  function loadDraft(){var d=freshDraft();try{var x=JSON.parse(localStorage.getItem(dkey())||'null');if(x){d.s1=x.s1||d.s1;d.sx=x.sx||d.sx;d.s2=x.s2||d.s2;d.s4=x.s4||d.s4;d.s6=x.s6||d.s6;}}catch(e){}return d;}
   function saveDraft(){try{localStorage.setItem(dkey(),JSON.stringify(draft));}catch(e){}}
 
   /* ---------- кіру беті ---------- */
@@ -235,18 +283,32 @@ td.n{text-align:right}
     $('login').className='hide';$('app').className='';
     $('whoTxt').textContent=prof.cls+' · '+prof.name;$('notMe').textContent=T[lang].notMe;
     $('stage').innerHTML='<p class="hint">'+T[lang].loading+'</p>';
-    poll();clearInterval(timer);timer=setInterval(poll,4000);
+    stage=0;pv=-1;grp=null;
+    google.script.run.withFailureHandler(function(){}).hello(prof.cls,prof.name);
+    full();clearInterval(timer);timer=setInterval(poll,4000);
   }
+  /* Жеңіл сұрау (кэштен): кезең, қабылдау, жұп нұсқасы. Өзгерсе ғана толық күйді сұрайды. */
   function poll(){
+    google.script.run.withSuccessHandler(function(q){
+      if(!q)return;
+      if(q.stage!==stage||q.pv!==pv){full();return;}
+      if(q.open!==open){open=q.open;paintClosed();}
+    }).withFailureHandler(function(){full();}).studentPing(prof.cls);
+  }
+  function full(){
     google.script.run.withSuccessHandler(function(s){
       if(!s)return;
-      var changed=s.stage!==stage;open=s.open;
-      if(changed){stage=s.stage;sentMsg='';adopt(s.mine);render();}
+      var pvCh=s.pv!==pv,changed=s.stage!==stage||pvCh||JSON.stringify(s.group||null)!==JSON.stringify(grp);
+      open=s.open;pv=s.pv;
+      if(changed){stage=s.stage;grp=s.group||null;sentMsg='';adopt(s.mine,pvCh);render();}
       paintClosed();
     }).withFailureHandler(function(){}).studentState(prof.cls,prof.name);
   }
   /* Сервердегі жауапты ескеру (бет қайта ашылса). */
-  function adopt(m){
+  function adopt(m,pvCh){
+    if(stage===6){var tab=draft.s6.tab||0;
+      if(m&&m.a){draft.s6=JSON.parse(JSON.stringify(m));draft.s6.sent=true;}else if(pvCh)draft.s6=fresh6();
+      draft.s6.tab=tab;saveDraft();return;}
     if(!m)return;
     if(stage===1&&m.c){draft.s1.sent=m.c;if(!draft.s1.sel.length)draft.s1.sel=m.c.slice();}
     if(stage===2)draft.s2.sent=true;
@@ -265,7 +327,8 @@ td.n{text-align:right}
       busy=false;
       if(r&&r.ok){if(done)done(r.d);if(!quiet)setMsg(sentMsg||t.sent);}
       else if(r&&r.closed){open=false;setMsg(t.closed);paintClosed();}
-      else if(r&&r.moved){setMsg(t.moved);poll();}
+      else if(r&&r.moved){setMsg(t.moved);full();}
+      else if(r&&r.nogroup){setMsg(t.s6.nogroup);full();}
       else setMsg(t.err);
       paintButtons();
     }).withFailureHandler(function(){
@@ -284,7 +347,7 @@ td.n{text-align:right}
       Array.prototype.forEach.call($('xpicks').children,function(x){var on=draft.sx.sel===+x.dataset.x;x.className=on?'on':'';x.setAttribute('aria-pressed',on);x.disabled=busy;});
       b.textContent=draft.sx.sent!=null?t.resend:t.send;b.disabled=busy||!open||draft.sx.sel==null||draft.sx.sent===draft.sx.sel;
     }else{
-      var s=stage===2?draft.s2:draft.s4;b.textContent=s.sent?t.resend:t.send;b.disabled=busy||!open;
+      var s=stage===2?draft.s2:stage===5?draft.s4:draft.s6;b.textContent=s.sent?t.resend:t.send;b.disabled=busy||!open;
     }
   }
 
@@ -387,10 +450,52 @@ td.n{text-align:right}
     var nav='<div class="nav">'+(st>0?'<button data-step="'+(st-1)+'">← '+s.back+'</button>':'<span></span>')+(st<4?'<button class="go" data-step="'+(st+1)+'">'+s.next+' →</button>':'<button class="go" id="send" data-send="5"></button>')+'</div>';
     return kicker()+'<h1>'+s.title+'</h1><p>'+s.lead+'</p><div class="lab"><div class="labL">'+sheet()+'</div><div class="labR card">'+tabs+body+nav+'<p class="msg" id="msg" role="status"></p></div></div>';
   }
+  function runTable(){
+    var s=T[lang].s6;
+    return '<div class="scroll"><table class="dt run"><tr>'+s.head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+
+      RUN.map(function(r,i){return '<tr><td class="n">'+(i+2)+'</td><td>'+r[0]+'</td>'+r.slice(1).map(function(v){return '<td class="n'+(v==='0'?' zero':v===''?' blank':'')+'">'+v+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>';
+  }
+  function pairBox(){
+    var s=T[lang].s6,g=grp;
+    return '<div class="pairs">'+g.names.map(function(n,i){var op=i===g.lead;
+      return '<div class="'+(op?'op':'')+'"><b>'+esc(n)+(i===g.me?' ('+s.you+')':'')+'</b><span>'+(op?s.op:s.nav)+': '+(op?s.opDo:s.navDo)+'</span></div>';}).join('')+'</div>';
+  }
+  function opts(attr,list,on){return '<div class="opts">'+list.map(function(o){return '<button data-'+attr+'="'+o[0]+'" class="'+(on(o[0])?'on':'')+'" aria-pressed="'+on(o[0])+'">'+o[1]+'</button>';}).join('')+'</div>';}
+  function field(path,lbl,v){return '<label>'+lbl+'<input data-s6="'+path+'" value="'+esc(v)+'" inputmode="decimal" placeholder="'+T[lang].s6.ph+'" maxlength="12"></label>';}
+  function stage6(){
+    var t=T[lang],s=t.s6;
+    if(!grp)return kicker()+'<h1>'+s.title+'</h1><p class="wait">'+s.nogroup+'</p>';
+    if(grp.me!==grp.lead)return kicker()+'<h1>'+s.title+'</h1>'+pairBox()+'<div class="card hot"><p style="font-size:20px;font-weight:700">'+s.waitT(esc(grp.names[grp.lead]))+'</p><p>'+s.waitR+'</p><ol>'+
+      s.navList.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol><p class="hint">'+s.swapNote+'</p></div>';
+    var d=draft.s6,tab=d.tab||0,body='';
+    var tabs='<div class="tabs">'+s.tabs.map(function(n,i){return '<button data-tab6="'+i+'" class="'+(i===tab?'on':'')+'">'+n+'</button>';}).join('')+'</div>';
+    if(tab===0)body='<h2>'+s.aT+'</h2><p>'+s.aQ+'</p>'+opts('fn',KEYS.map(function(k){return [k,FN[k]];}),function(k){return d.a.fn===k;})+
+      '<div class="three">'+['t','z','e'].map(function(k){return field('a.'+k,s.aF[k],d.a[k]);}).join('')+'</div>';
+    else if(tab===1)body='<h2>'+s.bT+'</h2><p>'+s.bIntro+'</p><label>'+s.bWhy+'<textarea data-s6="b.why0" rows="3">'+esc(d.b.why0)+'</textarea></label><p><b>'+s.bFix+'</b></p>'+
+      '<div class="three">'+['k','d'].map(function(k){return field('b.'+k,s.bF[k],d.b[k]);}).join('')+'</div>';
+    else body='<h2>'+s.cT+'</h2><p>'+s.cQ+'</p>'+opts('pick',RUN.map(function(r,i){return [i,r[0]];}),function(i){return d.c.pick.indexOf(+i)>=0;})+
+      '<p style="font-weight:700;margin-top:14px">'+s.cBy+'</p>'+opts('by',[['min',s.byOpts.min],['avg',s.byOpts.avg]],function(k){return d.c.by===k;})+
+      '<label style="margin-top:10px">'+s.cWhy+'<textarea data-s6="c.why" rows="4">'+esc(d.c.why)+'</textarea></label>';
+    var nav='<div class="nav">'+(tab>0?'<button data-tab6="'+(tab-1)+'">← '+t.s4.back+'</button>':'<span></span>')+(tab<2?'<button data-tab6="'+(tab+1)+'">'+t.s4.next+' →</button>':'')+'<button class="go" id="send" data-send="6"></button></div>';
+    return kicker()+'<h1>'+s.title+'</h1>'+pairBox()+'<div class="lab"><div class="labL"><p>'+s.story+'</p>'+runTable()+
+      '<p><button data-copy="1">'+s.copy+'</button></p><p class="hint" id="copyMsg">'+s.how+'</p><p class="hint">'+s.src+'</p></div>'+
+      '<div class="labR card">'+tabs+body+nav+'<p class="hint">'+s.shared+'</p><p class="msg" id="msg" role="status"></p></div></div>';
+  }
+  function copyRun(){
+    var s=T[lang].s6,tsv=[s.head.slice(1).map(function(h){return h.replace(/^[A-D]: /,'');}).join('\t')].concat(RUN.map(function(r){return r.join('\t');})).join('\r\n');
+    function note(m){var e=$('copyMsg');if(e)e.textContent=m;}
+    function fb(){var ta=document.createElement('textarea'),ok=false;ta.value=tsv;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+      try{ok=document.execCommand('copy');}catch(e){}document.body.removeChild(ta);note(ok?s.copied:s.copyErr);}
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(tsv).then(function(){note(s.copied);},fb);else fb();
+  }
+  function data6(){var d=draft.s6;return {a:d.a,b:d.b,c:d.c};}
+  var auto6=null;
+  function autoSend6(ms){clearTimeout(auto6);if(!open||!grp||grp.me!==grp.lead)return;auto6=setTimeout(function(){
+    if(busy){autoSend6(800);return;}send(6,data6(),true,function(){draft.s6.sent=true;saveDraft();paintButtons();});},ms||1200);}
   function render(){
-    var y=window.scrollY,f=[null,stage1,stage2,stage3,stageX,stage4][stage];
+    var y=window.scrollY,f=[null,stage1,stage2,stage3,stageX,stage4,stage6][stage];
     if(!f)return;
-    document.body.className=stage===5?'wide':'';
+    document.body.className=stage===5||stage===6?'wide':'';
     $('stage').innerHTML=f();
     if(stage!==3)paintButtons();
     paintClosed();
@@ -420,8 +525,17 @@ td.n{text-align:right}
       if(st===2)send(2,{how:draft.s2.how,g:draft.s2.g},false,function(){draft.s2.sent=true;sentMsg='';saveDraft();});
       if(st===4){var v=draft.sx.sel;send(4,{c:[v]},false,function(d){draft.sx.sent=d.c[0];sentMsg=T[lang].sx.ok(T[lang].sx.opts[d.c[0]-1]);saveDraft();});}
       if(st===5)send(5,data4(),false,function(){draft.s4.sent=true;sentMsg='';saveDraft();});
+      if(st===6){clearTimeout(auto6);send(6,data6(),false,function(){draft.s6.sent=true;sentMsg='';saveDraft();});}
       return;
     }
+    if(stage===6){var d6=draft.s6,q=e.target.closest('[data-tab6],[data-fn],[data-pick],[data-by],[data-copy]');
+      if(q){var qd=q.dataset;
+        if(qd.copy){copyRun();return;}
+        if(qd.tab6!==undefined)d6.tab=+qd.tab6;
+        else if(qd.fn)d6.a.fn=qd.fn;
+        else if(qd.by)d6.c.by=qd.by;
+        else if(qd.pick!==undefined){var pi=+qd.pick,j=d6.c.pick.indexOf(pi);if(j>=0)d6.c.pick.splice(j,1);else{if(d6.c.pick.length>=2)d6.c.pick.shift();d6.c.pick.push(pi);}}
+        saveDraft();rerender();if(qd.tab6===undefined)autoSend6(300);return;}}
     var td=e.target.closest('td[data-cell]');
     if(td&&e.target.tagName!=='INPUT'){draft.s4.sel=td.dataset.cell;saveDraft();rerender();return;}
     var run=e.target.closest('[data-run]');
@@ -440,6 +554,7 @@ td.n{text-align:right}
     else if(d.g){draft.s2.g[d.g]=t.value;saveDraft();}
     else if(d.ex!==undefined){draft.s4.ex[+d.ex][d.k]=t.value;saveDraft();}
     else if(d.why){draft.s4.why=t.value;saveDraft();}
+    else if(d.s6){var pp=d.s6.split('.');draft.s6[pp[0]][pp[1]]=t.value;saveDraft();autoSend6();}
   });
   document.addEventListener('change',function(e){
     var t=e.target,d=t.dataset;if(!draft)return;

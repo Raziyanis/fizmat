@@ -97,6 +97,21 @@ details summary{cursor:pointer;font-weight:700}
 .syn b.big{font-size:34px;color:#B4501A}
 .parts td:first-child{width:110px;text-align:center}
 .parts code{font:700 18px 'Courier New',monospace;color:#B4501A}
+.att{margin-top:12px}
+.att summary{font-size:17px}
+.att .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.att .names button{min-height:38px;font-size:15px;font-weight:400;padding:0 12px}
+.att .names button.on{font-weight:700}
+.att .names button.off{text-decoration:line-through;color:#5B6166;background:#F4F5F6}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:10px}
+.gcards div{border:1px solid #DADDE0;border-radius:12px;padding:10px 14px;font-size:18px}
+.gcards div i{font-style:normal;color:#5B6166;font-size:14px;margin-right:6px}
+.gcards b{color:#B4501A}
+.gcards span{display:block}
+.warn{background:#FDF1E7;border:1px solid #EBC3A3;border-radius:10px;padding:10px 14px;margin-top:12px}
+.run{font-size:19px}
+.run td.zero{background:#FBE3CF;font-weight:700}
+.run td.blank{background:#F4F5F6}
 .hide{display:none}
 .empty{color:#5B6166;margin-top:24px}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -117,14 +132,32 @@ details summary{cursor:pointer;font-weight:700}
   var KEY=<?!= JSON.stringify(key) ?>,CLASSES=<?!= JSON.stringify(classes) ?>;
   var ROWS=[['Арман','152',13,1],['Дана','148',14,0],['Ерлан','160',12,1],['Әсем','150',13,1],['Нұрлан','155',12,0]];
   var KEYS=['max','min','avg'],ALT={max:['МАКС','MAX'],min:['МИН','MIN'],avg:['СРЗНАЧ','AVERAGE']};
-  var SEC=[120,150,60,240,480];
+  var SEC=[120,150,60,240,480,690];
+  /* 6-кезең: 60 м жүгіру уақыты, секунд (оқу мақсатында құрастырылған деректер). */
+  var RUN=[['Айбек','9,8','9,6','9,9'],['Мадина','10,4','10,1','10,3'],['Тимур','9,5','9,9','9,4'],['Аружан','10,0','10,2','9,9'],['Данияр','9,7','','9,6'],['Жансая','10,6','10,3','10,5'],['Ерасыл','9,3','10,4','9,5'],['Камила','9,9','0','10,1']];
+  var KEY6={t:9.4,z:10.6,e:9.73,k:9.9,d:9.65},FIT={min:[2,6],avg:[2,4]};
   var EXPV=[{r:4,v:'0'},{r:4,v:''},{r:4,v:'1550'}];
   var T={
-    kk:{pickCls:'Сыныпты таңдаңыз.',st:['Өткенді қайталау','Кері жобалау','Күтілетін нәтиже','Жаңа тақырып','Зерттеу'],min:'мин',
+    kk:{pickCls:'Сыныпты таңдаңыз.',st:['Өткенді қайталау','Кері жобалау','Күтілетін нәтиже','Жаңа тақырып','Зерттеу','Жұптық жұмыс'],min:'мин',
       ans:'Жауап бергендер',s2how:'Бұл сандарды қалай есептедің?',on:'Жауаптар қабылданып жатыр.',off:'Қабылдау тоқтатылды.',stop:'Қабылдауды тоқтату',open:'Қабылдауды ашу',
       reset:'Осы кезеңді тазалау',sure:'Растау: жауаптарды өшіру',reveal:'Дұрыс жауапты көрсету',hide:'Жауапты жасыру',start:'Бастау',pause:'Пауза',
       list:'Әр оқушының жауабы',none:'жауап жоқ',yes:'Қабылданды',stage:'кезең',
       head:['№','A: Оқушы','B: Бойы, см','C: Жасы','D: Нәтиже'],lbl:{max:'Ең биік',min:'Ең аласа',avg:'Орташа бой'},
+      att:'Қатысу',attHint:'Сайтқа кірген оқушы өздігінен «келді» болып белгіленеді. Сабақта жоқ оқушының атын басып, белгіні алыңыз; сайтқа әлі кірмеген, бірақ сыныпта отырған оқушыны басып, қосыңыз.',
+        newL:'Жаңа сабақ',newSure:'Растау: осы сыныптың жауаптары, қатысуы және жұптары өшеді',
+      s6:{task:'Жаттықтырушы 8 ойыншының 60 метрге жүгіру уақытын үш рет өлшеді (секундпен). <b>Уақыт неғұрлым аз болса, нәтиже соғұрлым жақсы.</b> Эстафетаға 2 ойыншы таңдау керек.',src:'Деректер оқу мақсатында құрастырылған.',
+        head:['№','A: Ойыншы','B: 1-жүгіру','C: 2-жүгіру','D: 3-жүгіру'],
+        roles:'<b>Оператор</b> тапсырманы көреді, Excel-де формуланы тереді, жауапты жазады. <b>Штурман</b> тапсырманы көрмейді: формуланы айтып отырады, диапазонды тексереді, «Неге?» деп сұрайды. Белгі бойынша рөлдер ауысады, жауап топқа ортақ.',
+        tasks:['<b>A. Функция.</b> Ең жақсы нәтижені қай функция табады? Тимурдың ең жақсы, Жансаяның ең нашар, Ерасылдың орташа уақыты.','<b>B. Қақпан.</b> Камилада 0, Даниярда бос ұяшық. МИН неге 0 береді? 0-ді өшіріп, қайта есептеңдер.','<b>C. Шешім.</b> Эстафетаға 2 ойыншы таңдаңдар және қай функцияға сүйенгендеріңді сандармен дәлелдеңдер.'],
+        make:'Жұптарды құру',remake:'Қайта араластыру',remakeSure:'Растау: жұптар жаңадан құрылады',late:'Кешіккендерді қосу',swap:'Рөлдерді ауыстыру',
+        groups:'Жұптар',noPairs:'Жұптар әлі құрылған жоқ. Қатысуды тексеріп, «Жұптарды құру» батырмасын басыңыз.',
+        loose:'Келген, бірақ жұпсыз оқушылар',looseHint:'«Кешіккендерді қосу» батырмасын басыңыз.',op:'оператор',done:'Жауап берген топтар',
+        res:'Топтардың жауаптары',cols:['№','Топ','A: функция · Тимур · Жансая · Ерасыл','B: неге 0? · Камила · Данияр','C: таңдау · негізі · дәлелі'],
+        fit:'таңдау өлшемге сәйкес',nofit:'таңдау өлшемге сәйкес емес',zero:'Камиланың 0-і түзетілмеген',
+        stat:['A: функция дұрыс (МИН)','B: Камила түзетілді (9,9)','C: таңдау өлшемге сәйкес'],
+        q:'Талқылау: «Ерасылдың бір жүгірісі бәрінен жылдам. Онда ол неге СРЗНАЧ бойынша іріктеуге кірмейді? Қай өлшем әділ?»',
+        key:'Жауаптар кілті (тақтада ашпаңыз)',
+        keyRows:[['A: функция','МИН: уақыт аз болса, нәтиже жақсы'],['Тимурдың ең жақсы уақыты','=МИН(B4:D4) → 9,4'],['Жансаяның ең нашар уақыты','=МАКС(B7:D7) → 10,6'],['Ерасылдың орташа уақыты','=СРЗНАЧ(B8:D8) → 9,73'],['B: МИН неге 0 береді?','0 — сан: функция оны ең кіші мән деп алады. Бұл өлшем емес, қате жазба'],['Камила (0 өшірілген соң)','=МИН(B9:D9) → 9,9; 0 тұрса, СРЗНАЧ 6,67 болып, Камила «ең жылдам» көрінеді'],['Даниярдың орташа уақыты','=СРЗНАЧ(B6:D6) → 9,65: бос ұяшық есептелмейді'],['C: МИН бойынша','Ерасыл (9,3) + Тимур (9,4)'],['C: СРЗНАЧ бойынша','Тимур (9,6) + Данияр (9,65); Ерасыл 9,73, себебі бір жүгірісі 10,4']]},
       s1:{rule:'Футбол секциясына бойы 150 см-ден кем емес <b>ЖӘНЕ</b> жасы 13-тен кем емес оқушылар қабылданады.',task:'Бір оқушының нәтижесін жаттықтырушы қолмен жазып, қателесті. Қай жол қате?',
         cols:['№','Оқушы','Таңдаған жолдары','Бағасы'],okL:'Дұрыс',partL:'Ішінара',badL:'Қате',exact:'Тек 3-ті таңдағандар',
         story:'Жаттықтырушы тізімді Excel-де жасады. D бағанындағы нәтижелерді формула есептеді, бірақ бір оқушының нәтижесін жаттықтырушы <b>қолмен</b> жазып, қателесті. <b>Қай оқушының нәтижесі қате?</b>',
@@ -159,11 +192,26 @@ details summary{cursor:pointer;font-weight:700}
         exp:'Эксперимент: дәл болжағандар',expCols:['Тәжірибе','Жасағандар'],ex:['0 жазылды','Бос қалды','1550 терілді'],
         same:'Бос ұяшық пен 0-ге бірдей орташа болжағандар',q:'Талқылау: «Бос ұяшық пен 0 неге әртүрлі нәтиже берді?»',
         cols:['№','Оқушы','Паспорт (G2 · G3 · G4)','1. 0 жазылды','2. Бос қалды','3. 1550 терілді','Түсіндірмесі'],trio:'биік · аласа · орташа',key:'Күтілетін нәтижелер (тақтада ашпаңыз)',base:'Бастапқы',chg:'Өзгеріс',done:'жасады'}},
-    ru:{pickCls:'Выберите класс.',st:['Повторение','Обратное проектирование','Ожидаемый результат','Новая тема','Исследование'],min:'мин',
+    ru:{pickCls:'Выберите класс.',st:['Повторение','Обратное проектирование','Ожидаемый результат','Новая тема','Исследование','Работа в парах'],min:'мин',
       ans:'Ответили',s2how:'Как ты посчитал эти числа?',on:'Ответы принимаются.',off:'Приём остановлен.',stop:'Остановить приём',open:'Открыть приём',
       reset:'Очистить этот этап',sure:'Подтвердить: удалить ответы',reveal:'Показать правильный ответ',hide:'Скрыть ответ',start:'Старт',pause:'Пауза',
       list:'Ответ каждого ученика',none:'нет ответа',yes:'Принят',stage:'этап',
       head:['№','A: Ученик','B: Рост, см','C: Возраст','D: Результат'],lbl:{max:'Самый высокий',min:'Самый низкий',avg:'Средний рост'},
+      att:'Посещаемость',attHint:'Ученик, вошедший на сайт, отмечается «пришёл» автоматически. Нажмите на имя отсутствующего, чтобы снять отметку; нажмите на имя ученика, который в классе, но ещё не вошёл, чтобы отметить.',
+        newL:'Новый урок',newSure:'Подтвердить: ответы, посещаемость и пары класса удалятся',
+      s6:{task:'Тренер трижды замерил время бега на 60 метров у 8 игроков (в секундах). <b>Чем меньше время, тем лучше результат.</b> На эстафету нужно выбрать 2 игроков.',src:'Данные составлены в учебных целях.',
+        head:['№','A: Игрок','B: Забег 1','C: Забег 2','D: Забег 3'],
+        roles:'<b>Оператор</b> видит задание, набирает формулу в Excel, записывает ответ. <b>Штурман</b> задания не видит: подсказывает формулу, проверяет диапазон, спрашивает «Почему?». По сигналу роли меняются, ответ у группы общий.',
+        tasks:['<b>A. Функция.</b> Какая функция находит лучший результат? Лучшее время Тимура, худшее время Жансаи, среднее время Ерасыла.','<b>B. Ловушка.</b> У Камилы 0, у Данияра пустая ячейка. Почему МИН даёт 0? Удалите 0 и пересчитайте.','<b>C. Решение.</b> Выберите 2 игроков на эстафету и обоснуйте числами, на какую функцию опирались.'],
+        make:'Составить пары',remake:'Перемешать заново',remakeSure:'Подтвердить: пары составятся заново',late:'Добавить опоздавших',swap:'Поменять роли',
+        groups:'Пары',noPairs:'Пары ещё не составлены. Проверьте посещаемость и нажмите «Составить пары».',
+        loose:'Пришли, но без пары',looseHint:'Нажмите «Добавить опоздавших».',op:'оператор',done:'Ответили группы',
+        res:'Ответы групп',cols:['№','Группа','A: функция · Тимур · Жансая · Ерасыл','B: почему 0? · Камила · Данияр','C: выбор · основание · обоснование'],
+        fit:'выбор соответствует критерию',nofit:'выбор не соответствует критерию',zero:'0 у Камилы не исправлен',
+        stat:['A: функция верна (МИН)','B: Камила исправлена (9,9)','C: выбор соответствует критерию'],
+        q:'Обсуждение: «Один забег Ерасыла быстрее всех. Почему же он не проходит отбор по СРЗНАЧ? Какой критерий справедливее?»',
+        key:'Ключ ответов (не открывайте на доске)',
+        keyRows:[['A: функция','МИН: чем меньше время, тем лучше'],['Лучшее время Тимура','=МИН(B4:D4) → 9,4'],['Худшее время Жансаи','=МАКС(B7:D7) → 10,6'],['Среднее время Ерасыла','=СРЗНАЧ(B8:D8) → 9,73'],['B: почему МИН даёт 0?','0 — число: функция считает его наименьшим. Это не замер, а ошибочная запись'],['Камила (после удаления 0)','=МИН(B9:D9) → 9,9; с 0 СРЗНАЧ = 6,67, и Камила «самая быстрая»'],['Среднее время Данияра','=СРЗНАЧ(B6:D6) → 9,65: пустая ячейка не учитывается'],['C: по МИН','Ерасыл (9,3) + Тимур (9,4)'],['C: по СРЗНАЧ','Тимур (9,6) + Данияр (9,65); у Ерасыла 9,73, потому что один забег 10,4']]},
       s1:{rule:'В футбольную секцию принимают учеников ростом не менее 150 см <b>И</b> в возрасте не менее 13 лет.',task:'Результат одного ученика тренер вписал вручную и ошибся. Какая строка неверна?',
         cols:['№','Ученик','Выбранные строки','Оценка'],okL:'Верно',partL:'Частично',badL:'Неверно',exact:'Выбрали только 3',
         story:'Тренер составил список в Excel. Результаты в столбце D посчитала формула, но результат одного ученика тренер вписал <b>вручную</b> и ошибся. <b>У какого ученика результат неверный?</b>',
@@ -207,7 +255,7 @@ details summary{cursor:pointer;font-weight:700}
   var BASE=calc(ROWS.map(function(r){return r[1];}));
   var EXR=EXPV.map(function(e){var s=ROWS.map(function(r){return r[1];});s[e.r]=e.v;return calc(s);});
 
-  var demo={sheet:ROWS.map(function(r){return r[1];}),sel:'G2'},keyOpen=false;
+  var demo={sheet:ROWS.map(function(r){return r[1];}),sel:'G2'},keyOpen=false,attOpen=true,sureNew=false,sureMix=false;
   var lang='kk',cls='',shown=false,sure=false,last=null,tLeft=SEC[0],tRun=null,tStage=0;
   try{lang=localStorage.getItem('fsTLang')||'kk';cls=localStorage.getItem('fsTCls')||'';}catch(e){}
   if(CLASSES.indexOf(cls)<0)cls='';
@@ -329,6 +377,42 @@ details summary{cursor:pointer;font-weight:700}
       '<div>'+head(s)+controls(s,true)+key+'</div></div><h2>'+t.list+'</h2>'+'<p class="muted" style="font-size:14px">'+x.trio+'</p>'+table(x.cols,rows);
   }
 
+  function runTable(){var x=T[lang].s6;return '<div class="scroll"><table class="dt run"><tr>'+x.head.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+
+    RUN.map(function(r,i){return '<tr><td class="n">'+(i+2)+'</td><td>'+r[0]+'</td>'+r.slice(1).map(function(v){return '<td class="n'+(v==='0'?' zero':v===''?' blank':'')+'">'+v+'</td>';}).join('')+'</tr>';}).join('')+'</table></div>';}
+  function attPanel(s){
+    var t=T[lang],n=s.people.filter(function(p){return p.present;}).length;
+    return '<details id="attBox" class="card att"'+(attOpen?' open':'')+'><summary>'+t.att+': '+n+' / '+s.size+'</summary><p class="hint" style="font-size:15px">'+t.attHint+'</p><div class="names">'+
+      s.people.map(function(p,k){return '<button data-pres="'+k+'" class="'+(p.present?'on':'off')+'" aria-pressed="'+p.present+'">'+(k+1)+'. '+esc(p.name)+'</button>';}).join('')+
+      '</div><div class="row"><button data-act="newl">'+(sureNew?t.newSure:t.newL)+'</button></div></details>';
+  }
+  function chk(v,a,tol){var p=num(v);if(p===null)return v?' <span class="miss">✗</span>':'';return Math.abs(p-a)<=(tol||0.05)?' <span class="ok2">✓</span>':' <span class="miss">✗</span>';}
+  function same(a,b){return a.length===b.length&&a.every(function(x){return b.indexOf(x)>=0;});}
+  function b6(s){
+    var t=T[lang],x=t.s6,gs=s.groups||[],ans=gs.filter(function(g){return g.d;});
+    var cards=gs.length?'<div class="gcards">'+gs.map(function(g,k){return '<div><i>'+(k+1)+'</i>'+g.names.map(function(n,i){return '<span>'+(i===g.lead?'<b>'+esc(n)+'</b> <i>'+x.op+'</i>':esc(n))+'</span>';}).join('')+'</div>';}).join('')+'</div>':'<p class="muted">'+x.noPairs+'</p>';
+    var loose=s.loose&&s.loose.length?'<div class="warn"><b>'+x.loose+':</b> '+s.loose.map(esc).join(', ')+'. '+x.looseHint+'</div>':'';
+    var pc='<div class="row"><button class="go" data-act="mix">'+(gs.length?(sureMix?x.remakeSure:x.remake):x.make)+'</button>'+(gs.length?'<button data-act="late">'+x.late+'</button><button data-act="swap">'+x.swap+'</button>':'')+'</div>';
+    var st=[0,0,0];
+    var rows=gs.map(function(g,k){var who=g.names.map(function(n,i){return i===g.lead?'<b>'+esc(n)+'</b>':esc(n);}).join(', ');
+      if(!g.d)return '<tr><td>'+(k+1)+'</td><td>'+who+'</td><td class="miss" colspan="3">'+t.none+'</td></tr>';
+      var a=g.d.a,b=g.d.b,c=g.d.c,FNN={max:'МАКС',min:'МИН',avg:'СРЗНАЧ'};
+      if(a.fn==='min')st[0]++;if(num(b.k)!==null&&Math.abs(num(b.k)-KEY6.k)<0.05)st[1]++;
+      var fit=c.by&&c.pick.length===2&&same(c.pick,FIT[c.by]);if(fit)st[2]++;
+      var A='<b>'+(FNN[a.fn]||'—')+'</b>'+(shown&&a.fn?(a.fn==='min'?' <span class="ok2">✓</span>':' <span class="miss">✗</span>'):'')+' · '+[['t',KEY6.t],['z',KEY6.z],['e',KEY6.e,0.011]].map(function(q){return '<b>'+(esc(a[q[0]])||'?')+'</b>'+(shown?chk(a[q[0]],q[1],q[2]):'');}).join(' · ');
+      var B=(b.why0?esc(b.why0)+'<br>':'')+'<b>'+(esc(b.k)||'?')+'</b>'+(shown?chk(b.k,KEY6.k):'')+' · <b>'+(esc(b.d)||'?')+'</b>'+(shown?chk(b.d,KEY6.d,0.011):'');
+      var C='<b>'+(c.pick.map(function(i){return RUN[i]?RUN[i][0]:'?';}).join(' + ')||'—')+'</b> · '+(c.by?FNN[c.by]:'—')+
+        (shown&&c.by&&c.pick.length===2?(fit?' <span class="ok2">✓ '+x.fit+'</span>':' <span class="miss">✗ '+x.nofit+'</span>'):'')+
+        (shown&&c.pick.indexOf(7)>=0?' <span class="miss">('+x.zero+')</span>':'')+(c.why?'<br>'+esc(c.why):'');
+      return '<tr><td>'+(k+1)+'</td><td>'+who+'</td><td style="white-space:nowrap">'+A+'</td><td>'+B+'</td><td>'+C+'</td></tr>';});
+    var key='<details id="keyBox" class="card" style="margin-top:16px"'+(keyOpen?' open':'')+'><summary>'+x.key+'</summary><div class="scroll"><table class="dt" style="font-size:16px">'+
+      x.keyRows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div></details>';
+    var task='<div class="task"><div class="grid"><div><p class="rule">'+x.task+'</p>'+runTable()+'<p class="muted" style="font-size:14px">'+x.src+'</p></div><div><p class="rule">'+x.roles+'</p>'+
+      '<ol>'+x.tasks.map(function(q){return '<li style="list-style:none;margin-left:-26px">'+q+'</li>';}).join('')+'</ol></div></div></div>';
+    return task+'<h2>'+x.groups+'</h2>'+pc+loose+cards+'<h2 class="res">'+x.res+'</h2><div class="grid"><div><p class="total">'+x.done+': <b>'+ans.length+'</b> / '+gs.length+'</p><p class="state">'+(s.open?t.on:t.off)+'</p>'+
+      (shown?'<div class="stat">'+x.stat.map(function(l,i){return '<div>'+l+'<b>'+st[i]+' / '+ans.length+'</b></div>';}).join('')+'</div>':'')+
+      '<p class="rule" style="margin-top:16px"><b>'+x.q+'</b></p></div><div>'+controls(s,true)+key+'</div></div>'+table(x.cols,rows);
+  }
+
   function paint(){
     var t=T[lang];
     Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.className=b.dataset.lang===lang?'on':'';});
@@ -340,24 +424,29 @@ details summary{cursor:pointer;font-weight:700}
     timerUI();
     if(!cur)return;
     var y=window.scrollY,ae=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.act:null;
-    $('board').innerHTML='<p class="kick">'+cur+'-'+t.stage+' · '+t.st[cur-1]+'</p>'+[null,b1,b2,b3,bX,b4][cur](last);
+    $('board').innerHTML=attPanel(last)+'<p class="kick">'+cur+'-'+t.stage+' · '+t.st[cur-1]+'</p>'+[null,b1,b2,b3,bX,b4,b6][cur](last);
     window.scrollTo(0,y);
     if(ae){var f=document.querySelector('[data-act="'+ae+'"]');if(f)f.focus();}
   }
   function apply(c){return function(s){if(c===cls){last=s;paint();}};}
   function poll(){if(!cls)return;google.script.run.withSuccessHandler(apply(cls)).withFailureHandler(function(){}).teacherState(KEY,cls);}
-  function call(fn,arg){var r=google.script.run.withSuccessHandler(apply(cls));if(arg===undefined)r[fn](KEY,cls);else r[fn](KEY,cls,arg);}
+  function call(fn){var r=google.script.run.withSuccessHandler(apply(cls)),a=[KEY,cls].concat([].slice.call(arguments,1));r[fn].apply(r,a);}
 
   sel.onchange=function(){cls=this.value;last=null;shown=false;sure=false;tStage=0;try{localStorage.setItem('fsTCls',cls);}catch(e){}paint();poll();};
-  document.addEventListener('toggle',function(e){if(e.target.id==='keyBox')keyOpen=e.target.open;},true);
+  document.addEventListener('toggle',function(e){if(e.target.id==='keyBox')keyOpen=e.target.open;if(e.target.id==='attBox')attOpen=e.target.open;},true);
   document.addEventListener('click',function(e){
     var td=e.target.closest('td[data-cell]');if(td){demo.sel=td.dataset.cell;paint();return;}
     var b=e.target.closest('button');if(!b)return;var d=b.dataset;
     if(d.demo!==undefined){var i=+d.demo;demo.sheet=ROWS.map(function(r){return r[1];});if(i>=0)demo.sheet[EXPV[i].r]=EXPV[i].v;demo.sel='G4';paint();return;}
     if(d.lang){lang=d.lang;try{localStorage.setItem('fsTLang',lang);}catch(err){}paint();return;}
-    if(d.st){shown=false;sure=false;call('setStage',+d.st);return;}
+    if(d.st){shown=false;sure=false;sureNew=false;sureMix=false;call('setStage',+d.st);return;}
     if(d.tm==='go'){if(tRun){clearInterval(tRun);tRun=null;}else tRun=setInterval(tick,1000);timerUI();return;}
     if(d.tm==='reset'){clearInterval(tRun);tRun=null;tLeft=SEC[(tStage||1)-1];timerUI();return;}
+    if(d.pres!==undefined){var pp=last&&last.people[+d.pres];if(pp){pp.present=!pp.present;paint();call('setPresent',pp.name,pp.present);}return;}
+    if(d.act==='newl'){if(sureNew){sureNew=false;shown=false;call('newLesson');}else{sureNew=true;paint();}return;}
+    if(d.act==='mix'){var has=last&&last.groups&&last.groups.length;if(has&&!sureMix){sureMix=true;paint();return;}sureMix=false;call('makePairs');return;}
+    if(d.act==='late'){call('addLate');return;}
+    if(d.act==='swap'){call('swapRoles');return;}
     if(d.act==='reveal'){shown=!shown;paint();return;}
     if(d.act==='open'){call('setOpen',!(last&&last.open));return;}
     if(d.act==='reset'){if(sure){sure=false;shown=false;call('resetStage');}else{sure=true;paint();}return;}
