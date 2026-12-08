@@ -20,8 +20,9 @@ const THEME = {
   }
 };
 const HEX = THEME.colors;
-const CODE_BG = '1E2430';
-const TOK = { kw: 'C792EA', fn: '82AAFF', num: 'F78C6C', str: 'C3E88D', com: '8A95AB', bi: 'FFCB6B', txt: 'E6E9EF', ln: '6C7588' };
+const CODE_BG = 'F4F6F9';
+const CODE_LINE = 'D5DCE6';
+const TOK = { kw: '7B2FBF', fn: '1F5FAD', num: 'B4500F', str: '2F7D32', com: '7A8394', bi: '9A6400', txt: '1C2230', ln: '9AA1AD' };
 
 const pres = new pptxgen();
 pres.layout = 'LAYOUT_WIDE';            // 13.333 × 7.5
@@ -34,18 +35,18 @@ const W = 13.333;
 // ---------- Layouts ----------
 pres.defineSlideMaster({
   title: 'DARK_TITLE',
-  background: { color: C.text1 },
+  background: { color: C.background1 },
   objects: [
-    { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 2.2, w: 7.6, h: 1.6, fontSize: 60, bold: true, color: C.background1, valign: 'bottom', align: 'left', margin: 0 }, text: '' } },
-    { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 4.0, w: 7.6, h: 1.6, fontSize: 22, color: C.background2, valign: 'top', align: 'left', margin: 0 }, text: '' } }
+    { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 2.2, w: 7.6, h: 1.6, fontSize: 54, bold: true, color: C.text1, valign: 'bottom', align: 'left', margin: 0 }, text: '' } },
+    { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 4.0, w: 7.8, h: 2.0, fontSize: 22, color: C.text2, valign: 'top', align: 'left', margin: 0 }, text: '' } }
   ]
 });
 pres.defineSlideMaster({
   title: 'SECTION',
-  background: { color: C.text2 },
+  background: { color: C.background1 },
   objects: [
-    { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 3.0, w: 11.7, h: 1.4, fontSize: 44, bold: true, color: C.background1, valign: 'top', align: 'left', margin: 0 }, text: '' } },
-    { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 1.6, w: 4, h: 1.3, fontSize: 72, bold: true, color: C.accent6, valign: 'bottom', align: 'left', margin: 0 }, text: '' } }
+    { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 3.0, w: 11.7, h: 1.4, fontSize: 44, bold: true, color: C.text1, valign: 'top', align: 'left', margin: 0 }, text: '' } },
+    { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 1.6, w: 4, h: 1.3, fontSize: 72, bold: true, color: C.accent2, valign: 'bottom', align: 'left', margin: 0 }, text: '' } }
   ]
 });
 pres.defineSlideMaster({
@@ -105,7 +106,7 @@ function codeRuns(code, size, numbered) {
   return runs;
 }
 function addCode(slide, code, x, y, w, h, opts = {}) {
-  slide.addShape(pres.ShapeType.roundRect, { x, y, w, h, fill: { color: CODE_BG }, rectRadius: 0.12, line: { color: CODE_BG }, objectName: (opts.name || 'Код') + ' фоны' });
+  slide.addShape(pres.ShapeType.roundRect, { x, y, w, h, fill: { color: CODE_BG }, rectRadius: 0.12, line: { color: CODE_LINE, width: 1 }, objectName: (opts.name || 'Код') + ' фоны' });
   slide.addText(codeRuns(code, opts.size || 16, opts.numbered), { x: x + 0.2, y: y + 0.15, w: w - 0.4, h: h - 0.3, valign: 'top', margin: 0, lineSpacingMultiple: 1.05, isTextBox: true, objectName: opts.name || 'Код' });
 }
 function addOut(slide, text, x, y, w, h, opts = {}) {
@@ -138,7 +139,7 @@ function section(t) { SEC = t; pres.addSection({ title: t }); }
     folder: await icon(fa.FaFolderTree, HEX.accent1),
     tree: await icon(gi.GiTreeBranch, HEX.accent3),
     nums: await icon(fa.FaListOl, HEX.accent1),
-    q: await icon(fa.FaCircleQuestion, HEX.accent6),
+    q: await icon(fa.FaCircleQuestion, HEX.accent1),
     bug: await icon(fa.FaTriangleExclamation, HEX.accent4),
     laptop: await icon(fa.FaLaptopCode, HEX.accent1),
     bulb: await icon(fa.FaLightbulb, HEX.accent2),
@@ -160,7 +161,7 @@ function section(t) { SEC = t; pres.addSection({ title: t }); }
 
   s = S('DARK_TITLE');
   s.addText('Жеті атаңды білесің бе?', { placeholder: 'title' });
-  s.addText('«Жеті атасын білмеген — жетесіз».\nЖеті атаңды қалай санайсың? Қай жерде тоқтайсың?', { placeholder: 'body' });
+  s.addText('«Жеті атасын білмеген — жетесіз».\nЖеті атаңды қалай санайсың?\nҚай жерде тоқтайсың?', { placeholder: 'body' });
   s.addImage({ data: IC.doll, x: 9.0, y: 1.6, w: 3.6, h: 3.6, objectName: 'Шежіре' });
   s.addNotes('Ойландыратын сұрақ (1–2 мин). 2–3 оқушыдан жеті атасын қалай санайтынын сұраймыз. Күтілетін жауап: алдымен әкесін атайды, сосын «Әкемнің әкесі кім?» деп атасын, сосын «Атамның әкесі кім?»... Әр кезде бір ғана сұрақ қойылады, тек ол бір буын жоғары көтеріледі. Жетінші атаға жеткенде тоқтаймыз. Бұл екі идеяға сабақтың ортасында қайта ораламыз: «бір сұрақтың қайталануы» және «тоқтайтын жер».');
 
@@ -210,10 +211,10 @@ function section(t) { SEC = t; pres.addSection({ title: t }); }
   section('Тақырып пен мақсат');
   s = S('CONTENT');
   s.addText('Тақырып және оқу мақсаттары', { placeholder: 'title' });
-  card(s, 0.6, 1.5, 4.6, 5.3, C.text2, 'Тақырып карточкасы');
-  body(s, 'Сабақтың тақырыбы', 0.95, 1.85, 4.0, 0.5, { fontSize: 16, color: C.background2 });
-  body(s, 'Рекурсия. Рекурсивті объектілер мен рекурсивті функциялар', 0.95, 2.4, 4.0, 2.4, { fontSize: 28, bold: true, color: C.background1, fontFace: THEME.headFontFace });
-  s.addImage({ data: IC.dollW, x: 0.95, y: 5.0, w: 1.4, h: 1.4, objectName: 'Шежіре' });
+  card(s, 0.6, 1.5, 4.6, 5.3, C.background2, 'Тақырып карточкасы');
+  body(s, 'Сабақтың тақырыбы', 0.95, 1.85, 4.0, 0.5, { fontSize: 16, color: C.text2 });
+  body(s, 'Рекурсия. Рекурсивті объектілер мен рекурсивті функциялар', 0.95, 2.4, 4.0, 2.4, { fontSize: 28, bold: true, color: C.text1, fontFace: THEME.headFontFace });
+  s.addImage({ data: IC.doll, x: 0.95, y: 5.0, w: 1.4, h: 1.4, objectName: 'Шежіре' });
   [['9.2.5.10', 'Рекурсивті объект тұжырымдамасын түсіндіру; рекурсивті алгоритмдерге мысалдар келтіру'],
    ['9.2.5.11', 'Бағдарламалау тілінде есептерді шешу кезінде рекурсивті функцияларды қолдану тәсілдерін меңгеру']].forEach(([c, t], i) => {
     const y = 1.5 + i * 2.75;
