@@ -3,6 +3,7 @@
  * Оқушы тілді, сыныпты және аты-жөнін таңдайды. Мұғалім кезеңді ашады,
  * оқушының экраны соған ілеседі. Мұғалім әр оқушының жауабын көреді.
  * 6-кезең жұппен орындалады: жауапты оператор жазады, штурман тапсырманы тек оқиды.
+ * Жауаптар Google Дискідегі «Сабақ нәтижелері» таблицасына да жазылады (әр сыныпқа бір парақ).
  * Сынып тізімдері CLASSES тұрақтысында (бөлек файлда немесе осы файлдың соңында).
  */
 
@@ -13,7 +14,7 @@ const CORRECT = 3;
 const STAGES = 8;
 const PAIR_STAGE = 6;
 // Сервер нұсқасы: мұғалім беті ескі Code.gs-ті осы арқылы таниды.
-const VERSION = 9;
+const VERSION = 10;
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -184,6 +185,10 @@ function submit(cls, name, stage, data) {
     key = 'a_' + cls + '_' + stage + '_g' + gid_(pr.g[k]);
   }
   props_().setProperty(key, JSON.stringify({ d: d, t: new Date().toISOString(), by: name }));
+  const list = roster_(cls);
+  const rows = stage === PAIR_STAGE ? pairsOf_(all, cls).g[groupIndex_(pairsOf_(all, cls), i)] : [i];
+  const who = rows.map(function (x) { return list[x]; }).join(' + ');
+  sheetWrite_(cls, rows, SHEET_COL_[stage], fmt_(stage, d, who));
   return { ok: true, d: d };
 }
 
@@ -202,7 +207,7 @@ function teacherState(key, cls) {
     return { names: g.map(function (x) { return list[x]; }), lead: pr.lead[k], d: r ? r.d : null, time: r ? r.t : '' };
   }) : [];
   const loose = list.filter(function (n, i) { return present_(all, cls, i) && groupIndex_(pr, i) < 0; });
-  return { cls: cls, stage: s, open: isOpen_(all, cls, s), size: list.length, people: people, correct: CORRECT, groups: groups, loose: loose, pv: pr ? pr.v : 0, ver: VERSION };
+  return { cls: cls, stage: s, open: isOpen_(all, cls, s), size: list.length, people: people, correct: CORRECT, groups: groups, loose: loose, pv: pr ? pr.v : 0, ver: VERSION, sheet: sheetUrl_() };
 }
 
 function setStage(key, cls, stage) {
@@ -240,6 +245,7 @@ function setPresent(key, cls, name, present) {
   if (i < 0) throw new Error('name');
   if (present === false) props_().setProperty('pr_' + cls + '_' + i, '0');
   else props_().deleteProperty('pr_' + cls + '_' + i);
+  sheetWrite_(cls, [i], 3, present === false ? 'жоқ' : 'иә', true);
   return teacherState(key, cls);
 }
 
@@ -298,19 +304,105 @@ function newLesson(key, cls) {
     Object.keys(all).forEach(function (k) { if (k.indexOf(pre + cls + '_') === 0) p.deleteProperty(k); });
   });
   p.deleteProperty('pairs_' + cls); p.deleteProperty('cur_' + cls);
+  sheetArchive_(cls);
   quick_(cls);
   return teacherState(key, cls);
 }
 
 /**
- * Бір рет іске қосыңыз (тізімнен «setup» → «Выполнить»): Google рұқсат сұрайды,
- * сынып тізімдерін тексеріп, журналға жазады. Сайт жұмысы үшін міндетті емес.
+ * Бір рет іске қосыңыз (тізімнен «setup» → «Выполнить»): Google рұқсат сұрайды
+ * (таблицаға жазу рұқсаты да осында беріледі), сынып тізімдерін тексереді және
+ * Дискіде «Сабақ нәтижелері» таблицасын жасап, сілтемесін журналға жазады.
  */
 function setup() {
   const names = Object.keys(CLASSES).sort();
   names.forEach(function (c) { Logger.log(c + ': ' + CLASSES[c].length + ' оқушы'); });
   props_().getProperties();
   const c = cache_(); if (c) c.put('setup', '1', 10);
+  const ss = book_();
+  names.forEach(function (n) { tab_(ss, n); });
+  Logger.log('Нәтижелер таблицасы: ' + ss.getUrl());
   Logger.log('Дайын. Енді «Развертывание» арқылы жариялаңыз.');
   return names;
+}
+
+// ===== Google Таблица: «Сабақ нәтижелері» =====
+// Әр сыныпқа бір парақ: бір жол — бір оқушы, бір баған — бір кезең.
+// Таблицаға жазу сәтсіз болса да, жауап сайтта сақталып қалады.
+const SHEET_NAME_ = 'Сабақ нәтижелері';
+const SHEET_HEAD_ = ['№', 'Оқушы', 'Қатысу', '1. Өткенді қайталау', '2. Кері жобалау', '4. Жаңа тақырып',
+  '5. Зерттеу', '6. Жұптық жұмыс', '7. Балл (0–10)', '8. Рефлексия', 'Соңғы жауап'];
+const SHEET_COL_ = { 1: 4, 2: 5, 4: 6, 5: 7, 6: 8, 7: 9, 8: 10 };
+// 6-кезеңдегі жүгірушілер (Student.html-дегі RUN кестесімен бірдей реттілікте).
+const RUNNERS_ = ['Айбек', 'Мадина', 'Тимур', 'Аружан', 'Данияр', 'Жансая', 'Ерасыл', 'Камила'];
+
+function book_() {
+  const p = props_(), id = p.getProperty('sheet_id');
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) { } }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const again = p.getProperty('sheet_id');
+    if (again && again !== id) return SpreadsheetApp.openById(again);
+    const ss = SpreadsheetApp.create(SHEET_NAME_);
+    p.setProperty('sheet_id', ss.getId());
+    return ss;
+  } finally { lock.releaseLock(); }
+}
+
+function tab_(ss, cls) {
+  let sh = ss.getSheetByName(cls);
+  if (sh) return sh;
+  sh = ss.insertSheet(cls);
+  const list = roster_(cls), w = SHEET_HEAD_.length;
+  const rows = list.map(function (n, i) { const r = [i + 1, n, 'иә']; while (r.length < w) r.push(''); return r; });
+  sh.getRange(1, 1, 1, w).setValues([SHEET_HEAD_]).setFontWeight('bold').setBackground('#F6E3D3').setWrap(true);
+  if (rows.length) sh.getRange(2, 1, rows.length, w).setValues(rows).setVerticalAlignment('top');
+  sh.setFrozenRows(1); sh.setFrozenColumns(2);
+  sh.setColumnWidth(1, 36); sh.setColumnWidth(2, 200); sh.setColumnWidth(3, 70);
+  [4, 5, 6, 7, 8, 10].forEach(function (c) { sh.setColumnWidth(c, 240); });
+  sh.setColumnWidth(9, 90); sh.setColumnWidth(11, 140);
+  if (rows.length) sh.getRange(2, 4, rows.length, 8).setWrap(true);
+  ss.getSheets().forEach(function (x) { if (/^(Sheet|Лист|Парақ)\s?1$/.test(x.getName()) && ss.getSheets().length > 1) ss.deleteSheet(x); });
+  return sh;
+}
+
+// rows — оқушылардың тізімдегі индекстері; noTime — уақыт бағанын жаңартпау.
+function sheetWrite_(cls, rows, col, val, noTime) {
+  if (!col) return;
+  try {
+    const sh = tab_(book_(), cls);
+    if (typeof val === 'string' && /^[=+\-@]/.test(val)) val = "'" + val;
+    rows.forEach(function (i) {
+      sh.getRange(i + 2, col).setValue(val);
+      if (!noTime) sh.getRange(i + 2, SHEET_HEAD_.length).setValue(new Date());
+    });
+  } catch (e) { Logger.log('sheet: ' + e); }
+}
+
+// Жаңа сабақ басталғанда ескі парақ күнімен сақталады, жаңасы бос басталады.
+function sheetArchive_(cls) {
+  try {
+    const ss = book_(), sh = ss.getSheetByName(cls);
+    if (sh) sh.setName(cls + ' · ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd.MM.yyyy HH:mm'));
+    tab_(ss, cls);
+  } catch (e) { Logger.log('sheet: ' + e); }
+}
+
+function sheetUrl_() {
+  const id = props_().getProperty('sheet_id');
+  return id ? 'https://docs.google.com/spreadsheets/d/' + id + '/edit' : '';
+}
+
+function fmt_(stage, d, who) {
+  const L = ['әлі жоқ', 'ішінара', 'сенімді'];
+  const F = function (k) { return { min: 'МИН', max: 'МАКС', avg: 'СРЗНАЧ' }[k] || k || '—'; };
+  const t = function (o) { return 'МАКС ' + (o.max || '—') + ', МИН ' + (o.min || '—') + ', СРЗНАЧ ' + (o.avg || '—'); };
+  if (stage === 1) return d.c.join(', ') + (d.c.length === 1 && d.c[0] === CORRECT ? ' ✓' : ' ✗');
+  if (stage === 4) return d.c.join(', ');
+  if (stage === 2) return t(d.g) + (d.how ? ' | ' + d.how : '');
+  if (stage === 5) return t(d.pp) + ' | ' + d.ex.map(function (x, j) { return (j + 1) + ') ' + [x.max, x.min, x.avg].join(' / '); }).join('; ') + (d.why ? ' | ' + d.why : '');
+  if (stage === 6) return 'Жұп: ' + who + ' | A: ' + [F(d.a.fn), d.a.t, d.a.z, d.a.e].join(' / ') + ' | B: ' + [d.b.k, d.b.d].join(' / ') + (d.b.why0 ? ' — ' + d.b.why0 : '') + ' | C: ' + d.c.pick.map(function (x) { return RUNNERS_[x]; }).join(' + ') + ' (' + F(d.c.by) + ')' + (d.c.why ? ' — ' + d.c.why : '');
+  if (stage === 7) return d.score;
+  if (stage === 8) return ['К1', 'К2', 'К3'].map(function (k, j) { return k + ': ' + (d.k[j] == null ? '—' : L[d.k[j]]); }).join(', ') + (d.why ? ' | ' + d.why : '');
+  return '';
 }
