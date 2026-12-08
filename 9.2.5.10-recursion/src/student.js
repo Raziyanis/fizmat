@@ -12,6 +12,134 @@ function loadDraft() {
   state.results = d.results || {};
 }
 
+
+/* ======================= Мысалдардың трассировкасы ======================= */
+// Әр мысал үшін трассировка функцияның өзін JS-те орындау арқылы құрылады,
+// сондықтан қадамдар мен нәтижелер нақты есептеледі.
+function tracer() {
+  const st = [];
+  const push = (d, k, kk, ru, out) => st.push({ d, k, kk, ru, out });
+  return { st, push };
+}
+const TRACES = [
+  () => { const { st, push } = tracer();
+    (function f(n, d) {
+      if (n === 0) { push(d, 'base', 'countdown(0): n == 0 — базалық жағдай. «Старт!» шығарып, тоқтайды', 'countdown(0): n == 0 — базовый случай. Выводит «Старт!» и останавливается', 'Старт!'); return; }
+      push(d, 'call', `countdown(${n}): ${n} ≠ 0 → экранға ${n} шығарады да, countdown(${n - 1}) шақырады`, `countdown(${n}): ${n} ≠ 0 → выводит ${n} и вызывает countdown(${n - 1})`, String(n));
+      f(n - 1, d + 1);
+      push(d, 'ret', `countdown(${n}) аяқталды (шақырудан кейін орындайтын команда жоқ)`, `countdown(${n}) завершена (после вызова команд нет)`);
+    })(3, 0);
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(n, d) {
+      if (n === 1) { push(d, 'base', 'summa(1): n == 1 — базалық жағдай → 1 қайтарады', 'summa(1): n == 1 — базовый случай → возвращает 1'); return 1; }
+      push(d, 'call', `summa(${n}): ${n} ≠ 1 → ${n} + summa(${n - 1}) есептеу үшін summa(${n - 1}) нәтижесін күтеді`, `summa(${n}): ${n} ≠ 1 → чтобы вычислить ${n} + summa(${n - 1}), ждёт результат summa(${n - 1})`);
+      const x = f(n - 1, d + 1);
+      push(d, 'ret', `summa(${n}) = ${n} + ${x} = ${n + x} қайтарады`, `summa(${n}) = ${n} + ${x} = ${n + x} возвращает`);
+      return n + x;
+    })(5, 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, String(r));
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(n, d) {
+      if (n < 10) { push(d, 'base', `digit_sum(${n}): ${n} < 10 — базалық жағдай → ${n} қайтарады`, `digit_sum(${n}): ${n} < 10 — базовый случай → возвращает ${n}`); return n; }
+      const last = n % 10, rest = Math.floor(n / 10);
+      push(d, 'call', `digit_sum(${n}): ${n} ≥ 10 → соңғы цифр ${n} % 10 = ${last}, қалғаны ${n} // 10 = ${rest}; digit_sum(${rest}) күтеді`, `digit_sum(${n}): ${n} ≥ 10 → последняя цифра ${n} % 10 = ${last}, остаток ${n} // 10 = ${rest}; ждёт digit_sum(${rest})`);
+      const x = f(rest, d + 1);
+      push(d, 'ret', `digit_sum(${n}) = ${last} + ${x} = ${last + x} қайтарады`, `digit_sum(${n}) = ${last} + ${x} = ${last + x} возвращает`);
+      return last + x;
+    })(2026, 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, String(r));
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(a, n, d) {
+      if (n === 0) { push(d, 'base', `power(${a}, 0): n == 0 — базалық жағдай → 1 қайтарады`, `power(${a}, 0): n == 0 — базовый случай → возвращает 1`); return 1; }
+      push(d, 'call', `power(${a}, ${n}): ${n} ≠ 0 → ${a} * power(${a}, ${n - 1}) үшін power(${a}, ${n - 1}) күтеді`, `power(${a}, ${n}): ${n} ≠ 0 → для ${a} * power(${a}, ${n - 1}) ждёт power(${a}, ${n - 1})`);
+      const x = f(a, n - 1, d + 1);
+      push(d, 'ret', `power(${a}, ${n}) = ${a} · ${x} = ${a * x} қайтарады`, `power(${a}, ${n}) = ${a} · ${x} = ${a * x} возвращает`);
+      return a * x;
+    })(2, 5, 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, String(r));
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(a, b, d) {
+      if (b === 0) { push(d, 'base', `gcd(${a}, 0): b == 0 — базалық жағдай → ${a} қайтарады`, `gcd(${a}, 0): b == 0 — базовый случай → возвращает ${a}`); return a; }
+      push(d, 'call', `gcd(${a}, ${b}): ${b} ≠ 0 → ${a} % ${b} = ${a % b}, сондықтан gcd(${b}, ${a % b}) шақырады`, `gcd(${a}, ${b}): ${b} ≠ 0 → ${a} % ${b} = ${a % b}, поэтому вызывает gcd(${b}, ${a % b})`);
+      const x = f(b, a % b, d + 1);
+      push(d, 'ret', `gcd(${a}, ${b}) алынған ${x} мәнін өзгертпей қайтарады`, `gcd(${a}, ${b}) возвращает полученное ${x} без изменений`);
+      return x;
+    })(48, 18, 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, String(r));
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(s, d) {
+      if (s.length <= 1) { push(d, 'base', `reverse("${s}"): ұзындығы ${s.length} ≤ 1 — базалық жағдай → "${s}" қайтарады`, `reverse("${s}"): длина ${s.length} ≤ 1 — базовый случай → возвращает "${s}"`); return s; }
+      push(d, 'call', `reverse("${s}"): ұзындығы ${s.length} > 1 → reverse("${s.slice(1)}") + "${s[0]}" үшін reverse("${s.slice(1)}") күтеді`, `reverse("${s}"): длина ${s.length} > 1 → для reverse("${s.slice(1)}") + "${s[0]}" ждёт reverse("${s.slice(1)}")`);
+      const x = f(s.slice(1), d + 1);
+      push(d, 'ret', `reverse("${s}") = "${x}" + "${s[0]}" = "${x + s[0]}" қайтарады`, `reverse("${s}") = "${x}" + "${s[0]}" = "${x + s[0]}" возвращает`);
+      return x + s[0];
+    })('сабақ', 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, r);
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(n, d) {
+      if (n <= 2) { push(d, 'base', `fib(${n}): n ≤ 2 — базалық жағдай → 1 қайтарады`, `fib(${n}): n ≤ 2 — базовый случай → возвращает 1`); return 1; }
+      push(d, 'call', `fib(${n}): ${n} > 2 → алдымен fib(${n - 1}), сосын fib(${n - 2}) шақырады`, `fib(${n}): ${n} > 2 → сначала вызывает fib(${n - 1}), затем fib(${n - 2})`);
+      const x = f(n - 1, d + 1), y = f(n - 2, d + 1);
+      push(d, 'ret', `fib(${n}) = ${x} + ${y} = ${x + y} қайтарады`, `fib(${n}) = ${x} + ${y} = ${x + y} возвращает`);
+      return x + y;
+    })(5, 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, String(r));
+    return st; }
+];
+const KIND = { call: ['шақыру ↓', 'вызов ↓'], base: ['базалық', 'базовый'], ret: ['қайтару ↑', 'возврат ↑'], out: ['экран', 'экран'] };
+const traceState = {};
+
+function renderTrace(i) {
+  const steps = TRACES[i](), k = traceState[i] || 0;
+  const box = $(`#trace-${i}`);
+  const maxD = Math.max(...steps.map(s => s.d)) + 1;
+  const rows = steps.slice(0, k).map((s, j) => `<tr class="tr-${s.k}${j === k - 1 ? ' now' : ''}">
+      <td class="num">${j + 1}</td>
+      <td><span class="kind k-${s.k}">${L(KIND[s.k][0], KIND[s.k][1])}</span></td>
+      <td><div style="padding-left:${s.d * 18}px">${L(esc(s.kk), esc(s.ru))}</div></td>
+      <td class="num">${s.k === 'out' ? '' : s.d + 1}</td></tr>`).join('');
+  const screen = steps.slice(0, k).filter(s => s.out != null).map(s => s.out).join('\n');
+  box.querySelector('tbody').innerHTML = rows || `<tr><td colspan="4" class="muted">${L('«Келесі қадам» батырмасын бас.', 'Нажми «Следующий шаг».')}</td></tr>`;
+  box.querySelector('.screen').textContent = screen;
+  box.querySelector('.cnt').textContent = `${k} / ${steps.length}`;
+  box.querySelector('[data-tn]').disabled = k >= steps.length;
+  box.querySelector('[data-tb]').disabled = k <= 0;
+  box.querySelector('.depthinfo').innerHTML = L(`Шақырулар саны: ${steps.filter(s => s.k === 'call' || s.k === 'base').length} · ең үлкен тереңдік: ${maxD}`, `Число вызовов: ${steps.filter(s => s.k === 'call' || s.k === 'base').length} · наибольшая глубина: ${maxD}`);
+}
+function traceHtml(i) {
+  return `<div class="trace" id="trace-${i}">
+    <div class="row" style="justify-content:space-between">
+      <b>${L('Трассировка', 'Трассировка')}</b>
+      <div class="row">
+        <button class="btn ghost" data-tr="${i}">${L('Басынан', 'Сначала')}</button>
+        <button class="btn ghost" data-tb="${i}">◀</button>
+        <button class="btn" data-tn="${i}">${L('Келесі қадам ▶', 'Следующий шаг ▶')}</button>
+        <button class="btn ghost" data-ta="${i}">${L('Барлығы', 'Все шаги')}</button>
+        <span class="muted cnt"></span>
+      </div>
+    </div>
+    <div class="tw"><table class="trt"><thead><tr><th>№</th><th>${L('Не болды', 'Что произошло')}</th><th>${L('Түсіндірме (шегініс — рекурсия тереңдігі)', 'Пояснение (отступ — глубина рекурсии)')}</th><th>${L('Тереңдік', 'Глубина')}</th></tr></thead><tbody></tbody></table></div>
+    <div class="row" style="align-items:flex-start;margin-top:8px"><span class="muted" style="min-width:60px">${L('Экран:', 'Экран:')}</span><pre class="screen"></pre></div>
+    <div class="muted depthinfo" style="font-size:.88rem"></div>
+  </div>`;
+}
+function bindTraces() {
+  EXAMPLES.forEach((_, i) => {
+    const n = TRACES[i]().length;
+    $(`[data-tn="${i}"]`).addEventListener('click', () => { traceState[i] = Math.min(n, (traceState[i] || 0) + 1); renderTrace(i); });
+    $(`[data-tb="${i}"]`).addEventListener('click', () => { traceState[i] = Math.max(0, (traceState[i] || 0) - 1); renderTrace(i); });
+    $(`[data-tr="${i}"]`).addEventListener('click', () => { traceState[i] = 0; renderTrace(i); });
+    $(`[data-ta="${i}"]`).addEventListener('click', () => { traceState[i] = n; renderTrace(i); });
+    renderTrace(i);
+  });
+}
+
 /* ======================= Оқушы беті: рендер ======================= */
 function renderExamples() {
   $('#exList').innerHTML = EXAMPLES.map((e, i) => `
@@ -27,7 +155,9 @@ function renderExamples() {
           <p class="muted">${L(e.how[0], e.how[1])}</p>
         </div>
       </div>
+      ${traceHtml(i)}
     </div>`).join('');
+  bindTraces();
 }
 
 function locked(section) { return !!state.results[section]; }
@@ -297,6 +427,75 @@ function resetViz() {
 window.renderViz = renderViz;
 
 /* ======================= Оқушы бетін іске қосу ======================= */
+/* ---------- Теорияны қадамдарға бөлу ---------- */
+const TH_TITLES = [
+  ['Жеті ата', 'Семь предков'],
+  ['Рекурсивті объект', 'Рекурсивный объект'],
+  ['Фрактал', 'Фрактал'],
+  ['Факториал', 'Факториал'],
+  ['Алгоритм мен функция', 'Алгоритм и функция'],
+  ['Шақырулар стегі', 'Стек вызовов'],
+  ['print реті', 'Порядок print'],
+  ['Базалық жағдайсыз', 'Без базового случая'],
+  ['Рекурсия мен цикл', 'Рекурсия и цикл'],
+  ['4 сұрақ', '4 вопроса']
+];
+let thI = 0, thAll = false;
+function initTheory() {
+  const sec = $('#p-theory');
+  const cards = [...sec.querySelectorAll(':scope > .card')];
+  cards.forEach((c, i) => { c.classList.add('tstep'); c.dataset.step = i; });
+  const nav = document.createElement('div');
+  nav.className = 'steps';
+  nav.innerHTML = `<div class="steps-chips">${cards.map((c, i) => {
+    const t = TH_TITLES[i] || [String(i + 1), String(i + 1)];
+    return `<button type="button" class="chip-step" data-step="${i}" title="${esc(t[0])}"><b>${i + 1}</b>${L(esc(t[0]), esc(t[1]))}</button>`;
+  }).join('')}</div>
+  <div class="steps-meta"><div class="prog"><i id="thProg"></i></div>
+  <label class="all"><input type="checkbox" id="thAll"> ${L('Барлығын бір бетте көрсету', 'Показать всё на одной странице')}</label></div>`;
+  sec.insertBefore(nav, sec.firstChild);
+  const bar = document.createElement('div');
+  bar.className = 'stepbar';
+  bar.innerHTML = `<button type="button" class="btn ghost" id="thPrev">◀ ${L('Алдыңғы', 'Назад')}</button>
+    <span class="cnt" id="thCnt"></span>
+    <button type="button" class="btn" id="thNext"></button>`;
+  sec.appendChild(bar);
+  nav.addEventListener('click', e => { const b = e.target.closest('.chip-step'); if (b) gotoStep(Number(b.dataset.step)); });
+  $('#thPrev').addEventListener('click', () => gotoStep(thI - 1));
+  $('#thNext').addEventListener('click', () => {
+    if (thI < cards.length - 1) gotoStep(thI + 1); else showTab('examples');
+  });
+  $('#thAll').addEventListener('change', e => { thAll = e.target.checked; renderSteps(); });
+  document.addEventListener('keydown', e => {
+    if (!sec.classList.contains('on') || thAll) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || '')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); if (thI < cards.length - 1) gotoStep(thI + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); gotoStep(thI - 1); }
+  });
+  thI = Math.min(Number(localStorage.getItem('rec9b:thStep')) || 0, cards.length - 1);
+  renderSteps();
+}
+function gotoStep(i) {
+  const n = $$('#p-theory .tstep').length;
+  thI = Math.max(0, Math.min(n - 1, i));
+  localStorage.setItem('rec9b:thStep', thI);
+  renderSteps();
+  window.scrollTo({ top: 0 });
+}
+function renderSteps() {
+  const cards = $$('#p-theory .tstep'), n = cards.length;
+  cards.forEach((c, i) => c.classList.toggle('hide', !thAll && i !== thI));
+  $$('#p-theory .chip-step').forEach((b, i) => {
+    b.classList.toggle('on', !thAll && i === thI);
+    b.classList.toggle('seen', i < thI);
+  });
+  $('#thProg').style.width = (thAll ? 100 : ((thI + 1) / n) * 100) + '%';
+  $('#p-theory .stepbar').style.display = thAll ? 'none' : '';
+  $('#thPrev').disabled = thI === 0;
+  $('#thCnt').innerHTML = `${L('Бөлім', 'Раздел')} <b>${thI + 1}</b> / ${n}`;
+  $('#thNext').innerHTML = thI === n - 1 ? `${L('Мысалдарға өту', 'К примерам')} ▶` : `${L('Келесі бөлім', 'Следующий раздел')} ▶`;
+}
+
 function showTab(name) {
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   $$('#studentApp section.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + name));
@@ -307,6 +506,7 @@ async function initStudent() {
   $$('#tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   renderExamples();
   paintStaticCode();
+  initTheory();
   drawSierp(0);
   $('#depth').addEventListener('input', e => drawSierp(Number(e.target.value)));
   $('#vizN').addEventListener('change', resetViz);

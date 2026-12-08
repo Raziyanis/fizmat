@@ -171,6 +171,54 @@
     nav.tabs { top: 0; }
     .top-inner { gap: 8px 12px; }
   }
+  .chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 14px; }
+  .chain .ch { background: var(--accent-soft); color: var(--accent); border: 1px solid #b8cde3; border-radius: 999px; padding: 3px 11px; font-size: .88rem; font-weight: 600; white-space: nowrap; }
+  .chain .ch.me { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .chain .ch.stop { background: var(--ok-soft); color: var(--ok); border-color: #9fd0b2; }
+  .chain .arr { color: var(--muted); }
+  .trace { margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
+  table.trt { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 8px; }
+  table.trt th, table.trt td { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+  table.trt th { background: #f1efe9; font-weight: 600; }
+  table.trt td.num { width: 1%; white-space: nowrap; color: var(--muted); text-align: center; }
+  table.trt tr.now td { background: #fff7d6; }
+  table.trt tr.tr-base td:nth-child(3) div { color: var(--ok); font-weight: 600; }
+  table.trt tr.tr-out td:nth-child(3) div { font-weight: 700; }
+  .kind { display: inline-block; font-size: .76rem; font-weight: 700; padding: 1px 7px; border-radius: 5px; white-space: nowrap; }
+  .k-call { background: var(--accent-soft); color: var(--accent); }
+  .k-base { background: var(--ok-soft); color: var(--ok); }
+  .k-ret { background: var(--warm-soft); color: var(--warm); }
+  .k-out { background: var(--ink); color: #fff; }
+  pre.screen { margin: 0; flex: 1; min-height: 1.6em; background: var(--code-bg); color: #c3e88d; border-radius: 8px; padding: 6px 10px; font: 14px/1.45 Consolas, monospace; white-space: pre-wrap; }
+  pre.code, pre.screen, code, .out, textarea.txt, input.short { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+
+/* --- theory stepper --- */
+.grid2 > *, .grid3 > *, .viz > * { min-width: 0; }
+.steps { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 14px; }
+.steps-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-step { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 4px 12px 4px 4px; font: inherit; font-size: .86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+.chip-step:hover { border-color: var(--accent); }
+.chip-step b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #eceae4; font-size: .78rem; }
+.chip-step.seen b { background: var(--ok-soft); color: var(--ok); }
+.chip-step.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.chip-step.on b { background: var(--accent); color: #fff; }
+.steps-meta { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.steps-meta .prog { flex: 1; height: 6px; background: #eceae4; border-radius: 6px; overflow: hidden; }
+.steps-meta .prog i { display: block; height: 100%; width: 0; background: var(--warm); transition: width .25s; }
+.steps-meta .all { font-size: .85rem; color: var(--muted); white-space: nowrap; cursor: pointer; }
+.tstep.hide { display: none; }
+.stepbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 10px; }
+.stepbar .cnt { color: var(--muted); }
+.stepbar .btn { font-size: 1rem; padding: 10px 18px; }
+@media (max-width: 720px) {
+  .chip-step { padding: 3px; }
+  .chip-step > span { display: none !important; }
+  .steps-meta { flex-wrap: wrap; }
+}
+@media print { .steps, .stepbar { display: none; } .tstep.hide { display: block; } }
+.tstep[data-step="2"] .viz { grid-template-columns: minmax(220px, .8fr) minmax(300px, 1.2fr); }
+.tstep[data-step="2"] pre.code { font-size: 13.5px; }
+#sierp { max-width: 100%; height: auto; }
 </style>
 </head>
 <body data-lang="kk">
@@ -262,12 +310,22 @@
 <section class="page" id="p-theory">
   <div class="card">
     <span class="pill">1</span>
-    <h2 style="margin-top:8px"><span class="kk">Матрешканы ашып көрейік</span><span class="ru">Откроем матрёшку</span></h2>
-    <p><span class="kk">Матрешканы ашсаң, ішінен дәл сондай, бірақ кішірек матрешка шығады. Оны ашсаң — тағы да кішірегі. Бұл процесс шексіз жалғаспайды: ең кішкентай матрешка ашылмайды, сонда тоқтаймыз.</span><span class="ru">Открыв матрёшку, находишь внутри точно такую же, только меньше. Откроешь её — внутри ещё меньше. Бесконечно это не продолжается: самая маленькая матрёшка не открывается, и на ней мы останавливаемся.</span></p>
-    <p><span class="kk">Осы қарапайым ойыншықта рекурсияның екі негізгі идеясы бар:</span><span class="ru">В этой простой игрушке заложены две главные идеи рекурсии:</span></p>
+    <h2 style="margin-top:8px"><span class="kk">Жеті атаңды білесің бе?</span><span class="ru">Знаешь ли ты семь своих предков?</span></h2>
+    <p><span class="kk">Қазақта «Жеті атасын білмеген — жетесіз» деген сөз бар. Жеті атаңды қалай санайсың? Алдымен әкеңді атайсың. Сосын дәл сол сұрақты әкең туралы қоясың: «Оның әкесі кім?» Бұл — атаң. Сосын атаң туралы: «Оның әкесі кім?» Сұрақ әр кезде бірдей, тек бір буын жоғары көтеріледі.</span><span class="ru">У казахов есть поговорка: «Жеті атасын білмеген — жетесіз» («Кто не знает семи предков, тот безроден»). Как перечислить семь предков? Сначала называешь отца. Затем задаёшь тот же вопрос об отце: «Кто его отец?» Это дед. Затем о деде: «Кто его отец?» Вопрос каждый раз один и тот же, только поднимается на одно поколение выше.</span></p>
+    <div class="chain">
+      <span class="ch me"><span class="kk">Мен</span><span class="ru">Я</span></span><span class="arr">→</span>
+      <span class="ch">1<span class="kk">-ата (әке)</span><span class="ru">-й предок (отец)</span></span><span class="arr">→</span>
+      <span class="ch">2<span class="kk">-ата</span><span class="ru">-й</span></span><span class="arr">→</span>
+      <span class="ch">3<span class="kk">-ата</span><span class="ru">-й</span></span><span class="arr">→</span>
+      <span class="ch">4<span class="kk">-ата</span><span class="ru">-й</span></span><span class="arr">→</span>
+      <span class="ch">5<span class="kk">-ата</span><span class="ru">-й</span></span><span class="arr">→</span>
+      <span class="ch">6<span class="kk">-ата</span><span class="ru">-й</span></span><span class="arr">→</span>
+      <span class="ch stop">7<span class="kk">-ата: тоқта</span><span class="ru">-й: стоп</span></span>
+    </div>
+    <p><span class="kk">Бұл процесс шексіз жалғаспайды: жетінші атаға жеткенде тоқтаймыз. Осы таныс дәстүрде рекурсияның екі негізгі идеясы бар:</span><span class="ru">Бесконечно это не продолжается: дойдя до седьмого предка, мы останавливаемся. В этой знакомой традиции заложены две главные идеи рекурсии:</span></p>
     <ul class="clean">
-      <li><span class="tag step"><span class="kk">рекурсивті қадам</span><span class="ru">рекурсивный шаг</span></span><span class="kk">үлкен объектінің ішінде өзіне ұқсас кішірек объект бар;</span><span class="ru">внутри большого объекта находится похожий на него меньший объект;</span></li>
-      <li><span class="tag base"><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></span><span class="kk">ең кіші объект енді бөлінбейді — процесс сонда тоқтайды.</span><span class="ru">самый маленький объект уже не делится — на нём процесс заканчивается.</span></li>
+      <li><span class="tag step"><span class="kk">рекурсивті қадам</span><span class="ru">рекурсивный шаг</span></span> <span class="kk">«Менің жеті атам» = менің әкем + <b>әкемнің алты атасы</b>. Есеп дәл сондай, бірақ кішірек есепке келтірілді: 7 → 6 → 5 → …</span><span class="ru">«Мои семь предков» = мой отец + <b>шесть предков моего отца</b>. Задача сведена к такой же, но меньшей: 7 → 6 → 5 → …</span></li>
+      <li><span class="tag base"><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></span> <span class="kk">бір ғана ата сұралса, жауап бірден белгілі: ол — әкесі. Әрі қарай сұрамаймыз, процесс тоқтайды.</span><span class="ru">если нужен всего один предок, ответ известен сразу: это отец. Дальше не спрашиваем — процесс останавливается.</span></li>
     </ul>
   </div>
 
@@ -276,7 +334,7 @@
     <h2 style="margin-top:8px"><span class="kk">Рекурсивті объект дегеніміз не?</span><span class="ru">Что такое рекурсивный объект?</span></h2>
     <div class="key"><span class="kk"><b>Рекурсивті объект</b> — құрылымы немесе анықтамасы өзінің кішірек (қарапайым) нұсқасы арқылы берілетін объект. <b>Рекурсия</b> (лат. <i>recursio</i> — «қайта оралу») — объектіні немесе процесті өзі арқылы анықтау тәсілі.</span><span class="ru"><b>Рекурсивный объект</b> — объект, структура или определение которого задаётся через его же уменьшенную (более простую) версию. <b>Рекурсия</b> (лат. <i>recursio</i> — «возвращение») — способ определения объекта или процесса через самого себя.</span></div>
     <div class="grid3" style="margin-top:14px">
-      <div class="obj"><div class="ico">🪆</div><h4><span class="kk">Матрешка</span><span class="ru">Матрёшка</span></h4><p><span class="kk">Матрешка = сыртқы қабық + ішіндегі матрешка. Ең кішісі — базалық жағдай.</span><span class="ru">Матрёшка = внешняя оболочка + матрёшка внутри. Самая маленькая — базовый случай.</span></p></div>
+      <div class="obj"><div class="ico">📜</div><h4><span class="kk">Шежіре</span><span class="ru">Шежире (родословная)</span></h4><p><span class="kk">Адамның аталары = әкесі + әкесінің аталары. Жетінші ата — тоқтайтын жер, базалық жағдай.</span><span class="ru">Предки человека = его отец + предки отца. Седьмой предок — точка остановки, базовый случай.</span></p></div>
       <div class="obj"><div class="ico">🪞</div><h4><span class="kk">Қарама-қарсы екі айна</span><span class="ru">Два зеркала напротив</span></h4><p><span class="kk">Айнадағы бейненің ішінде тағы бейне көрінеді (Дросте эффектісі). Бейне кішірейіп, көзге көрінбей қалғанда «тоқтайды».</span><span class="ru">Внутри отражения видно ещё одно отражение (эффект Дросте). Изображение уменьшается и «останавливается», когда становится неразличимым.</span></p></div>
       <div class="obj"><div class="ico">📁</div><h4><span class="kk">Компьютердегі қалталар</span><span class="ru">Папки на компьютере</span></h4><p><span class="kk">Қалтаның ішінде файлдар мен басқа қалталар болады; олардың ішінде тағы қалталар. Бос қалта — базалық жағдай.</span><span class="ru">Папка содержит файлы и другие папки, а в них — снова папки. Пустая папка — базовый случай.</span></p></div>
       <div class="obj"><div class="ico">🌳</div><h4><span class="kk">Ағаш</span><span class="ru">Дерево</span></h4><p><span class="kk">Ағаш = дің + бірнеше кішірек «ағаш» (бұтақтар). Бұтақтарсыз жапырақ — базалық жағдай.</span><span class="ru">Дерево = ствол + несколько меньших «деревьев» (ветвей). Лист без ветвей — базовый случай.</span></p></div>
@@ -620,8 +678,8 @@ const EXAMPLES = [
     step: ['соңғы цифр (n % 10) + қалған бөліктің (n // 10) цифрларының қосындысы', 'последняя цифра (n % 10) + сумма цифр остальной части (n // 10)'],
     how: ['2026 → 6 + digit_sum(202) → 6 + 2 + digit_sum(20) → 6 + 2 + 0 + digit_sum(2) → 6 + 2 + 0 + 2 = 10. Мұнда есеп n-ді 1-ге азайту арқылы емес, санның бір цифрын алып тастау арқылы кішірейеді.', '2026 → 6 + digit_sum(202) → 6 + 2 + digit_sum(20) → 6 + 2 + 0 + digit_sum(2) → 6 + 2 + 0 + 2 = 10. Здесь задача уменьшается не вычитанием 1, а отбрасыванием одной цифры.'] },
   { t: ['Санның дәрежесі', 'Степень числа'],
-    code: 'def power(a, n):\n    if n == 0:\n        return 1\n    return a * power(a, n - 1)\n\nprint(power(2, 10))',
-    out: '1024',
+    code: 'def power(a, n):\n    if n == 0:\n        return 1\n    return a * power(a, n - 1)\n\nprint(power(2, 5))',
+    out: '32',
     base: ['кез келген санның 0-дәрежесі 1-ге тең', 'любое число в степени 0 равно 1'],
     step: ['aⁿ = a · aⁿ⁻¹', 'aⁿ = a · aⁿ⁻¹'],
     how: ['Функцияның екі параметрі бар, бірақ кішірейетіні тек біреуі — n. a әр шақыруда өзгеріссіз беріледі.', 'У функции два параметра, но уменьшается только один — n. Значение a передаётся в каждый вызов без изменений.'] },
@@ -638,11 +696,11 @@ const EXAMPLES = [
     step: ['бірінші таңбасыз жолды кері жазып, соңына бірінші таңбаны қосу', 'перевернуть строку без первого символа и дописать первый символ в конец'],
     how: ['Рекурсия тек сандармен емес, жолдармен де жұмыс істейді: мұнда «кішірейту» — жолды бір таңбаға қысқарту.', 'Рекурсия работает не только с числами, но и со строками: здесь «уменьшение» — укорачивание строки на один символ.'] },
   { t: ['Фибоначчи сандары', 'Числа Фибоначчи'],
-    code: 'def fib(n):\n    if n <= 2:\n        return 1\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(7))',
-    out: '13',
+    code: 'def fib(n):\n    if n <= 2:\n        return 1\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(5))',
+    out: '5',
     base: ['1-ші және 2-ші Фибоначчи сандары 1-ге тең', 'первое и второе числа Фибоначчи равны 1'],
     step: ['fib(n) = fib(n − 1) + fib(n − 2): функция өзін <b>екі рет</b> шақырады', 'fib(n) = fib(n − 1) + fib(n − 2): функция вызывает себя <b>дважды</b>'],
-    how: ['Тізбек: 1, 1, 2, 3, 5, 8, 13. Шақырулар ағаш сияқты тармақталады, сондықтан бір мән бірнеше рет қайта есептеледі: fib(30) үшін функция миллионнан астам рет шақырылады. Үлкен n үшін цикл тиімдірек.', 'Последовательность: 1, 1, 2, 3, 5, 8, 13. Вызовы ветвятся как дерево, и одни и те же значения пересчитываются многократно: для fib(30) функция вызывается более миллиона раз. Для больших n цикл эффективнее.'] }
+    how: ['Тізбек: 1, 1, 2, 3, 5, 8, 13, … Шақырулар ағаш сияқты тармақталады: трассировкада fib(3) екі рет, fib(2) үш рет есептелетінін көресің. fib(30) үшін функция миллионнан астам рет шақырылады, сондықтан үлкен n үшін цикл тиімдірек.', 'Последовательность: 1, 1, 2, 3, 5, 8, 13, … Вызовы ветвятся как дерево: в трассировке видно, что fib(3) вычисляется дважды, а fib(2) — трижды. Для fib(30) функция вызывается более миллиона раз, поэтому для больших n цикл эффективнее.'] }
 ];
 
 const TERMS = [
@@ -780,6 +838,134 @@ function loadDraft() {
   state.results = d.results || {};
 }
 
+
+/* ======================= Мысалдардың трассировкасы ======================= */
+// Әр мысал үшін трассировка функцияның өзін JS-те орындау арқылы құрылады,
+// сондықтан қадамдар мен нәтижелер нақты есептеледі.
+function tracer() {
+  const st = [];
+  const push = (d, k, kk, ru, out) => st.push({ d, k, kk, ru, out });
+  return { st, push };
+}
+const TRACES = [
+  () => { const { st, push } = tracer();
+    (function f(n, d) {
+      if (n === 0) { push(d, 'base', 'countdown(0): n == 0 — базалық жағдай. «Старт!» шығарып, тоқтайды', 'countdown(0): n == 0 — базовый случай. Выводит «Старт!» и останавливается', 'Старт!'); return; }
+      push(d, 'call', `countdown(${n}): ${n} ≠ 0 → экранға ${n} шығарады да, countdown(${n - 1}) шақырады`, `countdown(${n}): ${n} ≠ 0 → выводит ${n} и вызывает countdown(${n - 1})`, String(n));
+      f(n - 1, d + 1);
+      push(d, 'ret', `countdown(${n}) аяқталды (шақырудан кейін орындайтын команда жоқ)`, `countdown(${n}) завершена (после вызова команд нет)`);
+    })(3, 0);
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(n, d) {
+      if (n === 1) { push(d, 'base', 'summa(1): n == 1 — базалық жағдай → 1 қайтарады', 'summa(1): n == 1 — базовый случай → возвращает 1'); return 1; }
+      push(d, 'call', `summa(${n}): ${n} ≠ 1 → ${n} + summa(${n - 1}) есептеу үшін summa(${n - 1}) нәтижесін күтеді`, `summa(${n}): ${n} ≠ 1 → чтобы вычислить ${n} + summa(${n - 1}), ждёт результат summa(${n - 1})`);
+      const x = f(n - 1, d + 1);
+      push(d, 'ret', `summa(${n}) = ${n} + ${x} = ${n + x} қайтарады`, `summa(${n}) = ${n} + ${x} = ${n + x} возвращает`);
+      return n + x;
+    })(5, 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, String(r));
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(n, d) {
+      if (n < 10) { push(d, 'base', `digit_sum(${n}): ${n} < 10 — базалық жағдай → ${n} қайтарады`, `digit_sum(${n}): ${n} < 10 — базовый случай → возвращает ${n}`); return n; }
+      const last = n % 10, rest = Math.floor(n / 10);
+      push(d, 'call', `digit_sum(${n}): ${n} ≥ 10 → соңғы цифр ${n} % 10 = ${last}, қалғаны ${n} // 10 = ${rest}; digit_sum(${rest}) күтеді`, `digit_sum(${n}): ${n} ≥ 10 → последняя цифра ${n} % 10 = ${last}, остаток ${n} // 10 = ${rest}; ждёт digit_sum(${rest})`);
+      const x = f(rest, d + 1);
+      push(d, 'ret', `digit_sum(${n}) = ${last} + ${x} = ${last + x} қайтарады`, `digit_sum(${n}) = ${last} + ${x} = ${last + x} возвращает`);
+      return last + x;
+    })(2026, 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, String(r));
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(a, n, d) {
+      if (n === 0) { push(d, 'base', `power(${a}, 0): n == 0 — базалық жағдай → 1 қайтарады`, `power(${a}, 0): n == 0 — базовый случай → возвращает 1`); return 1; }
+      push(d, 'call', `power(${a}, ${n}): ${n} ≠ 0 → ${a} * power(${a}, ${n - 1}) үшін power(${a}, ${n - 1}) күтеді`, `power(${a}, ${n}): ${n} ≠ 0 → для ${a} * power(${a}, ${n - 1}) ждёт power(${a}, ${n - 1})`);
+      const x = f(a, n - 1, d + 1);
+      push(d, 'ret', `power(${a}, ${n}) = ${a} · ${x} = ${a * x} қайтарады`, `power(${a}, ${n}) = ${a} · ${x} = ${a * x} возвращает`);
+      return a * x;
+    })(2, 5, 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, String(r));
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(a, b, d) {
+      if (b === 0) { push(d, 'base', `gcd(${a}, 0): b == 0 — базалық жағдай → ${a} қайтарады`, `gcd(${a}, 0): b == 0 — базовый случай → возвращает ${a}`); return a; }
+      push(d, 'call', `gcd(${a}, ${b}): ${b} ≠ 0 → ${a} % ${b} = ${a % b}, сондықтан gcd(${b}, ${a % b}) шақырады`, `gcd(${a}, ${b}): ${b} ≠ 0 → ${a} % ${b} = ${a % b}, поэтому вызывает gcd(${b}, ${a % b})`);
+      const x = f(b, a % b, d + 1);
+      push(d, 'ret', `gcd(${a}, ${b}) алынған ${x} мәнін өзгертпей қайтарады`, `gcd(${a}, ${b}) возвращает полученное ${x} без изменений`);
+      return x;
+    })(48, 18, 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, String(r));
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(s, d) {
+      if (s.length <= 1) { push(d, 'base', `reverse("${s}"): ұзындығы ${s.length} ≤ 1 — базалық жағдай → "${s}" қайтарады`, `reverse("${s}"): длина ${s.length} ≤ 1 — базовый случай → возвращает "${s}"`); return s; }
+      push(d, 'call', `reverse("${s}"): ұзындығы ${s.length} > 1 → reverse("${s.slice(1)}") + "${s[0]}" үшін reverse("${s.slice(1)}") күтеді`, `reverse("${s}"): длина ${s.length} > 1 → для reverse("${s.slice(1)}") + "${s[0]}" ждёт reverse("${s.slice(1)}")`);
+      const x = f(s.slice(1), d + 1);
+      push(d, 'ret', `reverse("${s}") = "${x}" + "${s[0]}" = "${x + s[0]}" қайтарады`, `reverse("${s}") = "${x}" + "${s[0]}" = "${x + s[0]}" возвращает`);
+      return x + s[0];
+    })('сабақ', 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, r);
+    return st; },
+  () => { const { st, push } = tracer();
+    const r = (function f(n, d) {
+      if (n <= 2) { push(d, 'base', `fib(${n}): n ≤ 2 — базалық жағдай → 1 қайтарады`, `fib(${n}): n ≤ 2 — базовый случай → возвращает 1`); return 1; }
+      push(d, 'call', `fib(${n}): ${n} > 2 → алдымен fib(${n - 1}), сосын fib(${n - 2}) шақырады`, `fib(${n}): ${n} > 2 → сначала вызывает fib(${n - 1}), затем fib(${n - 2})`);
+      const x = f(n - 1, d + 1), y = f(n - 2, d + 1);
+      push(d, 'ret', `fib(${n}) = ${x} + ${y} = ${x + y} қайтарады`, `fib(${n}) = ${x} + ${y} = ${x + y} возвращает`);
+      return x + y;
+    })(5, 0);
+    push(0, 'out', `print экранға ${r} шығарады`, `print выводит ${r}`, String(r));
+    return st; }
+];
+const KIND = { call: ['шақыру ↓', 'вызов ↓'], base: ['базалық', 'базовый'], ret: ['қайтару ↑', 'возврат ↑'], out: ['экран', 'экран'] };
+const traceState = {};
+
+function renderTrace(i) {
+  const steps = TRACES[i](), k = traceState[i] || 0;
+  const box = $(`#trace-${i}`);
+  const maxD = Math.max(...steps.map(s => s.d)) + 1;
+  const rows = steps.slice(0, k).map((s, j) => `<tr class="tr-${s.k}${j === k - 1 ? ' now' : ''}">
+      <td class="num">${j + 1}</td>
+      <td><span class="kind k-${s.k}">${L(KIND[s.k][0], KIND[s.k][1])}</span></td>
+      <td><div style="padding-left:${s.d * 18}px">${L(esc(s.kk), esc(s.ru))}</div></td>
+      <td class="num">${s.k === 'out' ? '' : s.d + 1}</td></tr>`).join('');
+  const screen = steps.slice(0, k).filter(s => s.out != null).map(s => s.out).join('\n');
+  box.querySelector('tbody').innerHTML = rows || `<tr><td colspan="4" class="muted">${L('«Келесі қадам» батырмасын бас.', 'Нажми «Следующий шаг».')}</td></tr>`;
+  box.querySelector('.screen').textContent = screen;
+  box.querySelector('.cnt').textContent = `${k} / ${steps.length}`;
+  box.querySelector('[data-tn]').disabled = k >= steps.length;
+  box.querySelector('[data-tb]').disabled = k <= 0;
+  box.querySelector('.depthinfo').innerHTML = L(`Шақырулар саны: ${steps.filter(s => s.k === 'call' || s.k === 'base').length} · ең үлкен тереңдік: ${maxD}`, `Число вызовов: ${steps.filter(s => s.k === 'call' || s.k === 'base').length} · наибольшая глубина: ${maxD}`);
+}
+function traceHtml(i) {
+  return `<div class="trace" id="trace-${i}">
+    <div class="row" style="justify-content:space-between">
+      <b>${L('Трассировка', 'Трассировка')}</b>
+      <div class="row">
+        <button class="btn ghost" data-tr="${i}">${L('Басынан', 'Сначала')}</button>
+        <button class="btn ghost" data-tb="${i}">◀</button>
+        <button class="btn" data-tn="${i}">${L('Келесі қадам ▶', 'Следующий шаг ▶')}</button>
+        <button class="btn ghost" data-ta="${i}">${L('Барлығы', 'Все шаги')}</button>
+        <span class="muted cnt"></span>
+      </div>
+    </div>
+    <div class="tw"><table class="trt"><thead><tr><th>№</th><th>${L('Не болды', 'Что произошло')}</th><th>${L('Түсіндірме (шегініс — рекурсия тереңдігі)', 'Пояснение (отступ — глубина рекурсии)')}</th><th>${L('Тереңдік', 'Глубина')}</th></tr></thead><tbody></tbody></table></div>
+    <div class="row" style="align-items:flex-start;margin-top:8px"><span class="muted" style="min-width:60px">${L('Экран:', 'Экран:')}</span><pre class="screen"></pre></div>
+    <div class="muted depthinfo" style="font-size:.88rem"></div>
+  </div>`;
+}
+function bindTraces() {
+  EXAMPLES.forEach((_, i) => {
+    const n = TRACES[i]().length;
+    $(`[data-tn="${i}"]`).addEventListener('click', () => { traceState[i] = Math.min(n, (traceState[i] || 0) + 1); renderTrace(i); });
+    $(`[data-tb="${i}"]`).addEventListener('click', () => { traceState[i] = Math.max(0, (traceState[i] || 0) - 1); renderTrace(i); });
+    $(`[data-tr="${i}"]`).addEventListener('click', () => { traceState[i] = 0; renderTrace(i); });
+    $(`[data-ta="${i}"]`).addEventListener('click', () => { traceState[i] = n; renderTrace(i); });
+    renderTrace(i);
+  });
+}
+
 /* ======================= Оқушы беті: рендер ======================= */
 function renderExamples() {
   $('#exList').innerHTML = EXAMPLES.map((e, i) => `
@@ -795,7 +981,9 @@ function renderExamples() {
           <p class="muted">${L(e.how[0], e.how[1])}</p>
         </div>
       </div>
+      ${traceHtml(i)}
     </div>`).join('');
+  bindTraces();
 }
 
 function locked(section) { return !!state.results[section]; }
@@ -1065,6 +1253,75 @@ function resetViz() {
 window.renderViz = renderViz;
 
 /* ======================= Оқушы бетін іске қосу ======================= */
+/* ---------- Теорияны қадамдарға бөлу ---------- */
+const TH_TITLES = [
+  ['Жеті ата', 'Семь предков'],
+  ['Рекурсивті объект', 'Рекурсивный объект'],
+  ['Фрактал', 'Фрактал'],
+  ['Факториал', 'Факториал'],
+  ['Алгоритм мен функция', 'Алгоритм и функция'],
+  ['Шақырулар стегі', 'Стек вызовов'],
+  ['print реті', 'Порядок print'],
+  ['Базалық жағдайсыз', 'Без базового случая'],
+  ['Рекурсия мен цикл', 'Рекурсия и цикл'],
+  ['4 сұрақ', '4 вопроса']
+];
+let thI = 0, thAll = false;
+function initTheory() {
+  const sec = $('#p-theory');
+  const cards = [...sec.querySelectorAll(':scope > .card')];
+  cards.forEach((c, i) => { c.classList.add('tstep'); c.dataset.step = i; });
+  const nav = document.createElement('div');
+  nav.className = 'steps';
+  nav.innerHTML = `<div class="steps-chips">${cards.map((c, i) => {
+    const t = TH_TITLES[i] || [String(i + 1), String(i + 1)];
+    return `<button type="button" class="chip-step" data-step="${i}" title="${esc(t[0])}"><b>${i + 1}</b>${L(esc(t[0]), esc(t[1]))}</button>`;
+  }).join('')}</div>
+  <div class="steps-meta"><div class="prog"><i id="thProg"></i></div>
+  <label class="all"><input type="checkbox" id="thAll"> ${L('Барлығын бір бетте көрсету', 'Показать всё на одной странице')}</label></div>`;
+  sec.insertBefore(nav, sec.firstChild);
+  const bar = document.createElement('div');
+  bar.className = 'stepbar';
+  bar.innerHTML = `<button type="button" class="btn ghost" id="thPrev">◀ ${L('Алдыңғы', 'Назад')}</button>
+    <span class="cnt" id="thCnt"></span>
+    <button type="button" class="btn" id="thNext"></button>`;
+  sec.appendChild(bar);
+  nav.addEventListener('click', e => { const b = e.target.closest('.chip-step'); if (b) gotoStep(Number(b.dataset.step)); });
+  $('#thPrev').addEventListener('click', () => gotoStep(thI - 1));
+  $('#thNext').addEventListener('click', () => {
+    if (thI < cards.length - 1) gotoStep(thI + 1); else showTab('examples');
+  });
+  $('#thAll').addEventListener('change', e => { thAll = e.target.checked; renderSteps(); });
+  document.addEventListener('keydown', e => {
+    if (!sec.classList.contains('on') || thAll) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || '')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); if (thI < cards.length - 1) gotoStep(thI + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); gotoStep(thI - 1); }
+  });
+  thI = Math.min(Number(localStorage.getItem('rec9b:thStep')) || 0, cards.length - 1);
+  renderSteps();
+}
+function gotoStep(i) {
+  const n = $$('#p-theory .tstep').length;
+  thI = Math.max(0, Math.min(n - 1, i));
+  localStorage.setItem('rec9b:thStep', thI);
+  renderSteps();
+  window.scrollTo({ top: 0 });
+}
+function renderSteps() {
+  const cards = $$('#p-theory .tstep'), n = cards.length;
+  cards.forEach((c, i) => c.classList.toggle('hide', !thAll && i !== thI));
+  $$('#p-theory .chip-step').forEach((b, i) => {
+    b.classList.toggle('on', !thAll && i === thI);
+    b.classList.toggle('seen', i < thI);
+  });
+  $('#thProg').style.width = (thAll ? 100 : ((thI + 1) / n) * 100) + '%';
+  $('#p-theory .stepbar').style.display = thAll ? 'none' : '';
+  $('#thPrev').disabled = thI === 0;
+  $('#thCnt').innerHTML = `${L('Бөлім', 'Раздел')} <b>${thI + 1}</b> / ${n}`;
+  $('#thNext').innerHTML = thI === n - 1 ? `${L('Мысалдарға өту', 'К примерам')} ▶` : `${L('Келесі бөлім', 'Следующий раздел')} ▶`;
+}
+
 function showTab(name) {
   $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   $$('#studentApp section.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + name));
@@ -1075,6 +1332,7 @@ async function initStudent() {
   $$('#tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   renderExamples();
   paintStaticCode();
+  initTheory();
   drawSierp(0);
   $('#depth').addEventListener('input', e => drawSierp(Number(e.target.value)));
   $('#vizN').addEventListener('change', resetViz);
