@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<title>Рекурсия — жұмыс парағы (9-сынып)</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 14mm 14mm; }
+  * { box-sizing: border-box; font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+  body { font: 11pt/1.45 Inter, "DejaVu Sans", Arial, sans-serif; color: #1c2230; margin: 0; }
+  h1 { font-size: 18pt; margin: 0 0 2mm; }
+  h2 { font-size: 12.5pt; margin: 4mm 0 2mm; padding: 1.5mm 3mm; background: #eef3f8; border-left: 4px solid #2c5b8c; break-after: avoid; }
+  h2 .min { float: right; font-weight: 400; color: #5d6576; font-size: 10pt; }
+  p { margin: 1.5mm 0; }
+  .head { display: grid; grid-template-columns: 1fr auto; gap: 4mm; align-items: end; border-bottom: 2px solid #1c2230; padding-bottom: 2mm; margin-bottom: 3mm; }
+  .fields { font-size: 11pt; }
+  .fields span { display: inline-block; border-bottom: 1px solid #1c2230; min-width: 62mm; height: 6mm; vertical-align: bottom; }
+  .fields .s { min-width: 22mm; }
+  pre { font: 9.8pt/1.4 "JetBrains Mono", "DejaVu Sans Mono", monospace; background: #f4f6f9; border: 1px solid #d5dce6; border-radius: 2mm; padding: 2mm 3mm; margin: 1.5mm 0; white-space: pre; font-variant-ligatures: none; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .box { border: 1px solid #d5dce6; border-radius: 2mm; padding: 2mm; break-inside: avoid; }
+  .box .n { display: inline-block; width: 6mm; height: 6mm; border-radius: 50%; background: #c8702a; color: #fff; text-align: center; font-weight: 700; font-size: 9pt; line-height: 6mm; }
+  .ans { margin-top: 1.5mm; font-size: 9.5pt; color: #5d6576; }
+  .ans i { display: block; border-bottom: 1px dotted #8a8f9a; height: 6.5mm; }
+  .line { border-bottom: 1px dotted #8a8f9a; height: 7.5mm; }
+  .blank { display: inline-block; border-bottom: 1px solid #1c2230; min-width: 38mm; height: 5mm; vertical-align: bottom; }
+  .blank.s { min-width: 18mm; }
+  table { width: 100%; border-collapse: collapse; font-size: 10pt; break-inside: avoid; }
+  th, td { border: 1px solid #b9c2cf; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #2c5b8c; color: #fff; font-weight: 600; }
+  td.c { font-family: "JetBrains Mono", monospace; font-size: 9.5pt; white-space: pre; }
+  td.num { width: 8mm; text-align: center; color: #5d6576; }
+  tr.ex td { color: #2c5b8c; font-style: italic; }
+  tr.h td { height: 8mm; }
+  .tag { display: inline-block; font-size: 8.5pt; font-weight: 700; padding: 0 2mm; border-radius: 1mm; color: #fff; }
+  .base { background: #2d7a4c; } .step { background: #c8702a; }
+  .writebox { border: 1px solid #b9c2cf; border-radius: 2mm; padding: 0 3mm; }
+  .writebox .l { height: 10mm; font: 10pt/10mm "JetBrains Mono", monospace; color: #9aa1ad; border-bottom: 1px solid #d5dce6; }
+  .writebox .l:last-child { border-bottom: 0; }
+  table.mean tr.h td { height: 11mm; }
+  .hint { font-size: 9.5pt; color: #5d6576; }
+  .sec { break-inside: auto; }
+  .sec.keep { break-inside: avoid; }
+  .grid2, .grid3, ol.q li, .writebox, p { break-inside: avoid; }
+  .sec:first-of-type { break-inside: auto; }
+  .smile { font-size: 15pt; letter-spacing: 6mm; }
+  ol.q { margin: 1mm 0; padding-left: 6mm; }
+  ol.q li { margin: 0 0 1mm; }
+  ol.q li .line { height: 6.5mm; }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div>
+    <h1>Рекурсия · жұмыс парағы</h1>
+    <div class="hint">Информатика және ЖИ · 9-сынып · 9.2.5.10, 9.2.5.11</div>
+  </div>
+  <div class="fields">Аты-жөні: <span></span><br>Сынып: <span class="s"></span> Күні: <span class="s"></span></div>
+</div>
+
+<div class="sec">
+<h2>1. Қайталау: программа не шығарады? <span class="min">8 мин</span></h2>
+<p class="hint">Кодты оқып, экранға не шығатынын жаз. Сосын слайдпен тексер.</p>
+<div class="grid3">
+  <div class="box"><span class="n">1</span>
+<pre>def add(a, b):
+    return a + b
+
+r = add(2, 3) * add(4, 2)
+print(r)</pre>
+    <div class="ans">Нәтиже:<i></i></div></div>
+  <div class="box"><span class="n">2</span>
+<pre>def double(x):
+    x = x * 2
+    return x
+
+n = 5
+print(double(n), n)</pre>
+    <div class="ans">Нәтиже:<i></i></div></div>
+  <div class="box"><span class="n">3</span>
+<pre>def sign(x):
+    if x &gt; 0:
+        return "оң"
+    return "оң емес"
+    print("Сау бол")
+
+print(sign(7))
+print(sign(-3))</pre>
+    <div class="ans">Нәтиже:<i></i><i></i></div></div>
+  <div class="box"><span class="n">4</span>
+<pre>def check(x):
+    if x &gt; 10:
+        return "үлкен"
+
+print(check(15))
+print(check(3))</pre>
+    <div class="ans">Нәтиже:<i></i><i></i></div></div>
+  <div class="box"><span class="n">5</span>
+<pre>def sq(x):
+    return x * x
+
+def sum_sq(a, b):
+    return sq(a) + sq(b)
+
+print(sum_sq(2, 3))</pre>
+    <div class="ans">Нәтиже:<i></i></div></div>
+  <div class="box"><span class="n">6</span>
+<pre>def line():
+    print("-----")
+
+def box(word):
+    line()
+    print(word)
+    line()
+
+box("Рекурсия")</pre>
+    <div class="ans">Нәтиже:<i></i><i></i><i></i></div></div>
+</div>
+</div>
+
+<div class="sec keep">
+<h2>2. Функция өзін-өзі шақыра ала ма? <span class="min">2 мин</span></h2>
+<div class="grid2">
+<pre>def hello():
+    print("Сәлем")
+    hello()
+
+hello()</pre>
+  <div>
+    <p>Бұл код не шығарады? Ол қашан тоқтайды? <b>Болжамым:</b></p>
+    <div class="line"></div><div class="line"></div>
+  </div>
+</div>
+</div>
+
+<div class="sec keep">
+<h2>3. Анықтама: бос орындарды толтыр <span class="min">2 мин</span></h2>
+<p><b>Рекурсия</b> — функцияның <span class="blank"></span> шақыруы.</p>
+<p>Рекурсивті функцияның екі бөлігі бар:</p>
+<p>1) <span class="blank"></span> — жауап бірден белгілі, функция өзін шақырмайды, тоқтайды.</p>
+<p>2) <span class="blank"></span> — функция өзін <span class="blank s"></span> мәнмен шақырады.</p>
+</div>
+
+<div class="sec">
+<h2>4. Факториалды бірге жазамыз <span class="min">5 мин</span></h2>
+<p>n! = 1 · 2 · 3 · … · n, мысалы 4! = 1 · 2 · 3 · 4 = 24.&nbsp;&nbsp; 1! = <span class="blank s"></span>&nbsp;&nbsp; n! = n · <span class="blank s"></span></p>
+<p class="hint">Мұғаліммен бірге кодты жолма-жол жаз:</p>
+<div class="writebox">
+  <div class="l">1</div><div class="l">2</div><div class="l">3</div><div class="l">4</div><div class="l">5</div><div class="l">6</div>
+</div>
+
+<p style="margin-top:3mm"><b>Әр жол не істейді?</b> Мағынасын өз сөзіңмен жаз.</p>
+<table class="mean">
+  <tr><th style="width:9mm">Жол</th><th style="width:62mm">Код</th><th>Мағынасы</th></tr>
+  <tr class="h"><td class="num">1</td><td class="c">def factorial(n):</td><td></td></tr>
+  <tr class="h"><td class="num">2</td><td class="c">    if n == 1:</td><td></td></tr>
+  <tr class="h"><td class="num">3</td><td class="c">        return 1</td><td></td></tr>
+  <tr class="h"><td class="num">4</td><td class="c">    return n * factorial(n - 1)</td><td></td></tr>
+  <tr class="h"><td class="num">6</td><td class="c">print(factorial(4))</td><td></td></tr>
+</table>
+<p class="hint">Базалық жағдай — <span class="blank s"></span>-жолдар, рекурсивті қадам — <span class="blank s"></span>-жол.</p>
+</div>
+
+<div class="sec keep">
+<h2>5. Трассировка: factorial(4) <span class="min">4 мин</span></h2>
+<p class="hint">Шегініс — рекурсия тереңдігі. Алдымен шақырулар (тереңдікке түсу), сосын базалық жағдай, сосын кері қайту. Бірінші жол толтырылған.</p>
+<table>
+  <tr><th style="width:9mm">№</th><th>Не болады</th><th style="width:22mm">Экран</th></tr>
+  <tr class="ex"><td class="num">1</td><td>factorial(4): 4 ≠ 1 → 4 * factorial(3) күтеді</td><td></td></tr>
+  <tr class="h"><td class="num">2</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">3</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">4</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">5</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">6</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">7</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">8</td><td></td><td></td></tr>
+</table>
+</div>
+
+<div class="sec">
+<h2>6. 2-мысал: summa(n) функциясын өзің жаз <span class="min">4 мин</span></h2>
+<p>1-ден n-ге дейінгі сандардың қосындысы: summa(5) = 1 + 2 + 3 + 4 + 5 = 15. Бос орындарды толтыр.</p>
+<div class="grid2">
+<pre style="font-size:11pt;line-height:1.9">def summa(n):
+    if n == ____:
+        return ____
+    return ____ + summa(____)
+
+print(summa(5))</pre>
+  <div>
+    <p>Ең қарапайым жағдай: <span class="blank"></span></p>
+    <p>Есепті қалай кішірейтеміз: <span class="blank"></span></p>
+    <p>Экранға не шығады: <span class="blank s"></span></p>
+  </div>
+</div>
+<div style="break-inside:avoid"><p style="margin-top:2mm"><b>Трассировка: summa(5)</b></p>
+<table>
+  <tr><th style="width:9mm">№</th><th>Не болады</th><th style="width:22mm">Экран</th></tr>
+  <tr class="ex"><td class="num">1</td><td>summa(5): 5 ≠ 1 → 5 + summa(4) күтеді</td><td></td></tr>
+  <tr class="h"><td class="num">2</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">3</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">4</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">5</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">6</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">7</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">8</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">9</td><td></td><td></td></tr>
+  <tr class="h"><td class="num">10</td><td></td><td></td></tr>
+</table></div>
+</div>
+
+<div class="sec keep">
+<h2>7. print шақырудан бұрын ба, кейін бе? <span class="min">3 мин</span></h2>
+<div class="grid2">
+  <div class="box"><b>A</b>
+<pre>def down(n):
+    if n == 0:
+        return
+    print(n)
+    down(n - 1)
+
+down(3)</pre>
+    <div class="ans">Нәтиже:<i></i></div></div>
+  <div class="box"><b>B</b>
+<pre>def up(n):
+    if n == 0:
+        return
+    up(n - 1)
+    print(n)
+
+up(3)</pre>
+    <div class="ans">Нәтиже:<i></i></div></div>
+</div>
+<p>Неге нәтижелер әртүрлі? <span class="blank" style="min-width:120mm"></span></p>
+</div>
+
+<div class="sec">
+<h2>8. Түсінуді тексеру: mystery(5) <span class="min">10 мин</span></h2>
+<div class="grid2">
+<pre style="font-size:11pt">1  def mystery(n):
+2      if n &lt;= 0:
+3          return
+4      print(n)
+5      mystery(n - 2)
+6      print(n)
+7
+8  mystery(5)</pre>
+  <div>
+    <p class="hint">1 мин — өзің ойлан, 2 мин — жұппен салыстыр, сосын сыныппен талқылаймыз.</p>
+    <p><b>Болжамым (экранға шығатыны):</b></p>
+    <div class="line"></div>
+  </div>
+</div>
+<ol class="q">
+  <li>Базалық жағдай қай жолда? <div class="line"></div></li>
+  <li>Рекурсивті қадам қайсы? <div class="line"></div></li>
+  <li>mystery(5) не шығарады? <div class="line"></div></li>
+  <li>Неге сандар екі рет және кері ретпен шығады? <div class="line"></div></li>
+  <li>Функция барлығы неше рет шақырылады? <div class="line"></div></li>
+  <li>mystery(4) не шығарады? <div class="line"></div></li>
+  <li>n - 2 орнына n + 2 жазса не болады? <div class="line"></div></li>
+</ol>
+</div>
+
+<div class="sec keep">
+<h2>9. Бірге жазайық: жолды кері жазу <span class="min">уақыт қалса</span></h2>
+<div class="grid2">
+<pre style="font-size:11pt;line-height:1.9">def reverse(s):
+    if len(s) &lt;= ____:
+        return ____
+    return reverse(s[1:]) + ____
+
+print(reverse("сабақ"))</pre>
+  <div>
+    <p class="hint">s[1:] — бірінші таңбасыз жол, s[0] — бірінші таңба.</p>
+    <p>Экранға не шығады: <span class="blank"></span></p>
+  </div>
+</div>
+</div>
+
+<div class="sec keep">
+<h2>10. Рефлексия <span class="min">3 мин</span></h2>
+<p>Тақырыпты қаншалықты түсіндім? (біреуін дөңгелекте) <span class="smile">😞 😐 🙂 😃</span></p>
+<p>Бүгін мен … білдім: <span class="blank" style="min-width:120mm"></span></p>
+<p>Маған ең қиыны … болды: <span class="blank" style="min-width:112mm"></span></p>
+
+<p style="margin-top:4mm"><b>Үй тапсырмасы.</b> 1) Санның цифрларының санын табатын рекурсивті функция жаз: count_digits(2026) → 4.
+2) 1-ден n-ге дейінгі жұп сандардың қосындысын рекурсия арқылы есепте.
+3)* Ондық санды екілік жүйеге ауыстыратын рекурсивті функция жаз: to_bin(13) → 1101.</p>
+</div>
+
+</body>
+</html>

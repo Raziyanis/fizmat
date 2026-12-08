@@ -23,6 +23,16 @@ function tracer() {
 }
 const TRACES = [
   () => { const { st, push } = tracer();
+    const r = (function f(n, d) {
+      if (n === 1) { push(d, 'base', 'factorial(1): n == 1 — базалық жағдай → 1 қайтарады (2–3 жолдар)', 'factorial(1): n == 1 — базовый случай → возвращает 1 (строки 2–3)'); return 1; }
+      push(d, 'call', `factorial(${n}): ${n} ≠ 1 → 4-жол: ${n} * factorial(${n - 1}); factorial(${n - 1}) нәтижесін күтеді`, `factorial(${n}): ${n} ≠ 1 → строка 4: ${n} * factorial(${n - 1}); ждёт результат factorial(${n - 1})`);
+      const x = f(n - 1, d + 1);
+      push(d, 'ret', `factorial(${n}) = ${n} * ${x} = ${n * x} қайтарады`, `factorial(${n}) = ${n} * ${x} = ${n * x} возвращает`);
+      return n * x;
+    })(4, 0);
+    push(0, 'out', `print экранға ${r} шығарады (6-жол)`, `print выводит ${r} (строка 6)`, String(r));
+    return st; },
+  () => { const { st, push } = tracer();
     (function f(n, d) {
       if (n === 0) { push(d, 'base', 'countdown(0): n == 0 — базалық жағдай. «Старт!» шығарып, тоқтайды', 'countdown(0): n == 0 — базовый случай. Выводит «Старт!» и останавливается', 'Старт!'); return; }
       push(d, 'call', `countdown(${n}): ${n} ≠ 0 → экранға ${n} шығарады да, countdown(${n - 1}) шақырады`, `countdown(${n}): ${n} ≠ 0 → выводит ${n} и вызывает countdown(${n - 1})`, String(n));
@@ -115,7 +125,6 @@ function renderTrace(i) {
 function traceHtml(i) {
   return `<div class="trace" id="trace-${i}">
     <div>
-      <b>${L('Трассировка', 'Трассировка')}</b>
       <div class="row trbtns">
         <button class="btn ghost" data-tr="${i}">${L('Басынан', 'Сначала')}</button>
         <button class="btn ghost" data-tb="${i}">◀</button>
@@ -145,17 +154,22 @@ function renderExamples() {
   $('#exList').innerHTML = EXAMPLES.map((e, i) => `
     <div class="card">
       <h3 style="margin-top:0"><span class="pill">${i + 1}</span> ${L(e.t[0], e.t[1])}</h3>
+      <p class="muted" style="margin-top:0">${L(e.how[0], e.how[1])}</p>
       <div class="ex2">
         <div class="exL">
-          <div class="exsticky">${codeBlock(e.code)}
+          <div class="exsticky"><div class="exstage"><span class="snum">1</span>${L('Код', 'Код')}</div>${codeBlock(e.code)}
             <details><summary class="muted" style="cursor:pointer">${L('Нәтижені көрсету', 'Показать результат')}</summary><div class="out">${esc(e.out)}</div></details>
-            <p><span class="tag base">${L('базалық жағдай', 'базовый случай')}</span>${L(e.base[0], e.base[1])}</p>
-            <p><span class="tag step">${L('рекурсивті қадам', 'рекурсивный шаг')}</span>${L(e.step[0], e.step[1])}</p>
           </div>
         </div>
-        <div class="exR">${traceHtml(i)}</div>
+        <div class="exR">
+          <div class="exstage"><span class="snum">2</span>${L('Әр жол не істейді?', 'Что делает каждая строка?')}</div>
+          <table class="lines">${e.lines.map(([n, kk, ru]) => `<tr><td class="ln">${n}</td><td><code>${esc(e.code.split('\n')[n - 1].trim())}</code><div>${L(kk, ru)}</div></td></tr>`).join('')}</table>
+          <p style="margin:10px 0 4px"><span class="tag base">${L('базалық жағдай', 'базовый случай')}</span>${L(e.base[0], e.base[1])}</p>
+          <p style="margin:4px 0 14px"><span class="tag step">${L('рекурсивті қадам', 'рекурсивный шаг')}</span>${L(e.step[0], e.step[1])}</p>
+          <div class="exstage"><span class="snum">3</span>${L('Трассировка', 'Трассировка')}</div>
+          ${traceHtml(i)}
+        </div>
       </div>
-      <p class="muted" style="margin-bottom:0">${L(e.how[0], e.how[1])}</p>
     </div>`).join('');
   bindTraces();
 }
