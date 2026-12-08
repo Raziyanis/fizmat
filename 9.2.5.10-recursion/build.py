@@ -11,18 +11,24 @@
 import argparse
 import base64
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE / 'src'
+sys.path.insert(0, str(HERE / 'tools'))
+import formative_pool  # noqa: E402  (қалыптастырушы бағалау қоры)
 
 # Жауап кілттері: src/common.js-тегі тапсырмалармен сәйкес келуі керек.
 KEYS = {
     'matching': {'t1': 'D', 't2': 'B', 't3': 'F', 't4': 'A', 't5': 'C', 't6': 'E'},
     'errors': {'e1': 1, 'e2': 2, 'e3': 0, 'e4': 1, 'e5': 3},
-    'formative': {'f1': 1, 'f2': 2, 'f3': 0, 'f4': '10', 'f5': '24', 'f6': '321',
-                  'f7': '123', 'f8': '5', 'f9': '10', 'f10': '27'},
+    # формативті тапсырмалардың кілттері tools/formative_pool.py-ден алынады
 }
+
+
+KEYS['formative'], KEYS['formFix'] = formative_pool.keys()
+KEYS['errorsFix'] = formative_pool.ERRORS_FIX
 
 
 def read(name):
@@ -68,6 +74,7 @@ def main():
     common = read('common.js')
     common = common.replace('/*STUDENTS*/[]', json.dumps(students, ensure_ascii=False))
     common = common.replace("/*SERVER*/''", json.dumps(args.server.strip()))
+    common = common.replace('/*POOL*/null', json.dumps(formative_pool.public(), ensure_ascii=False))
     keys_b64 = base64.b64encode(json.dumps(KEYS, ensure_ascii=False).encode('utf-8')).decode('ascii')
     common = common.replace('/*KEYS*/', keys_b64)
 

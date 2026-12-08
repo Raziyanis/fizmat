@@ -18,7 +18,7 @@ const STAGES = [
   { min: 10, t: ['Қатені тап: 5 код (жеке жұмыс, 5-бөлім)', 'Найди ошибку: 5 кодов (индивидуально, раздел 5)'],
     d: ['Әр кодта бір қате. Себебін таңдау автоматты тексеріледі, түзетілген кодты мұғалім кейін teacher.html-ден оқиды. Тез аяқтағандарға: түзетілген кодты Python-да іске қосып, күтілген нәтижемен салыстыру.', 'В каждом коде одна ошибка. Выбор причины проверяется автоматически, исправленный код учитель потом читает в teacher.html. Для тех, кто закончил быстро: запустить исправленный код в Python и сравнить с ожидаемым результатом.'] },
   { min: 13, t: ['Қалыптастырушы бағалау: 10 тапсырма (6-бөлім)', 'Формативное оценивание: 10 заданий (раздел 6)'],
-    d: ['Оқушылар өз бетінше орындайды. Нәтиже бірден шығады (✔/✘). Мұғалім «Қайсы тапсырманы қате орындадыңдар?» деп сұрап, ең көп қате жіберілген тапсырманы соңғы 2–3 минутта талдайды.', 'Ученики выполняют самостоятельно. Результат виден сразу (✔/✘). Учитель спрашивает «Какое задание вызвало ошибку?» и разбирает самое трудное в последние 2–3 минуты.'] },
+    d: ['Әр оқушыда жеке нұсқа: 1 таңдау, 2 «қатені анықта», 7 «код жаз». Оқушылар кодты алдымен Thonny-де жазып, тексеру шақыруымен іске қосады, содан кейін бетке көшіреді. Таңдау тапсырмалары бірден тексеріледі, код тапсырмаларына алдын ала балл қойылады; мұғалім «Нәтижелер» кестесінде кодты қарап ✔/✘ арқылы растайды. Соңғы 2–3 минутта ең көп қате кеткен тапсырма талданады.', 'У каждого ученика свой вариант: 1 выбор, 2 «найди ошибку», 7 «напиши код». Код ученики сначала пишут в Thonny, запускают с проверочным вызовом, затем копируют на страницу. Задания с выбором проверяются сразу, за код ставится предварительный балл; учитель просматривает код в таблице «Результаты» и подтверждает ✔/✘. В последние 2–3 минуты разбирается самое трудное задание.'] },
   { min: 5, t: ['Рефлексия және үй тапсырмасы', 'Рефлексия и домашнее задание'],
     d: ['Оқушылар 7-бөлімді толтырып, 8-бөлімде нәтиже файлын жүктеп, мұғалімге жібереді. Мұғалім файлдарды teacher.html-ге салып, барлық жауапты көреді. Үй тапсырмасы: (1) санның цифрларының санын табатын рекурсивті функция жазу; (2) 1-ден n-ге дейінгі жұп сандардың қосындысын рекурсия арқылы есептеу; (3)* екілік жүйеге ауыстыруды рекурсивті функция арқылы жазу.', 'Ученики заполняют раздел 7, а в разделе 8 скачивают файл с результатом и отправляют учителю. Учитель загружает файлы в teacher.html и видит все ответы. Домашнее задание: (1) написать рекурсивную функцию, считающую количество цифр числа; (2) рекурсивно вычислить сумму чётных чисел от 1 до n; (3)* написать рекурсивный перевод числа в двоичную систему.'] }
 ];
@@ -29,10 +29,14 @@ const STORE = 'rec9b:teacher:imports';
 /* Оқушылардан келген нәтижелерді сақтау және қайта тексеру */
 function getImports() { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } }
 function setImports(o) { localStorage.setItem(STORE, JSON.stringify(o)); }
+function getOvr() { try { return JSON.parse(localStorage.getItem('rec9b:ovr') || '{}') || {}; } catch (e) { return {}; } }
+function setOvr(name, id, val) { const o = getOvr(); o[name] = o[name] || {}; if (val == null) delete o[name][id]; else o[name][id] = val; localStorage.setItem('rec9b:ovr', JSON.stringify(o)); }
+function poolLabel(id) { const t = POOL_ALL[id]; if (!t) return id; return t.type === 'code' ? t.fn : t.type === 'err' ? T('қате ', 'ошибка ') + id : T('таңдау ', 'выбор ') + id; }
+
 function hasAnswers(sec, a) {
   if (!a) return false;
   if (sec === 'reflection') return !!a.mood || RTEXT.some(([id]) => a[id]);
-  return Object.values(a).some(v => v !== '' && v != null && !(typeof v === 'object' && v.choice == null));
+  return Object.keys(a).some(k => { const v = a[k]; if (k === '_set') return false; if (sec === 'formative' && POOL_ALL[k] && POOL_ALL[k].type === 'code') return String(v || '').trim() !== POOL_ALL[k].sig; return v !== '' && v != null && !(typeof v === 'object' && v.choice == null); });
 }
 function buildData() {
   const imp = getImports(), live = tstate.live || {}, results = {};
@@ -51,8 +55,15 @@ function buildData() {
       if (!cand.length) return;
       cand.sort((x, y) => String(x.time).localeCompare(String(y.time)));
       const c = cand[cand.length - 1];
-      const g = grade(sec, c.a);
-      results[name][sec] = { score: g.score, max: g.max, detail: g.detail, answers: c.a || {}, time: c.time, unchecked: c.unchecked, live: c.isLive };
+      const g = grade(sec, c.a, name);
+      const auto = Object.assign({}, g.detail);
+      if (sec === 'formative') {
+        // мұғалімнің ✔/✘ шешімі автоматты бағадан басым
+        const ov = getOvr()[name] || {};
+        Object.keys(g.detail).forEach(id => { if (typeof ov[id] === 'boolean') g.detail[id] = ov[id]; });
+        g.score = Object.values(g.detail).filter(Boolean).length;
+      }
+      results[name][sec] = { score: g.score, max: g.max, detail: g.detail, auto, set: sec === 'formative' ? Object.keys(g.detail) : null, answers: c.a || {}, time: c.time, unchecked: c.unchecked, live: c.isLive };
     });
   });
   tstate.data = { students: STUDENTS.slice(), results, max: MAX };
@@ -113,14 +124,14 @@ function downloadCsv() {
   const { students, results } = tstate.data;
   const names = students.slice(); Object.keys(results).forEach(n => { if (!names.includes(n)) names.push(n); });
   const head = ['№', T('Аты-жөні', 'Фамилия, имя'), T('Сәйкестендіру', 'Сопоставление') + ' /6', T('Қатені тап', 'Найди ошибку') + ' /5', T('ҚБ', 'ФО') + ' /10', T('Барлығы', 'Итого') + ' /21']
-    .concat(FORM.map((f, i) => T('ҚБ №', 'ФО №') + (i + 1)), [T('Рефлексия', 'Рефлексия')], RTEXT.map(r => T(r[1], r[2])));
+    .concat(Array.from({ length: 10 }, (_, i) => T('ҚБ №', 'ФО №') + (i + 1)), [T('ҚБ нұсқасы', 'Вариант ФО')], [T('Рефлексия', 'Рефлексия')], RTEXT.map(r => T(r[1], r[2])));
   const moodTxt = v => { const m = MOODS.find(x => x[0] === v); return m ? T(m[2], m[3]) : ''; };
   const rows = names.map((n, i) => {
     const r = results[n] || {}, sc = s => r[s] ? r[s].score : '';
     const tot = ['matching', 'errors', 'formative'].some(s => r[s]) ? ['matching', 'errors', 'formative'].reduce((a, s) => a + (r[s] ? r[s].score : 0), 0) : '';
     const ra = r.reflection ? r.reflection.answers : {};
     return [i + 1, n, sc('matching'), sc('errors'), sc('formative'), tot]
-      .concat(FORM.map(f => r.formative ? (r.formative.detail[f.id] ? 1 : 0) : ''), [moodTxt(ra.mood)], RTEXT.map(([id]) => ra[id] || ''));
+      .concat(Array.from({ length: 10 }, (_, i) => r.formative && r.formative.set[i] ? (r.formative.detail[r.formative.set[i]] ? 1 : 0) : ''), [r.formative ? r.formative.set.map(poolLabel).join(', ') : ''], [moodTxt(ra.mood)], RTEXT.map(([id]) => ra[id] || ''));
   });
   const csv = '\ufeff' + [head].concat(rows).map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
   saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '9B_Recursion_results.csv');
@@ -163,6 +174,20 @@ function renderTeacher() {
   });
   $('#resTable').innerHTML = html;
   $$('#resTable tr.st').forEach(tr => tr.addEventListener('click', () => { tstate.open = tstate.open === tr.dataset.name ? '' : tr.dataset.name; renderTeacher(); }));
+  $$('#resTable [data-key]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const box = b.closest('.ftask').querySelector('.fkey'); box.classList.toggle('hidden');
+    b.classList.toggle('on', !box.classList.contains('hidden'));
+  }));
+  $$('#resTable [data-allkeys]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const boxes = $$('#resTable .fkey'), show = boxes.some(x => x.classList.contains('hidden'));
+    boxes.forEach(x => x.classList.toggle('hidden', !show)); $$('#resTable [data-key]').forEach(x => x.classList.toggle('on', show));
+  }));
+  $$('#resTable [data-ovr]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const [name, id, v] = JSON.parse(b.dataset.ovr); setOvr(name, id, v); buildData(); renderTeacher();
+  }));
   $$('#resTable [data-del]').forEach(b => b.addEventListener('click', ev => {
     ev.stopPropagation();
     const name = b.dataset.del;
@@ -172,9 +197,9 @@ function renderTeacher() {
 
   // Статистика
   const sub = names.map(n => results[n] && results[n].formative).filter(Boolean);
-  $('#fStats').innerHTML = sub.length ? FORM.map((f, i) => {
-    const ok = sub.filter(r => r.detail[f.id]).length, p = Math.round(ok / sub.length * 100);
-    return `<div class="bar"><b>№${i + 1}</b><div class="track"><div class="fill" style="width:${p}%;background:${p >= 80 ? 'var(--ok)' : p >= 50 ? '#d9a400' : 'var(--bad)'}"></div></div><span>${ok}/${sub.length} · ${p}%</span></div>`;
+  $('#fStats').innerHTML = sub.length ? Object.keys(POOL_ALL).filter(id => sub.some(r => id in r.detail)).map(id => {
+    const got = sub.filter(r => id in r.detail), ok = got.filter(r => r.detail[id]).length, p = Math.round(ok / got.length * 100);
+    return `<div class="bar" style="grid-template-columns:150px 1fr 90px"><b style="font-size:.82rem">${esc(poolLabel(id))}</b><div class="track"><div class="fill" style="width:${p}%;background:${p >= 80 ? 'var(--ok)' : p >= 50 ? '#d9a400' : 'var(--bad)'}"></div></div><span>${ok}/${got.length} · ${p}%</span></div>`;
   }).join('') : `<p class="muted">${L('Әзірге жауап жоқ.', 'Пока ответов нет.')}</p>`;
   const eSub = names.map(n => results[n] && results[n].errors).filter(Boolean);
   const mSub = names.map(n => results[n] && results[n].matching).filter(Boolean);
@@ -210,8 +235,8 @@ function detailHtml(name, r) {
       return `<div class="ans">${yn(r.errors.detail[er.id])} <b>${L('Код', 'Код')} ${i + 1}:</b> ${ch ? L(esc(ch[0]), esc(ch[1])) : '—'}<pre>${esc(a.fix || '')}</pre></div>`; }).join('') + `<p>${resetBtn('errors')}</p>`;
   }
   if (r.formative) {
-    f = FORM.map((q, i) => { const a = r.formative.answers[q.id]; const txt = q.type === 'mcq' ? (a != null && a !== '' ? L(q.opts[a][0], q.opts[a][1]) : '—') : esc(a || '—');
-      return `<div class="ans">${yn(r.formative.detail[q.id])} <b>№${i + 1}:</b> ${txt}</div>`; }).join('') + `<p>${resetBtn('formative')}</p>`;
+    f = `<p class="muted" style="font-size:.85rem">${L('Төменде — толық тапсырмалар.', 'Полные задания — ниже.')}</p>` +
+      r.formative.set.map((id, i) => `<div class="ans">${yn(r.formative.detail[id])} <b>№${i + 1}</b> ${esc(poolLabel(id))}</div>`).join('') + `<p>${resetBtn('formative')}</p>`;
   }
   if (r.reflection) {
     const a = r.reflection.answers;
@@ -223,21 +248,43 @@ function detailHtml(name, r) {
     <div><h4>${L('Сәйкестендіру', 'Сопоставление')}</h4>${m}</div>
     <div><h4>${L('Қатені тап', 'Найди ошибку')}</h4>${e}</div>
     <div><h4>${L('ҚБ', 'ФО')}</h4>${f}</div>
-    <div><h4>${L('Рефлексия', 'Рефлексия')}</h4>${rf}</div></div>`;
+    <div><h4>${L('Рефлексия', 'Рефлексия')}</h4>${rf}</div></div>${r.formative ? formDetailHtml(name, r.formative) : ''}`;
+}
+
+// Оқушының қалыптастырушы тапсырмалары: мәтін, оқушы жауабы, «Дұрыс жауап» батырмасы, ✔/✘ растау
+function formDetailHtml(name, fr) {
+  const ov = getOvr()[name] || {};
+  const tasks = fr.set.map((id, i) => {
+    const t = POOL_ALL[id], a = fr.answers[id], ok = fr.detail[id];
+    let ans;
+    if (t.type === 'code') ans = `<pre class="ans">${esc(a == null ? '—' : a)}</pre>${checksHtml(a, t)}`;
+    else ans = `<div class="opts">${t.opts.map((o, j) => { const sel = a !== '' && a != null && Number(a) === j; return sel ? `<label class="${ok ? 'correct' : 'chosen-wrong'}"><input type="radio" checked disabled><span>${L(esc(o[0]), esc(o[1]))}</span></label>` : ''; }).join('') || `<p class="muted">${L('жауап жоқ', 'нет ответа')}</p>`}</div>`;
+    const auto = fr.auto[id], hasOv = typeof ov[id] === 'boolean';
+    const ovBtns = `<button class="btn ghost ${hasOv && ov[id] ? 'on' : ''}" data-ovr="${esc(JSON.stringify([name, id, true]))}">✔ 1</button><button class="btn ghost ${hasOv && !ov[id] ? 'on' : ''}" data-ovr="${esc(JSON.stringify([name, id, false]))}">✘ 0</button>${hasOv ? `<button class="btn ghost" data-ovr="${esc(JSON.stringify([name, id, null]))}">${L('автоматқа қайтару', 'вернуть авто')}</button>` : ''}`;
+    const status = t.type === 'code' ? (hasOv ? `<span class="muted" style="font-size:.8rem">${L('мұғалім растады', 'подтвердил учитель')}</span>` : `<span style="font-size:.8rem;color:var(--warm)">${L('алдын ала (авто: ', 'предварительно (авто: ')}${auto ? '✔' : '✘'})</span>`) : '';
+    return `<div class="ftask ${ok ? 'right' : 'wrong'}">
+      <h5><span class="n" style="background:var(--ink);color:#fff;border-radius:6px;padding:0 7px">${i + 1}</span>${formTaskHead(t)}<span class="mark ${ok ? 'ok' : 'no'}" style="margin-left:auto">${ok ? '✔ 1' : '✘ 0'}</span></h5>
+      ${formTaskBody(t)}
+      <div><b style="font-size:.85rem">${L('Оқушы жауабы:', 'Ответ ученика:')}</b>${ans}</div>
+      <div class="ctl"><button class="btn ghost" data-key>${L('Дұрыс жауап', 'Правильный ответ')}</button>${ovBtns}${status}</div>
+      <div class="fkey hidden">${formKeyHtml(t)}</div>
+    </div>`;
+  }).join('');
+  return `<div style="margin-top:14px"><h4 style="display:flex;gap:10px;align-items:center">${L('Қалыптастырушы бағалау: оқушының тапсырмалары', 'Формативное оценивание: задания ученика')} <button class="btn ghost" style="padding:2px 10px;font-size:.8rem" data-allkeys>${L('Барлық дұрыс жауапты ашу/жабу', 'Показать/скрыть все ответы')}</button></h4>
+    <p class="muted" style="font-size:.85rem">${L('Код тапсырмаларының балы — алдын ала (құрылымы ғана тексерілген). Кодты оқып, ✔ 1 немесе ✘ 0 батырмасымен растаңыз; шешім осы браузерде сақталады және CSV-ге кіреді.', 'Балл за задания с кодом предварительный (проверена только структура). Прочитайте код и подтвердите кнопкой ✔ 1 или ✘ 0; решение сохраняется в этом браузере и попадает в CSV.')}</p>${tasks}</div>`;
 }
 
 function renderKeys(k) {
-  const fAns = q => q.type === 'mcq' ? L(q.opts[k.formative[q.id]][0], q.opts[k.formative[q.id]][1]) : `<code>${esc(k.formative[q.id])}</code>`;
   $('#keysBox').classList.remove('muted');
+  const pool = (type, title) => `<h4>${title}</h4>` + POOL[type].map(t => `<div class="ftask"><h5><code>${esc(poolLabel(t.id))}</code> ${formTaskHead(t)}</h5>${formTaskBody(t)}${type === 'code' ? '' : `<div class="opts">${t.opts.map((o, j) => j === k.formative[t.id] ? `<label class="correct"><span>${L(esc(o[0]), esc(o[1]))}</span></label>` : '').join('')}</div>`}${type === 'mcq' ? '' : formKeyHtml(t)}</div>`).join('');
   $('#keysBox').innerHTML = `
     <h3 style="margin-top:0">${L('Сәйкестендіру', 'Сопоставление')}</h3>
     <table class="t">${TERMS.map(([id, kk, ru]) => { const l = k.matching[id]; const d = DEFS.find(x => x[0] === l); return `<tr><td>${L(kk, ru)}</td><td><b>${l}</b></td><td>${L(d[1], d[2])}</td></tr>`; }).join('')}</table>
     <h3>${L('Қатені тап', 'Найди ошибку')}</h3>
-    ${ERRORS.map((e, i) => { const o = e.opts[k.errors[e.id]]; return `<p><b>${L('Код', 'Код')} ${i + 1}.</b> ${L(esc(o[0]), esc(o[1]))}</p>`; }).join('')}
-    <div class="note">${L('Түзетулер: 1) <code>if n == 1: return 1</code> қосу; 2) <code>summa(n - 1)</code>; 3) <code>if n &lt;= 0:</code>; 4) <code>return a * power(a, n - 1)</code>; 5) <code>if n &lt;= 2:</code>.', 'Исправления: 1) добавить <code>if n == 1: return 1</code>; 2) <code>summa(n - 1)</code>; 3) <code>if n &lt;= 0:</code>; 4) <code>return a * power(a, n - 1)</code>; 5) <code>if n &lt;= 2:</code>.')}</div>
-    <h3>${L('Қалыптастырушы бағалау', 'Формативное оценивание')}</h3>
-    <table class="t">${FORM.map((q, i) => `<tr><td>№${i + 1}</td><td>${fAns(q)}</td></tr>`).join('')}</table>
-    <p class="muted">${L('6–7 тапсырмаларда бос орындар мен үтірлер ескерілмейді: «3 2 1», «321», «3, 2, 1» — бәрі дұрыс.', 'В заданиях 6–7 пробелы и запятые не учитываются: «3 2 1», «321», «3, 2, 1» — всё верно.')}</p>`;
+    ${ERRORS.map((e, i) => { const o = e.opts[k.errors[e.id]]; return `<div class="ftask"><h5>${L('Код', 'Код')} ${i + 1}</h5><p style="margin:0">${L(esc(o[0]), esc(o[1]))}</p>${keyBox(L('Түзетілген код:', 'Исправленный код:'), codeBlock(k.errorsFix[e.id], true))}</div>`; }).join('')}
+    <h3>${L('Қалыптастырушы бағалау: тапсырмалар қоры', 'Формативное оценивание: банк заданий')}</h3>
+    <p class="muted">${L('Әр оқушы аты-жөніне қарай тұрақты жеке нұсқа алады: 1 таңдау (4 нұсқадан), 2 қатені анықтау (6 нұсқадан), 7 код жазу (14 нұсқадан). Нақты оқушының тапсырмаларын «Нәтижелер» кестесінде оның атын басып көруге болады.', 'Каждый ученик по своему имени получает постоянный индивидуальный вариант: 1 выбор (из 4), 2 на поиск ошибки (из 6), 7 на написание кода (из 14). Задания конкретного ученика видны в таблице «Результаты» по щелчку на имени.')}</p>
+    ${pool('mcq', L('Таңдау', 'Выбор'))}${pool('err', L('Қатені анықта', 'Определи ошибку'))}${pool('code', L('Код жаз', 'Напиши код'))}`;
 }
 
 function renderStages() {

@@ -204,21 +204,63 @@ const ERRORS = [
       ['Базалық жағдай толық емес: fib(2) → fib(0) → теріс сандар; шарт n <= 2 болуы керек', 'Базовый случай неполный: fib(2) → fib(0) → отрицательные числа; условие должно быть n <= 2'] ] }
 ];
 
-const FORM = [
-  { id: 'f1', type: 'mcq', q: ['Рекурсивті функция дегеніміз —', 'Рекурсивная функция — это'],
-    opts: [['цикл ішінде шақырылатын функция', 'функция, вызываемая внутри цикла'], ['өзін-өзі тікелей немесе жанама шақыратын функция', 'функция, которая прямо или косвенно вызывает саму себя'], ['мән қайтармайтын функция', 'функция, которая не возвращает значение'], ['параметрі жоқ функция', 'функция без параметров']] },
-  { id: 'f2', type: 'mcq', q: ['Рекурсивті функцияда базалық жағдай не үшін қажет?', 'Зачем в рекурсивной функции нужен базовый случай?'],
-    opts: [['функцияның жылдамдығын арттыру үшін', 'чтобы ускорить функцию'], ['айнымалылардың мәнін сақтау үшін', 'чтобы сохранить значения переменных'], ['рекурсияны тоқтату үшін: онда функция өзін шақырмай жауап береді', 'чтобы остановить рекурсию: в нём функция отвечает, не вызывая себя'], ['функцияны екі рет шақыру үшін', 'чтобы вызвать функцию дважды']] },
-  { id: 'f3', type: 'mcq', q: ['Қайсысы рекурсивті объектіге мысал бола алады?', 'Что из перечисленного является примером рекурсивного объекта?'],
-    opts: [['Серпинский үшбұрышы', 'Треугольник Серпинского'], ['Шеңбер', 'Окружность'], ['Тікбұрышты үшбұрыш', 'Прямоугольный треугольник'], ['Түзудің бойындағы үш нүкте', 'Три точки на прямой']] },
-  { id: 'f4', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\n\nprint(f(4))' },
-  { id: 'f5', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def f(n):\n    if n == 1:\n        return 1\n    return n * f(n - 1)\n\nprint(f(4))' },
-  { id: 'f6', type: 'out', q: ['Программа не шығарады? (сандарды бос орын арқылы жаз)', 'Что выведет программа? (числа через пробел)'], code: 'def show(n):\n    if n == 0:\n        return\n    print(n, end=" ")\n    show(n - 1)\n\nshow(3)' },
-  { id: 'f7', type: 'out', q: ['Программа не шығарады? (сандарды бос орын арқылы жаз)', 'Что выведет программа? (числа через пробел)'], code: 'def show(n):\n    if n == 0:\n        return\n    show(n - 1)\n    print(n, end=" ")\n\nshow(3)' },
-  { id: 'f8', type: 'out', q: ['5-тапсырмадағы f функциясы үшін f(5) шақырылғанда функция барлығы неше рет орындалады (алғашқы шақыруды қоса санағанда)?', 'Сколько раз всего выполнится функция f из задания 5 при вызове f(5) (считая и первый вызов)?'] },
-  { id: 'f9', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def s(n):\n    if n < 10:\n        return n\n    return n % 10 + s(n // 10)\n\nprint(s(1234))' },
-  { id: 'f10', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def p(a, n):\n    if n == 0:\n        return 1\n    return a * p(a, n - 1)\n\nprint(p(3, 3))' }
-];
+/* ======================= Қалыптастырушы бағалау: тапсырмалар қоры ======================= */
+// Қор tools/formative_pool.py файлында; build.py оны осында қояды (жауапсыз).
+// Әр оқушы аты-жөніне қарай тұрақты жеке нұсқа алады: 1 таңдау + 2 қатені анықта + 7 код жаз.
+const POOL = /*POOL*/null;
+const POOL_ALL = {};
+['mcq', 'err', 'code'].forEach(t => POOL[t].forEach(x => { x.type = t; POOL_ALL[x.id] = x; }));
+
+function seedOf(str) { let h = 2166136261; for (const ch of String(str)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// Оқушының нұсқасы: тапсырма id-лерінің тізімі (қор ретімен — оңайдан қиынға қарай)
+function assignForm(name) {
+  const r = rng(seedOf('rec9b|' + String(name || '').trim()));
+  const take = (arr, k) => { const idx = arr.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx.slice(0, k).sort((x, y) => x - y).map(i => arr[i].id); };
+  return [].concat(take(POOL.mcq, POOL.pick.mcq), take(POOL.err, POOL.pick.err), take(POOL.code, POOL.pick.code));
+}
+
+// Код тапсырмасының құрылымдық тексерісі (браузерде Python жоқ: нәтижені мұғалім растайды)
+function staticCheck(code, t) {
+  const lines = String(code || '').replace(/\t/g, '    ').split('\n').map(l => l.replace(/#.*$/, ''));
+  const ind = l => l.match(/^ */)[0].length;
+  const defRe = new RegExp('^\\s*def\\s+' + t.fn + '\\s*\\(');
+  const di = lines.findIndex(l => defRe.test(l));
+  const body = [];
+  if (di >= 0) for (let i = di + 1; i < lines.length; i++) { const l = lines[i]; if (!l.trim()) continue; if (ind(l) <= ind(lines[di])) break; body.push(l); }
+  const txt = body.join('\n');
+  const checks = [
+    ['def', di >= 0, [`def ${t.fn}(...) бар`, `есть def ${t.fn}(...)`]],
+    ['base', /\bif\b/.test(txt) && (t.proc || /\breturn\b/.test(txt)), [t.proc ? 'базалық жағдай (if) бар' : 'базалық жағдай (if … return) бар', t.proc ? 'есть базовый случай (if)' : 'есть базовый случай (if … return)']],
+    ['call', new RegExp('\\b' + t.fn + '\\s*\\(').test(txt), [`функция өзін шақырады: ${t.fn}(...)`, `функция вызывает себя: ${t.fn}(...)`]],
+    ['loop', body.length > 0 && !/\b(for|while)\b/.test(txt), ['цикл (for/while) жоқ', 'нет цикла (for/while)']]
+  ];
+  return { ok: checks.every(c => c[1]), checks };
+}
+
+/* Қалыптастырушы тапсырманың мәтіні (оқушы мен мұғалім беттеріне ортақ) */
+function formTaskHead(t) {
+  if (t.type === 'mcq') return `<span>${L(esc(t.q[0]), esc(t.q[1]))}</span>`;
+  if (t.type === 'err') return `<span>${L('Кодтағы қатені анықта', 'Определи ошибку в коде')}</span>`;
+  return `<span>${L('Рекурсивті функция жаз', 'Напиши рекурсивную функцию')}: <code>${esc(t.fn)}</code></span>`;
+}
+function formTaskBody(t) {
+  if (t.type === 'err') return codeBlock(t.code, true) + `<p class="muted" style="margin:0 0 6px">${L('Күтілген нәтиже:', 'Ожидаемый результат:')} <code>${esc(t.expect)}</code>. ${L('Қате неде?', 'В чём ошибка?')}</p>`;
+  if (t.type === 'code') return `<p style="margin:0 0 6px">${L(esc(t.task[0]), esc(t.task[1]))} <b>${L('Цикл қолданба — тек рекурсия.', 'Без циклов — только рекурсия.')}</b></p>
+    ${t.hint ? `<p class="muted" style="margin:0 0 6px">💡 ${L(esc(t.hint[0]), esc(t.hint[1]))}</p>` : ''}
+    <div class="tests"><span class="muted">${L('Тексеру (Thonny-де):', 'Проверка (в Thonny):')}</span>${t.tests.map(([c, o]) => `<div><code>${esc(c)}</code> → <code>${esc(o).replace(/\n/g, ' ↵ ')}</code></div>`).join('')}</div>`;
+  return '';
+}
+function checksHtml(code, t) {
+  const r = staticCheck(code, t);
+  return `<ul class="chk">${r.checks.map(c => `<li class="${c[1] ? 'ok' : 'no'}">${c[1] ? '✔' : '✘'} ${L(esc(c[2][0]), esc(c[2][1]))}</li>`).join('')}</ul>`;
+}
+function keyBox(title, inner) { return `<div class="keybox"><b>${title}</b>${inner}</div>`; }
+function formKeyHtml(t) {
+  if (t.type === 'mcq') return keyBox(L('Дұрыс жауап:', 'Правильный ответ:'), `<p style="margin:4px 0 0">${L(esc(t.opts[KEYS.formative[t.id]][0]), esc(t.opts[KEYS.formative[t.id]][1]))}</p>`);
+  if (t.type === 'err') return keyBox(L('Дұрыс түзетілген код:', 'Правильно исправленный код:'), codeBlock(KEYS.formFix[t.id], true));
+  return keyBox(L('Үлгі шешім:', 'Образец решения:'), codeBlock(KEYS.formative[t.id], true));
+}
 
 const MOODS = [
   ['3', '🤩', 'Бәрін түсіндім, басқаларға түсіндіре аламын', 'Всё понял(а), могу объяснить другим'],
@@ -253,7 +295,7 @@ const MAX = { matching: 6, errors: 5, formative: 10, reflection: 0 };
 const SECTIONS = ['matching', 'errors', 'formative', 'reflection'];
 const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[\s,;.]+/g, '');
 
-function grade(section, answers) {
+function grade(section, answers, name) {
   const detail = {};
   answers = answers || {};
   if (section === 'matching') {
@@ -261,10 +303,11 @@ function grade(section, answers) {
   } else if (section === 'errors') {
     Object.keys(KEYS.errors).forEach(k => { const a = answers[k] || {}; detail[k] = a.choice !== '' && a.choice != null && Number(a.choice) === KEYS.errors[k]; });
   } else if (section === 'formative') {
-    Object.keys(KEYS.formative).forEach(k => {
-      const key = KEYS.formative[k], a = answers[k];
-      if (a === '' || a == null) { detail[k] = false; return; }
-      detail[k] = typeof key === 'number' ? String(a) === String(key) : norm(a) === norm(key);
+    (answers._set || assignForm(name)).forEach(id => {
+      const t = POOL_ALL[id], a = answers[id];
+      if (!t) return;
+      if (t.type === 'code') { detail[id] = staticCheck(a, t).ok; return; }
+      detail[id] = a !== '' && a != null && Number(a) === KEYS.formative[id];
     });
   }
   const score = Object.values(detail).filter(Boolean).length;

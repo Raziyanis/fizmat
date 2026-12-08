@@ -238,6 +238,29 @@ table.lines td.ln { width: 1%; color: var(--muted); font-family: Consolas, monos
 table.lines code { background: var(--accent-soft); padding: 1px 6px; border-radius: 4px; font-size: .88rem; }
 table.lines td > div { margin-top: 3px; }
 .ex2 .exR .trace { border-left: 0; padding-left: 0; }
+
+  /* Дұрыс жауаптар мен критерийлер */
+  .opts label.correct { border-color: #7cc59a; background: var(--ok-soft); }
+  .opts label.chosen-wrong { border-color: #e7b2a8; background: var(--bad-soft); }
+  .tag { margin-left: auto; font-size: .75rem; padding: 1px 8px; border-radius: 10px; white-space: nowrap; align-self: center; }
+  .tag.ok { background: var(--ok); color: #fff; }
+  .fixline { margin: -4px 0 10px 10px; font-size: .88rem; color: var(--ok); }
+  .keybox { border-left: 4px solid var(--ok); background: var(--ok-soft); padding: 8px 12px; border-radius: 0 8px 8px 0; margin-top: 10px; }
+  .keybox pre.code { margin: 6px 0 0; }
+  details.crit { margin-top: 10px; }
+  details.crit summary { cursor: pointer; font-weight: 600; }
+  details.crit table { margin-top: 6px; }
+  textarea.txt.code { min-height: 150px; tab-size: 4; white-space: pre; }
+  .tests { font-size: .9rem; margin: 0 0 8px; }
+  .tests div { margin: 2px 0 0 10px; }
+  ul.chk { list-style: none; padding: 0; margin: 8px 0 0; font-size: .88rem; }
+  ul.chk li.ok { color: var(--ok); } ul.chk li.no { color: var(--bad); }
+  .ftask { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 10px 0; background: #fff; }
+  .ftask.right { border-color: #9fd0b2; } .ftask.wrong { border-color: #e7b2a8; }
+  .ftask h5 { margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; font-size: .95rem; }
+  .ftask .ctl { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .ftask .ctl button.on { background: var(--ink); color: #fff; }
+  .ftask pre.ans { background: #f7f6f2; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; margin: 6px 0 0; white-space: pre-wrap; font-family: Consolas, monospace; font-size: .88rem; }
 </style>
 </head>
 <body data-lang="kk">
@@ -533,21 +556,63 @@ const ERRORS = [
       ['Базалық жағдай толық емес: fib(2) → fib(0) → теріс сандар; шарт n <= 2 болуы керек', 'Базовый случай неполный: fib(2) → fib(0) → отрицательные числа; условие должно быть n <= 2'] ] }
 ];
 
-const FORM = [
-  { id: 'f1', type: 'mcq', q: ['Рекурсивті функция дегеніміз —', 'Рекурсивная функция — это'],
-    opts: [['цикл ішінде шақырылатын функция', 'функция, вызываемая внутри цикла'], ['өзін-өзі тікелей немесе жанама шақыратын функция', 'функция, которая прямо или косвенно вызывает саму себя'], ['мән қайтармайтын функция', 'функция, которая не возвращает значение'], ['параметрі жоқ функция', 'функция без параметров']] },
-  { id: 'f2', type: 'mcq', q: ['Рекурсивті функцияда базалық жағдай не үшін қажет?', 'Зачем в рекурсивной функции нужен базовый случай?'],
-    opts: [['функцияның жылдамдығын арттыру үшін', 'чтобы ускорить функцию'], ['айнымалылардың мәнін сақтау үшін', 'чтобы сохранить значения переменных'], ['рекурсияны тоқтату үшін: онда функция өзін шақырмай жауап береді', 'чтобы остановить рекурсию: в нём функция отвечает, не вызывая себя'], ['функцияны екі рет шақыру үшін', 'чтобы вызвать функцию дважды']] },
-  { id: 'f3', type: 'mcq', q: ['Қайсысы рекурсивті объектіге мысал бола алады?', 'Что из перечисленного является примером рекурсивного объекта?'],
-    opts: [['Серпинский үшбұрышы', 'Треугольник Серпинского'], ['Шеңбер', 'Окружность'], ['Тікбұрышты үшбұрыш', 'Прямоугольный треугольник'], ['Түзудің бойындағы үш нүкте', 'Три точки на прямой']] },
-  { id: 'f4', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\n\nprint(f(4))' },
-  { id: 'f5', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def f(n):\n    if n == 1:\n        return 1\n    return n * f(n - 1)\n\nprint(f(4))' },
-  { id: 'f6', type: 'out', q: ['Программа не шығарады? (сандарды бос орын арқылы жаз)', 'Что выведет программа? (числа через пробел)'], code: 'def show(n):\n    if n == 0:\n        return\n    print(n, end=" ")\n    show(n - 1)\n\nshow(3)' },
-  { id: 'f7', type: 'out', q: ['Программа не шығарады? (сандарды бос орын арқылы жаз)', 'Что выведет программа? (числа через пробел)'], code: 'def show(n):\n    if n == 0:\n        return\n    show(n - 1)\n    print(n, end=" ")\n\nshow(3)' },
-  { id: 'f8', type: 'out', q: ['5-тапсырмадағы f функциясы үшін f(5) шақырылғанда функция барлығы неше рет орындалады (алғашқы шақыруды қоса санағанда)?', 'Сколько раз всего выполнится функция f из задания 5 при вызове f(5) (считая и первый вызов)?'] },
-  { id: 'f9', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def s(n):\n    if n < 10:\n        return n\n    return n % 10 + s(n // 10)\n\nprint(s(1234))' },
-  { id: 'f10', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def p(a, n):\n    if n == 0:\n        return 1\n    return a * p(a, n - 1)\n\nprint(p(3, 3))' }
-];
+/* ======================= Қалыптастырушы бағалау: тапсырмалар қоры ======================= */
+// Қор tools/formative_pool.py файлында; build.py оны осында қояды (жауапсыз).
+// Әр оқушы аты-жөніне қарай тұрақты жеке нұсқа алады: 1 таңдау + 2 қатені анықта + 7 код жаз.
+const POOL = {"mcq": [{"id": "m1", "q": ["Рекурсивті функция дегеніміз —", "Рекурсивная функция — это"], "opts": [["цикл ішінде шақырылатын функция", "функция, вызываемая внутри цикла"], ["өзін-өзі тікелей немесе жанама шақыратын функция", "функция, которая прямо или косвенно вызывает саму себя"], ["мән қайтармайтын функция", "функция, которая не возвращает значение"], ["параметрі жоқ функция", "функция без параметров"]]}, {"id": "m2", "q": ["Рекурсивті функцияда базалық жағдай не үшін қажет?", "Зачем в рекурсивной функции нужен базовый случай?"], "opts": [["функцияның жылдамдығын арттыру үшін", "чтобы ускорить функцию"], ["айнымалылардың мәнін сақтау үшін", "чтобы сохранить значения переменных"], ["рекурсияны тоқтату үшін: онда функция өзін шақырмай жауап береді", "чтобы остановить рекурсию: в нём функция отвечает, не вызывая себя"], ["функцияны екі рет шақыру үшін", "чтобы вызвать функцию дважды"]]}, {"id": "m3", "q": ["Рекурсивті қадамда функцияның аргументі қалай өзгеруі керек?", "Как должен меняться аргумент функции в рекурсивном шаге?"], "opts": [["өзгермеуі керек", "не должен меняться"], ["кез келген жаққа өзгере береді", "может меняться в любую сторону"], ["әр шақыруда өсіп отыруы керек", "должен увеличиваться с каждым вызовом"], ["базалық жағдайға жақындауы керек", "должен приближаться к базовому случаю"]]}, {"id": "m4", "q": ["Базалық жағдайы жоқ рекурсивті функцияны шақырсақ, не болады?", "Что произойдёт, если вызвать рекурсивную функцию без базового случая?"], "opts": [["функция 0 қайтарады", "функция вернёт 0"], ["функция бір рет қана орындалады", "функция выполнится только один раз"], ["шақырулар тоқтамайды, Python RecursionError шығарады", "вызовы не прекращаются, Python выдаёт RecursionError"], ["функция None қайтарады", "функция вернёт None"]]}], "err": [{"id": "b1", "expect": "3", "code": "def count(n):\n    if n == 0:\n        return 0\n    return 1 + count(n + 1)\n\nprint(count(3))", "opts": [["Базалық жағдай n == 1 болуы керек", "Базовый случай должен быть n == 1"], ["Аргумент кішіреймей, өсіп барады: count(n - 1) болуы керек, әйтпесе RecursionError шығады", "Аргумент не уменьшается, а растёт: нужно count(n - 1), иначе возникает RecursionError"], ["1 + орнына 2 + болуы керек", "Вместо 1 + должно быть 2 +"], ["print функцияның ішінде тұруы керек", "print должен находиться внутри функции"]]}, {"id": "b2", "expect": "6", "code": "def total(n):\n    if n == 1:\n        print(1)\n    return n + total(n - 1)\n\nprint(total(3))", "opts": [["Базалық жағдайда print(1) емес, return 1 болуы керек: әйтпесе рекурсия тоқтамайды", "В базовом случае нужно return 1, а не print(1): иначе рекурсия не останавливается"], ["n + орнына n * болуы керек", "Вместо n + должно быть n *"], ["total(n - 1) орнына total(n - 2) болуы керек", "Вместо total(n - 1) должно быть total(n - 2)"], ["Шарт n == 0 болуы керек", "Условие должно быть n == 0"]]}, {"id": "b3", "expect": "12", "code": "def digits(n):\n    if n < 10:\n        return n\n    return n % 10 + digits(n % 10)\n\nprint(digits(345))", "opts": [["Базалық жағдай n < 100 болуы керек", "Базовый случай должен быть n < 100"], ["Бірінші қосылғыш n % 10 емес, n // 10 болуы керек", "Первое слагаемое должно быть n // 10, а не n % 10"], ["Функцияда екі return болмауы керек", "В функции не должно быть двух return"], ["Рекурсивті шақыруда n % 10 емес, n // 10 болуы керек: соңғы цифрды алып тастау керек", "В рекурсивном вызове нужно n // 10, а не n % 10: последнюю цифру надо отбросить"]]}, {"id": "b4", "expect": "8", "code": "def power(a, n):\n    if n == 0:\n        return 0\n    return a * power(a, n - 1)\n\nprint(power(2, 3))", "opts": [["Базалық жағдай 1 қайтаруы керек: a⁰ = 1, ал 0-ге көбейткенде нәтиже әрқашан 0 болады", "Базовый случай должен возвращать 1: a⁰ = 1, а при умножении на 0 результат всегда 0"], ["a * орнына a + болуы керек", "Вместо a * должно быть a +"], ["power(a, n - 1) орнына power(a - 1, n) болуы керек", "Вместо power(a, n - 1) должно быть power(a - 1, n)"], ["Функцияның параметрі біреу ғана болуы керек", "У функции должен быть только один параметр"]]}, {"id": "b5", "expect": "24", "code": "def fact(n):\n    if n == 1:\n        return 1\n    return fact(n - 1)\n\nprint(fact(4))", "opts": [["Базалық жағдай n == 0 болуы керек", "Базовый случай должен быть n == 0"], ["fact(n - 1) орнына fact(n + 1) болуы керек", "Вместо fact(n - 1) должно быть fact(n + 1)"], ["Рекурсивті қадамда n-ге көбейту жоқ: return n * fact(n - 1) болуы керек", "В рекурсивном шаге нет умножения на n: нужно return n * fact(n - 1)"], ["print(fact(4)) орнына print(fact(5)) болуы керек", "Вместо print(fact(4)) должно быть print(fact(5))"]]}, {"id": "b6", "expect": "3 2 1", "code": "def show(n):\n    if n == 0:\n        return\n    show(n - 1)\n    print(n, end=\" \")\n\nshow(3)", "opts": [["Базалық жағдай n == 1 болуы керек", "Базовый случай должен быть n == 1"], ["print жолы show(n - 1) шақыруынан бұрын тұруы керек: әйтпесе сандар кері ретпен (1 2 3) шығады", "Строка print должна стоять до вызова show(n - 1): иначе числа выводятся в обратном порядке (1 2 3)"], ["return жолы артық", "Строка return лишняя"], ["show(n - 1) орнына show(n - 2) болуы керек", "Вместо show(n - 1) должно быть show(n - 2)"]]}], "code": [{"id": "c1", "fn": "summa", "sig": "def summa(n):", "proc": false, "task": ["1 + 2 + … + n қосындысын есептейтін summa(n) функциясын жаз.", "Напиши функцию summa(n), вычисляющую сумму 1 + 2 + … + n."], "tests": [["print(summa(5))", "15"], ["print(summa(1))", "1"]]}, {"id": "c2", "fn": "count_down", "sig": "def count_down(n):", "proc": true, "task": ["n-нен 1-ге дейінгі сандарды әр жолға бір-бірден шығаратын count_down(n) функциясын жаз.", "Напиши функцию count_down(n), которая выводит числа от n до 1, по одному в строке."], "tests": [["count_down(3)", "3\n2\n1"]]}, {"id": "c3", "fn": "count_up", "sig": "def count_up(n):", "proc": true, "task": ["1-ден n-ге дейінгі сандарды әр жолға бір-бірден шығаратын count_up(n) функциясын жаз.", "Напиши функцию count_up(n), которая выводит числа от 1 до n, по одному в строке."], "tests": [["count_up(3)", "1\n2\n3"]], "hint": ["Алдымен count_up(n - 1), содан кейін print(n).", "Сначала count_up(n - 1), потом print(n)."]}, {"id": "c4", "fn": "pow2", "sig": "def pow2(n):", "proc": false, "task": ["2ⁿ мәнін есептейтін pow2(n) функциясын жаз (n ≥ 0).", "Напиши функцию pow2(n), вычисляющую 2ⁿ (n ≥ 0)."], "tests": [["print(pow2(5))", "32"], ["print(pow2(0))", "1"]]}, {"id": "c5", "fn": "power", "sig": "def power(a, n):", "proc": false, "task": ["aⁿ мәнін есептейтін power(a, n) функциясын жаз (n ≥ 0).", "Напиши функцию power(a, n), вычисляющую aⁿ (n ≥ 0)."], "tests": [["print(power(3, 4))", "81"], ["print(power(5, 0))", "1"]]}, {"id": "c6", "fn": "stars", "sig": "def stars(n):", "proc": false, "task": ["n жұлдызшадан тұратын жолды қайтаратын stars(n) функциясын жаз.", "Напиши функцию stars(n), возвращающую строку из n звёздочек."], "tests": [["print(stars(3))", "***"], ["print(len(stars(0)))", "0"]], "hint": ["Бос жол: \"\". Жолдарды + арқылы қосуға болады: \"*\" + \"**\" → \"***\".", "Пустая строка: \"\". Строки складываются через +: \"*\" + \"**\" → \"***\"."]}, {"id": "c7", "fn": "multiply", "sig": "def multiply(a, b):", "proc": false, "task": ["a · b көбейтіндісін тек қосу амалымен есептейтін multiply(a, b) функциясын жаз (b ≥ 0).", "Напиши функцию multiply(a, b), вычисляющую произведение a · b только с помощью сложения (b ≥ 0)."], "tests": [["print(multiply(4, 3))", "12"], ["print(multiply(7, 0))", "0"]], "hint": ["4 · 3 = 4 + 4 · 2", "4 · 3 = 4 + 4 · 2"]}, {"id": "c8", "fn": "sum_squares", "sig": "def sum_squares(n):", "proc": false, "task": ["1² + 2² + … + n² қосындысын есептейтін sum_squares(n) функциясын жаз.", "Напиши функцию sum_squares(n), вычисляющую сумму 1² + 2² + … + n²."], "tests": [["print(sum_squares(3))", "14"], ["print(sum_squares(1))", "1"]]}, {"id": "c9", "fn": "digit_sum", "sig": "def digit_sum(n):", "proc": false, "task": ["Натурал санның цифрларының қосындысын есептейтін digit_sum(n) функциясын жаз.", "Напиши функцию digit_sum(n), вычисляющую сумму цифр натурального числа."], "tests": [["print(digit_sum(1234))", "10"], ["print(digit_sum(7))", "7"]], "hint": ["n % 10 — соңғы цифр, n // 10 — соңғы цифрсыз сан.", "n % 10 — последняя цифра, n // 10 — число без последней цифры."]}, {"id": "c10", "fn": "count_digits", "sig": "def count_digits(n):", "proc": false, "task": ["Натурал санның цифрлар санын анықтайтын count_digits(n) функциясын жаз.", "Напиши функцию count_digits(n), определяющую количество цифр натурального числа."], "tests": [["print(count_digits(5021))", "4"], ["print(count_digits(7))", "1"]], "hint": ["n // 10 — соңғы цифрсыз сан.", "n // 10 — число без последней цифры."]}, {"id": "c11", "fn": "sum_list", "sig": "def sum_list(lst):", "proc": false, "task": ["Тізім элементтерінің қосындысын есептейтін sum_list(lst) функциясын жаз.", "Напиши функцию sum_list(lst), вычисляющую сумму элементов списка."], "tests": [["print(sum_list([3, 5, 2]))", "10"], ["print(sum_list([]))", "0"]], "hint": ["lst[0] — бірінші элемент, lst[1:] — онсыз қалған тізім, len(lst) — ұзындығы.", "lst[0] — первый элемент, lst[1:] — список без него, len(lst) — длина."]}, {"id": "c12", "fn": "reverse", "sig": "def reverse(s):", "proc": false, "task": ["Жолды кері ретпен қайтаратын reverse(s) функциясын жаз.", "Напиши функцию reverse(s), возвращающую строку в обратном порядке."], "tests": [["print(reverse(\"сабақ\"))", "қабас"], ["print(reverse(\"а\"))", "а"]], "hint": ["s[0] — бірінші әріп, s[1:] — онсыз қалған жол.", "s[0] — первая буква, s[1:] — строка без неё."]}, {"id": "c13", "fn": "fib", "sig": "def fib(n):", "proc": false, "task": ["Фибоначчи тізбегінің n-ші мүшесін қайтаратын fib(n) функциясын жаз: fib(1) = fib(2) = 1, әрі қарай әр мүше алдыңғы екеуінің қосындысы.", "Напиши функцию fib(n), возвращающую n-й член последовательности Фибоначчи: fib(1) = fib(2) = 1, далее каждый член равен сумме двух предыдущих."], "tests": [["print(fib(7))", "13"], ["print(fib(1))", "1"]]}, {"id": "c14", "fn": "is_palindrome", "sig": "def is_palindrome(s):", "proc": false, "task": ["Сөз палиндром болса (екі жағынан бірдей оқылса) True, болмаса False қайтаратын is_palindrome(s) функциясын жаз.", "Напиши функцию is_palindrome(s), которая возвращает True, если слово — палиндром (читается одинаково с обеих сторон), иначе False."], "tests": [["print(is_palindrome(\"қазақ\"))", "True"], ["print(is_palindrome(\"сабақ\"))", "False"]], "hint": ["s[0] — бірінші, s[-1] — соңғы әріп, s[1:-1] — екеуінсіз ортасы.", "s[0] — первая, s[-1] — последняя буква, s[1:-1] — середина без них."]}], "pick": {"mcq": 1, "err": 2, "code": 7}};
+const POOL_ALL = {};
+['mcq', 'err', 'code'].forEach(t => POOL[t].forEach(x => { x.type = t; POOL_ALL[x.id] = x; }));
+
+function seedOf(str) { let h = 2166136261; for (const ch of String(str)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+// Оқушының нұсқасы: тапсырма id-лерінің тізімі (қор ретімен — оңайдан қиынға қарай)
+function assignForm(name) {
+  const r = rng(seedOf('rec9b|' + String(name || '').trim()));
+  const take = (arr, k) => { const idx = arr.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx.slice(0, k).sort((x, y) => x - y).map(i => arr[i].id); };
+  return [].concat(take(POOL.mcq, POOL.pick.mcq), take(POOL.err, POOL.pick.err), take(POOL.code, POOL.pick.code));
+}
+
+// Код тапсырмасының құрылымдық тексерісі (браузерде Python жоқ: нәтижені мұғалім растайды)
+function staticCheck(code, t) {
+  const lines = String(code || '').replace(/\t/g, '    ').split('\n').map(l => l.replace(/#.*$/, ''));
+  const ind = l => l.match(/^ */)[0].length;
+  const defRe = new RegExp('^\\s*def\\s+' + t.fn + '\\s*\\(');
+  const di = lines.findIndex(l => defRe.test(l));
+  const body = [];
+  if (di >= 0) for (let i = di + 1; i < lines.length; i++) { const l = lines[i]; if (!l.trim()) continue; if (ind(l) <= ind(lines[di])) break; body.push(l); }
+  const txt = body.join('\n');
+  const checks = [
+    ['def', di >= 0, [`def ${t.fn}(...) бар`, `есть def ${t.fn}(...)`]],
+    ['base', /\bif\b/.test(txt) && (t.proc || /\breturn\b/.test(txt)), [t.proc ? 'базалық жағдай (if) бар' : 'базалық жағдай (if … return) бар', t.proc ? 'есть базовый случай (if)' : 'есть базовый случай (if … return)']],
+    ['call', new RegExp('\\b' + t.fn + '\\s*\\(').test(txt), [`функция өзін шақырады: ${t.fn}(...)`, `функция вызывает себя: ${t.fn}(...)`]],
+    ['loop', body.length > 0 && !/\b(for|while)\b/.test(txt), ['цикл (for/while) жоқ', 'нет цикла (for/while)']]
+  ];
+  return { ok: checks.every(c => c[1]), checks };
+}
+
+/* Қалыптастырушы тапсырманың мәтіні (оқушы мен мұғалім беттеріне ортақ) */
+function formTaskHead(t) {
+  if (t.type === 'mcq') return `<span>${L(esc(t.q[0]), esc(t.q[1]))}</span>`;
+  if (t.type === 'err') return `<span>${L('Кодтағы қатені анықта', 'Определи ошибку в коде')}</span>`;
+  return `<span>${L('Рекурсивті функция жаз', 'Напиши рекурсивную функцию')}: <code>${esc(t.fn)}</code></span>`;
+}
+function formTaskBody(t) {
+  if (t.type === 'err') return codeBlock(t.code, true) + `<p class="muted" style="margin:0 0 6px">${L('Күтілген нәтиже:', 'Ожидаемый результат:')} <code>${esc(t.expect)}</code>. ${L('Қате неде?', 'В чём ошибка?')}</p>`;
+  if (t.type === 'code') return `<p style="margin:0 0 6px">${L(esc(t.task[0]), esc(t.task[1]))} <b>${L('Цикл қолданба — тек рекурсия.', 'Без циклов — только рекурсия.')}</b></p>
+    ${t.hint ? `<p class="muted" style="margin:0 0 6px">💡 ${L(esc(t.hint[0]), esc(t.hint[1]))}</p>` : ''}
+    <div class="tests"><span class="muted">${L('Тексеру (Thonny-де):', 'Проверка (в Thonny):')}</span>${t.tests.map(([c, o]) => `<div><code>${esc(c)}</code> → <code>${esc(o).replace(/\n/g, ' ↵ ')}</code></div>`).join('')}</div>`;
+  return '';
+}
+function checksHtml(code, t) {
+  const r = staticCheck(code, t);
+  return `<ul class="chk">${r.checks.map(c => `<li class="${c[1] ? 'ok' : 'no'}">${c[1] ? '✔' : '✘'} ${L(esc(c[2][0]), esc(c[2][1]))}</li>`).join('')}</ul>`;
+}
+function keyBox(title, inner) { return `<div class="keybox"><b>${title}</b>${inner}</div>`; }
+function formKeyHtml(t) {
+  if (t.type === 'mcq') return keyBox(L('Дұрыс жауап:', 'Правильный ответ:'), `<p style="margin:4px 0 0">${L(esc(t.opts[KEYS.formative[t.id]][0]), esc(t.opts[KEYS.formative[t.id]][1]))}</p>`);
+  if (t.type === 'err') return keyBox(L('Дұрыс түзетілген код:', 'Правильно исправленный код:'), codeBlock(KEYS.formFix[t.id], true));
+  return keyBox(L('Үлгі шешім:', 'Образец решения:'), codeBlock(KEYS.formative[t.id], true));
+}
 
 const MOODS = [
   ['3', '🤩', 'Бәрін түсіндім, басқаларға түсіндіре аламын', 'Всё понял(а), могу объяснить другим'],
@@ -577,12 +642,12 @@ const SERVER_URL = "";
 
 /* ======================= Тексеру ======================= */
 // Кілттер ашық мәтін түрінде көрінбеуі үшін base64 түрінде сақталады.
-const KEYS = JSON.parse(decodeURIComponent(escape(atob('eyJtYXRjaGluZyI6IHsidDEiOiAiRCIsICJ0MiI6ICJCIiwgInQzIjogIkYiLCAidDQiOiAiQSIsICJ0NSI6ICJDIiwgInQ2IjogIkUifSwgImVycm9ycyI6IHsiZTEiOiAxLCAiZTIiOiAyLCAiZTMiOiAwLCAiZTQiOiAxLCAiZTUiOiAzfSwgImZvcm1hdGl2ZSI6IHsiZjEiOiAxLCAiZjIiOiAyLCAiZjMiOiAwLCAiZjQiOiAiMTAiLCAiZjUiOiAiMjQiLCAiZjYiOiAiMzIxIiwgImY3IjogIjEyMyIsICJmOCI6ICI1IiwgImY5IjogIjEwIiwgImYxMCI6ICIyNyJ9fQ=='))));
+const KEYS = JSON.parse(decodeURIComponent(escape(atob('eyJtYXRjaGluZyI6IHsidDEiOiAiRCIsICJ0MiI6ICJCIiwgInQzIjogIkYiLCAidDQiOiAiQSIsICJ0NSI6ICJDIiwgInQ2IjogIkUifSwgImVycm9ycyI6IHsiZTEiOiAxLCAiZTIiOiAyLCAiZTMiOiAwLCAiZTQiOiAxLCAiZTUiOiAzfSwgImZvcm1hdGl2ZSI6IHsibTEiOiAxLCAibTIiOiAyLCAibTMiOiAzLCAibTQiOiAyLCAiYjEiOiAxLCAiYjIiOiAwLCAiYjMiOiAzLCAiYjQiOiAwLCAiYjUiOiAyLCAiYjYiOiAxLCAiYzEiOiAiZGVmIHN1bW1hKG4pOlxuICAgIGlmIG4gPT0gMTpcbiAgICAgICAgcmV0dXJuIDFcbiAgICByZXR1cm4gbiArIHN1bW1hKG4gLSAxKSIsICJjMiI6ICJkZWYgY291bnRfZG93bihuKTpcbiAgICBpZiBuID09IDA6XG4gICAgICAgIHJldHVyblxuICAgIHByaW50KG4pXG4gICAgY291bnRfZG93bihuIC0gMSkiLCAiYzMiOiAiZGVmIGNvdW50X3VwKG4pOlxuICAgIGlmIG4gPT0gMDpcbiAgICAgICAgcmV0dXJuXG4gICAgY291bnRfdXAobiAtIDEpXG4gICAgcHJpbnQobikiLCAiYzQiOiAiZGVmIHBvdzIobik6XG4gICAgaWYgbiA9PSAwOlxuICAgICAgICByZXR1cm4gMVxuICAgIHJldHVybiAyICogcG93MihuIC0gMSkiLCAiYzUiOiAiZGVmIHBvd2VyKGEsIG4pOlxuICAgIGlmIG4gPT0gMDpcbiAgICAgICAgcmV0dXJuIDFcbiAgICByZXR1cm4gYSAqIHBvd2VyKGEsIG4gLSAxKSIsICJjNiI6ICJkZWYgc3RhcnMobik6XG4gICAgaWYgbiA9PSAwOlxuICAgICAgICByZXR1cm4gXCJcIlxuICAgIHJldHVybiBcIipcIiArIHN0YXJzKG4gLSAxKSIsICJjNyI6ICJkZWYgbXVsdGlwbHkoYSwgYik6XG4gICAgaWYgYiA9PSAwOlxuICAgICAgICByZXR1cm4gMFxuICAgIHJldHVybiBhICsgbXVsdGlwbHkoYSwgYiAtIDEpIiwgImM4IjogImRlZiBzdW1fc3F1YXJlcyhuKTpcbiAgICBpZiBuID09IDE6XG4gICAgICAgIHJldHVybiAxXG4gICAgcmV0dXJuIG4gKiBuICsgc3VtX3NxdWFyZXMobiAtIDEpIiwgImM5IjogImRlZiBkaWdpdF9zdW0obik6XG4gICAgaWYgbiA8IDEwOlxuICAgICAgICByZXR1cm4gblxuICAgIHJldHVybiBuICUgMTAgKyBkaWdpdF9zdW0obiAvLyAxMCkiLCAiYzEwIjogImRlZiBjb3VudF9kaWdpdHMobik6XG4gICAgaWYgbiA8IDEwOlxuICAgICAgICByZXR1cm4gMVxuICAgIHJldHVybiAxICsgY291bnRfZGlnaXRzKG4gLy8gMTApIiwgImMxMSI6ICJkZWYgc3VtX2xpc3QobHN0KTpcbiAgICBpZiBsZW4obHN0KSA9PSAwOlxuICAgICAgICByZXR1cm4gMFxuICAgIHJldHVybiBsc3RbMF0gKyBzdW1fbGlzdChsc3RbMTpdKSIsICJjMTIiOiAiZGVmIHJldmVyc2Uocyk6XG4gICAgaWYgbGVuKHMpIDw9IDE6XG4gICAgICAgIHJldHVybiBzXG4gICAgcmV0dXJuIHJldmVyc2Uoc1sxOl0pICsgc1swXSIsICJjMTMiOiAiZGVmIGZpYihuKTpcbiAgICBpZiBuIDw9IDI6XG4gICAgICAgIHJldHVybiAxXG4gICAgcmV0dXJuIGZpYihuIC0gMSkgKyBmaWIobiAtIDIpIiwgImMxNCI6ICJkZWYgaXNfcGFsaW5kcm9tZShzKTpcbiAgICBpZiBsZW4ocykgPD0gMTpcbiAgICAgICAgcmV0dXJuIFRydWVcbiAgICBpZiBzWzBdICE9IHNbLTFdOlxuICAgICAgICByZXR1cm4gRmFsc2VcbiAgICByZXR1cm4gaXNfcGFsaW5kcm9tZShzWzE6LTFdKSJ9LCAiZm9ybUZpeCI6IHsiYjEiOiAiZGVmIGNvdW50KG4pOlxuICAgIGlmIG4gPT0gMDpcbiAgICAgICAgcmV0dXJuIDBcbiAgICByZXR1cm4gMSArIGNvdW50KG4gLSAxKVxuXG5wcmludChjb3VudCgzKSkiLCAiYjIiOiAiZGVmIHRvdGFsKG4pOlxuICAgIGlmIG4gPT0gMTpcbiAgICAgICAgcmV0dXJuIDFcbiAgICByZXR1cm4gbiArIHRvdGFsKG4gLSAxKVxuXG5wcmludCh0b3RhbCgzKSkiLCAiYjMiOiAiZGVmIGRpZ2l0cyhuKTpcbiAgICBpZiBuIDwgMTA6XG4gICAgICAgIHJldHVybiBuXG4gICAgcmV0dXJuIG4gJSAxMCArIGRpZ2l0cyhuIC8vIDEwKVxuXG5wcmludChkaWdpdHMoMzQ1KSkiLCAiYjQiOiAiZGVmIHBvd2VyKGEsIG4pOlxuICAgIGlmIG4gPT0gMDpcbiAgICAgICAgcmV0dXJuIDFcbiAgICByZXR1cm4gYSAqIHBvd2VyKGEsIG4gLSAxKVxuXG5wcmludChwb3dlcigyLCAzKSkiLCAiYjUiOiAiZGVmIGZhY3Qobik6XG4gICAgaWYgbiA9PSAxOlxuICAgICAgICByZXR1cm4gMVxuICAgIHJldHVybiBuICogZmFjdChuIC0gMSlcblxucHJpbnQoZmFjdCg0KSkiLCAiYjYiOiAiZGVmIHNob3cobik6XG4gICAgaWYgbiA9PSAwOlxuICAgICAgICByZXR1cm5cbiAgICBwcmludChuLCBlbmQ9XCIgXCIpXG4gICAgc2hvdyhuIC0gMSlcblxuc2hvdygzKSJ9LCAiZXJyb3JzRml4IjogeyJlMSI6ICJkZWYgZmFjdG9yaWFsKG4pOlxuICAgIGlmIG4gPT0gMTpcbiAgICAgICAgcmV0dXJuIDFcbiAgICByZXR1cm4gbiAqIGZhY3RvcmlhbChuIC0gMSlcblxucHJpbnQoZmFjdG9yaWFsKDUpKSIsICJlMiI6ICJkZWYgc3VtbWEobik6XG4gICAgaWYgbiA9PSAwOlxuICAgICAgICByZXR1cm4gMFxuICAgIHJldHVybiBuICsgc3VtbWEobiAtIDEpXG5cbnByaW50KHN1bW1hKDQpKSIsICJlMyI6ICJkZWYgY291bnRkb3duKG4pOlxuICAgIGlmIG4gPD0gMDpcbiAgICAgICAgcHJpbnQoXCLQodGC0LDRgNGCIVwiKVxuICAgIGVsc2U6XG4gICAgICAgIHByaW50KG4pXG4gICAgICAgIGNvdW50ZG93bihuIC0gMilcblxuY291bnRkb3duKDUpIiwgImU0IjogImRlZiBwb3dlcihhLCBuKTpcbiAgICBpZiBuID09IDA6XG4gICAgICAgIHJldHVybiAxXG4gICAgcmV0dXJuIGEgKiBwb3dlcihhLCBuIC0gMSlcblxucHJpbnQocG93ZXIoMiwgMykpIiwgImU1IjogImRlZiBmaWIobik6XG4gICAgaWYgbiA8PSAyOlxuICAgICAgICByZXR1cm4gMVxuICAgIHJldHVybiBmaWIobiAtIDEpICsgZmliKG4gLSAyKVxuXG5wcmludChmaWIoNSkpIn19'))));
 const MAX = { matching: 6, errors: 5, formative: 10, reflection: 0 };
 const SECTIONS = ['matching', 'errors', 'formative', 'reflection'];
 const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[\s,;.]+/g, '');
 
-function grade(section, answers) {
+function grade(section, answers, name) {
   const detail = {};
   answers = answers || {};
   if (section === 'matching') {
@@ -590,10 +655,11 @@ function grade(section, answers) {
   } else if (section === 'errors') {
     Object.keys(KEYS.errors).forEach(k => { const a = answers[k] || {}; detail[k] = a.choice !== '' && a.choice != null && Number(a.choice) === KEYS.errors[k]; });
   } else if (section === 'formative') {
-    Object.keys(KEYS.formative).forEach(k => {
-      const key = KEYS.formative[k], a = answers[k];
-      if (a === '' || a == null) { detail[k] = false; return; }
-      detail[k] = typeof key === 'number' ? String(a) === String(key) : norm(a) === norm(key);
+    (answers._set || assignForm(name)).forEach(id => {
+      const t = POOL_ALL[id], a = answers[id];
+      if (!t) return;
+      if (t.type === 'code') { detail[id] = staticCheck(a, t).ok; return; }
+      detail[id] = a !== '' && a != null && Number(a) === KEYS.formative[id];
     });
   }
   const score = Object.values(detail).filter(Boolean).length;
@@ -619,7 +685,7 @@ const STAGES = [
   { min: 10, t: ['Қатені тап: 5 код (жеке жұмыс, 5-бөлім)', 'Найди ошибку: 5 кодов (индивидуально, раздел 5)'],
     d: ['Әр кодта бір қате. Себебін таңдау автоматты тексеріледі, түзетілген кодты мұғалім кейін teacher.html-ден оқиды. Тез аяқтағандарға: түзетілген кодты Python-да іске қосып, күтілген нәтижемен салыстыру.', 'В каждом коде одна ошибка. Выбор причины проверяется автоматически, исправленный код учитель потом читает в teacher.html. Для тех, кто закончил быстро: запустить исправленный код в Python и сравнить с ожидаемым результатом.'] },
   { min: 13, t: ['Қалыптастырушы бағалау: 10 тапсырма (6-бөлім)', 'Формативное оценивание: 10 заданий (раздел 6)'],
-    d: ['Оқушылар өз бетінше орындайды. Нәтиже бірден шығады (✔/✘). Мұғалім «Қайсы тапсырманы қате орындадыңдар?» деп сұрап, ең көп қате жіберілген тапсырманы соңғы 2–3 минутта талдайды.', 'Ученики выполняют самостоятельно. Результат виден сразу (✔/✘). Учитель спрашивает «Какое задание вызвало ошибку?» и разбирает самое трудное в последние 2–3 минуты.'] },
+    d: ['Әр оқушыда жеке нұсқа: 1 таңдау, 2 «қатені анықта», 7 «код жаз». Оқушылар кодты алдымен Thonny-де жазып, тексеру шақыруымен іске қосады, содан кейін бетке көшіреді. Таңдау тапсырмалары бірден тексеріледі, код тапсырмаларына алдын ала балл қойылады; мұғалім «Нәтижелер» кестесінде кодты қарап ✔/✘ арқылы растайды. Соңғы 2–3 минутта ең көп қате кеткен тапсырма талданады.', 'У каждого ученика свой вариант: 1 выбор, 2 «найди ошибку», 7 «напиши код». Код ученики сначала пишут в Thonny, запускают с проверочным вызовом, затем копируют на страницу. Задания с выбором проверяются сразу, за код ставится предварительный балл; учитель просматривает код в таблице «Результаты» и подтверждает ✔/✘. В последние 2–3 минуты разбирается самое трудное задание.'] },
   { min: 5, t: ['Рефлексия және үй тапсырмасы', 'Рефлексия и домашнее задание'],
     d: ['Оқушылар 7-бөлімді толтырып, 8-бөлімде нәтиже файлын жүктеп, мұғалімге жібереді. Мұғалім файлдарды teacher.html-ге салып, барлық жауапты көреді. Үй тапсырмасы: (1) санның цифрларының санын табатын рекурсивті функция жазу; (2) 1-ден n-ге дейінгі жұп сандардың қосындысын рекурсия арқылы есептеу; (3)* екілік жүйеге ауыстыруды рекурсивті функция арқылы жазу.', 'Ученики заполняют раздел 7, а в разделе 8 скачивают файл с результатом и отправляют учителю. Учитель загружает файлы в teacher.html и видит все ответы. Домашнее задание: (1) написать рекурсивную функцию, считающую количество цифр числа; (2) рекурсивно вычислить сумму чётных чисел от 1 до n; (3)* написать рекурсивный перевод числа в двоичную систему.'] }
 ];
@@ -630,10 +696,14 @@ const STORE = 'rec9b:teacher:imports';
 /* Оқушылардан келген нәтижелерді сақтау және қайта тексеру */
 function getImports() { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } }
 function setImports(o) { localStorage.setItem(STORE, JSON.stringify(o)); }
+function getOvr() { try { return JSON.parse(localStorage.getItem('rec9b:ovr') || '{}') || {}; } catch (e) { return {}; } }
+function setOvr(name, id, val) { const o = getOvr(); o[name] = o[name] || {}; if (val == null) delete o[name][id]; else o[name][id] = val; localStorage.setItem('rec9b:ovr', JSON.stringify(o)); }
+function poolLabel(id) { const t = POOL_ALL[id]; if (!t) return id; return t.type === 'code' ? t.fn : t.type === 'err' ? T('қате ', 'ошибка ') + id : T('таңдау ', 'выбор ') + id; }
+
 function hasAnswers(sec, a) {
   if (!a) return false;
   if (sec === 'reflection') return !!a.mood || RTEXT.some(([id]) => a[id]);
-  return Object.values(a).some(v => v !== '' && v != null && !(typeof v === 'object' && v.choice == null));
+  return Object.keys(a).some(k => { const v = a[k]; if (k === '_set') return false; if (sec === 'formative' && POOL_ALL[k] && POOL_ALL[k].type === 'code') return String(v || '').trim() !== POOL_ALL[k].sig; return v !== '' && v != null && !(typeof v === 'object' && v.choice == null); });
 }
 function buildData() {
   const imp = getImports(), live = tstate.live || {}, results = {};
@@ -652,8 +722,15 @@ function buildData() {
       if (!cand.length) return;
       cand.sort((x, y) => String(x.time).localeCompare(String(y.time)));
       const c = cand[cand.length - 1];
-      const g = grade(sec, c.a);
-      results[name][sec] = { score: g.score, max: g.max, detail: g.detail, answers: c.a || {}, time: c.time, unchecked: c.unchecked, live: c.isLive };
+      const g = grade(sec, c.a, name);
+      const auto = Object.assign({}, g.detail);
+      if (sec === 'formative') {
+        // мұғалімнің ✔/✘ шешімі автоматты бағадан басым
+        const ov = getOvr()[name] || {};
+        Object.keys(g.detail).forEach(id => { if (typeof ov[id] === 'boolean') g.detail[id] = ov[id]; });
+        g.score = Object.values(g.detail).filter(Boolean).length;
+      }
+      results[name][sec] = { score: g.score, max: g.max, detail: g.detail, auto, set: sec === 'formative' ? Object.keys(g.detail) : null, answers: c.a || {}, time: c.time, unchecked: c.unchecked, live: c.isLive };
     });
   });
   tstate.data = { students: STUDENTS.slice(), results, max: MAX };
@@ -714,14 +791,14 @@ function downloadCsv() {
   const { students, results } = tstate.data;
   const names = students.slice(); Object.keys(results).forEach(n => { if (!names.includes(n)) names.push(n); });
   const head = ['№', T('Аты-жөні', 'Фамилия, имя'), T('Сәйкестендіру', 'Сопоставление') + ' /6', T('Қатені тап', 'Найди ошибку') + ' /5', T('ҚБ', 'ФО') + ' /10', T('Барлығы', 'Итого') + ' /21']
-    .concat(FORM.map((f, i) => T('ҚБ №', 'ФО №') + (i + 1)), [T('Рефлексия', 'Рефлексия')], RTEXT.map(r => T(r[1], r[2])));
+    .concat(Array.from({ length: 10 }, (_, i) => T('ҚБ №', 'ФО №') + (i + 1)), [T('ҚБ нұсқасы', 'Вариант ФО')], [T('Рефлексия', 'Рефлексия')], RTEXT.map(r => T(r[1], r[2])));
   const moodTxt = v => { const m = MOODS.find(x => x[0] === v); return m ? T(m[2], m[3]) : ''; };
   const rows = names.map((n, i) => {
     const r = results[n] || {}, sc = s => r[s] ? r[s].score : '';
     const tot = ['matching', 'errors', 'formative'].some(s => r[s]) ? ['matching', 'errors', 'formative'].reduce((a, s) => a + (r[s] ? r[s].score : 0), 0) : '';
     const ra = r.reflection ? r.reflection.answers : {};
     return [i + 1, n, sc('matching'), sc('errors'), sc('formative'), tot]
-      .concat(FORM.map(f => r.formative ? (r.formative.detail[f.id] ? 1 : 0) : ''), [moodTxt(ra.mood)], RTEXT.map(([id]) => ra[id] || ''));
+      .concat(Array.from({ length: 10 }, (_, i) => r.formative && r.formative.set[i] ? (r.formative.detail[r.formative.set[i]] ? 1 : 0) : ''), [r.formative ? r.formative.set.map(poolLabel).join(', ') : ''], [moodTxt(ra.mood)], RTEXT.map(([id]) => ra[id] || ''));
   });
   const csv = '\ufeff' + [head].concat(rows).map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
   saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '9B_Recursion_results.csv');
@@ -764,6 +841,20 @@ function renderTeacher() {
   });
   $('#resTable').innerHTML = html;
   $$('#resTable tr.st').forEach(tr => tr.addEventListener('click', () => { tstate.open = tstate.open === tr.dataset.name ? '' : tr.dataset.name; renderTeacher(); }));
+  $$('#resTable [data-key]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const box = b.closest('.ftask').querySelector('.fkey'); box.classList.toggle('hidden');
+    b.classList.toggle('on', !box.classList.contains('hidden'));
+  }));
+  $$('#resTable [data-allkeys]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const boxes = $$('#resTable .fkey'), show = boxes.some(x => x.classList.contains('hidden'));
+    boxes.forEach(x => x.classList.toggle('hidden', !show)); $$('#resTable [data-key]').forEach(x => x.classList.toggle('on', show));
+  }));
+  $$('#resTable [data-ovr]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const [name, id, v] = JSON.parse(b.dataset.ovr); setOvr(name, id, v); buildData(); renderTeacher();
+  }));
   $$('#resTable [data-del]').forEach(b => b.addEventListener('click', ev => {
     ev.stopPropagation();
     const name = b.dataset.del;
@@ -773,9 +864,9 @@ function renderTeacher() {
 
   // Статистика
   const sub = names.map(n => results[n] && results[n].formative).filter(Boolean);
-  $('#fStats').innerHTML = sub.length ? FORM.map((f, i) => {
-    const ok = sub.filter(r => r.detail[f.id]).length, p = Math.round(ok / sub.length * 100);
-    return `<div class="bar"><b>№${i + 1}</b><div class="track"><div class="fill" style="width:${p}%;background:${p >= 80 ? 'var(--ok)' : p >= 50 ? '#d9a400' : 'var(--bad)'}"></div></div><span>${ok}/${sub.length} · ${p}%</span></div>`;
+  $('#fStats').innerHTML = sub.length ? Object.keys(POOL_ALL).filter(id => sub.some(r => id in r.detail)).map(id => {
+    const got = sub.filter(r => id in r.detail), ok = got.filter(r => r.detail[id]).length, p = Math.round(ok / got.length * 100);
+    return `<div class="bar" style="grid-template-columns:150px 1fr 90px"><b style="font-size:.82rem">${esc(poolLabel(id))}</b><div class="track"><div class="fill" style="width:${p}%;background:${p >= 80 ? 'var(--ok)' : p >= 50 ? '#d9a400' : 'var(--bad)'}"></div></div><span>${ok}/${got.length} · ${p}%</span></div>`;
   }).join('') : `<p class="muted">${L('Әзірге жауап жоқ.', 'Пока ответов нет.')}</p>`;
   const eSub = names.map(n => results[n] && results[n].errors).filter(Boolean);
   const mSub = names.map(n => results[n] && results[n].matching).filter(Boolean);
@@ -811,8 +902,8 @@ function detailHtml(name, r) {
       return `<div class="ans">${yn(r.errors.detail[er.id])} <b>${L('Код', 'Код')} ${i + 1}:</b> ${ch ? L(esc(ch[0]), esc(ch[1])) : '—'}<pre>${esc(a.fix || '')}</pre></div>`; }).join('') + `<p>${resetBtn('errors')}</p>`;
   }
   if (r.formative) {
-    f = FORM.map((q, i) => { const a = r.formative.answers[q.id]; const txt = q.type === 'mcq' ? (a != null && a !== '' ? L(q.opts[a][0], q.opts[a][1]) : '—') : esc(a || '—');
-      return `<div class="ans">${yn(r.formative.detail[q.id])} <b>№${i + 1}:</b> ${txt}</div>`; }).join('') + `<p>${resetBtn('formative')}</p>`;
+    f = `<p class="muted" style="font-size:.85rem">${L('Төменде — толық тапсырмалар.', 'Полные задания — ниже.')}</p>` +
+      r.formative.set.map((id, i) => `<div class="ans">${yn(r.formative.detail[id])} <b>№${i + 1}</b> ${esc(poolLabel(id))}</div>`).join('') + `<p>${resetBtn('formative')}</p>`;
   }
   if (r.reflection) {
     const a = r.reflection.answers;
@@ -824,21 +915,43 @@ function detailHtml(name, r) {
     <div><h4>${L('Сәйкестендіру', 'Сопоставление')}</h4>${m}</div>
     <div><h4>${L('Қатені тап', 'Найди ошибку')}</h4>${e}</div>
     <div><h4>${L('ҚБ', 'ФО')}</h4>${f}</div>
-    <div><h4>${L('Рефлексия', 'Рефлексия')}</h4>${rf}</div></div>`;
+    <div><h4>${L('Рефлексия', 'Рефлексия')}</h4>${rf}</div></div>${r.formative ? formDetailHtml(name, r.formative) : ''}`;
+}
+
+// Оқушының қалыптастырушы тапсырмалары: мәтін, оқушы жауабы, «Дұрыс жауап» батырмасы, ✔/✘ растау
+function formDetailHtml(name, fr) {
+  const ov = getOvr()[name] || {};
+  const tasks = fr.set.map((id, i) => {
+    const t = POOL_ALL[id], a = fr.answers[id], ok = fr.detail[id];
+    let ans;
+    if (t.type === 'code') ans = `<pre class="ans">${esc(a == null ? '—' : a)}</pre>${checksHtml(a, t)}`;
+    else ans = `<div class="opts">${t.opts.map((o, j) => { const sel = a !== '' && a != null && Number(a) === j; return sel ? `<label class="${ok ? 'correct' : 'chosen-wrong'}"><input type="radio" checked disabled><span>${L(esc(o[0]), esc(o[1]))}</span></label>` : ''; }).join('') || `<p class="muted">${L('жауап жоқ', 'нет ответа')}</p>`}</div>`;
+    const auto = fr.auto[id], hasOv = typeof ov[id] === 'boolean';
+    const ovBtns = `<button class="btn ghost ${hasOv && ov[id] ? 'on' : ''}" data-ovr="${esc(JSON.stringify([name, id, true]))}">✔ 1</button><button class="btn ghost ${hasOv && !ov[id] ? 'on' : ''}" data-ovr="${esc(JSON.stringify([name, id, false]))}">✘ 0</button>${hasOv ? `<button class="btn ghost" data-ovr="${esc(JSON.stringify([name, id, null]))}">${L('автоматқа қайтару', 'вернуть авто')}</button>` : ''}`;
+    const status = t.type === 'code' ? (hasOv ? `<span class="muted" style="font-size:.8rem">${L('мұғалім растады', 'подтвердил учитель')}</span>` : `<span style="font-size:.8rem;color:var(--warm)">${L('алдын ала (авто: ', 'предварительно (авто: ')}${auto ? '✔' : '✘'})</span>`) : '';
+    return `<div class="ftask ${ok ? 'right' : 'wrong'}">
+      <h5><span class="n" style="background:var(--ink);color:#fff;border-radius:6px;padding:0 7px">${i + 1}</span>${formTaskHead(t)}<span class="mark ${ok ? 'ok' : 'no'}" style="margin-left:auto">${ok ? '✔ 1' : '✘ 0'}</span></h5>
+      ${formTaskBody(t)}
+      <div><b style="font-size:.85rem">${L('Оқушы жауабы:', 'Ответ ученика:')}</b>${ans}</div>
+      <div class="ctl"><button class="btn ghost" data-key>${L('Дұрыс жауап', 'Правильный ответ')}</button>${ovBtns}${status}</div>
+      <div class="fkey hidden">${formKeyHtml(t)}</div>
+    </div>`;
+  }).join('');
+  return `<div style="margin-top:14px"><h4 style="display:flex;gap:10px;align-items:center">${L('Қалыптастырушы бағалау: оқушының тапсырмалары', 'Формативное оценивание: задания ученика')} <button class="btn ghost" style="padding:2px 10px;font-size:.8rem" data-allkeys>${L('Барлық дұрыс жауапты ашу/жабу', 'Показать/скрыть все ответы')}</button></h4>
+    <p class="muted" style="font-size:.85rem">${L('Код тапсырмаларының балы — алдын ала (құрылымы ғана тексерілген). Кодты оқып, ✔ 1 немесе ✘ 0 батырмасымен растаңыз; шешім осы браузерде сақталады және CSV-ге кіреді.', 'Балл за задания с кодом предварительный (проверена только структура). Прочитайте код и подтвердите кнопкой ✔ 1 или ✘ 0; решение сохраняется в этом браузере и попадает в CSV.')}</p>${tasks}</div>`;
 }
 
 function renderKeys(k) {
-  const fAns = q => q.type === 'mcq' ? L(q.opts[k.formative[q.id]][0], q.opts[k.formative[q.id]][1]) : `<code>${esc(k.formative[q.id])}</code>`;
   $('#keysBox').classList.remove('muted');
+  const pool = (type, title) => `<h4>${title}</h4>` + POOL[type].map(t => `<div class="ftask"><h5><code>${esc(poolLabel(t.id))}</code> ${formTaskHead(t)}</h5>${formTaskBody(t)}${type === 'code' ? '' : `<div class="opts">${t.opts.map((o, j) => j === k.formative[t.id] ? `<label class="correct"><span>${L(esc(o[0]), esc(o[1]))}</span></label>` : '').join('')}</div>`}${type === 'mcq' ? '' : formKeyHtml(t)}</div>`).join('');
   $('#keysBox').innerHTML = `
     <h3 style="margin-top:0">${L('Сәйкестендіру', 'Сопоставление')}</h3>
     <table class="t">${TERMS.map(([id, kk, ru]) => { const l = k.matching[id]; const d = DEFS.find(x => x[0] === l); return `<tr><td>${L(kk, ru)}</td><td><b>${l}</b></td><td>${L(d[1], d[2])}</td></tr>`; }).join('')}</table>
     <h3>${L('Қатені тап', 'Найди ошибку')}</h3>
-    ${ERRORS.map((e, i) => { const o = e.opts[k.errors[e.id]]; return `<p><b>${L('Код', 'Код')} ${i + 1}.</b> ${L(esc(o[0]), esc(o[1]))}</p>`; }).join('')}
-    <div class="note">${L('Түзетулер: 1) <code>if n == 1: return 1</code> қосу; 2) <code>summa(n - 1)</code>; 3) <code>if n &lt;= 0:</code>; 4) <code>return a * power(a, n - 1)</code>; 5) <code>if n &lt;= 2:</code>.', 'Исправления: 1) добавить <code>if n == 1: return 1</code>; 2) <code>summa(n - 1)</code>; 3) <code>if n &lt;= 0:</code>; 4) <code>return a * power(a, n - 1)</code>; 5) <code>if n &lt;= 2:</code>.')}</div>
-    <h3>${L('Қалыптастырушы бағалау', 'Формативное оценивание')}</h3>
-    <table class="t">${FORM.map((q, i) => `<tr><td>№${i + 1}</td><td>${fAns(q)}</td></tr>`).join('')}</table>
-    <p class="muted">${L('6–7 тапсырмаларда бос орындар мен үтірлер ескерілмейді: «3 2 1», «321», «3, 2, 1» — бәрі дұрыс.', 'В заданиях 6–7 пробелы и запятые не учитываются: «3 2 1», «321», «3, 2, 1» — всё верно.')}</p>`;
+    ${ERRORS.map((e, i) => { const o = e.opts[k.errors[e.id]]; return `<div class="ftask"><h5>${L('Код', 'Код')} ${i + 1}</h5><p style="margin:0">${L(esc(o[0]), esc(o[1]))}</p>${keyBox(L('Түзетілген код:', 'Исправленный код:'), codeBlock(k.errorsFix[e.id], true))}</div>`; }).join('')}
+    <h3>${L('Қалыптастырушы бағалау: тапсырмалар қоры', 'Формативное оценивание: банк заданий')}</h3>
+    <p class="muted">${L('Әр оқушы аты-жөніне қарай тұрақты жеке нұсқа алады: 1 таңдау (4 нұсқадан), 2 қатені анықтау (6 нұсқадан), 7 код жазу (14 нұсқадан). Нақты оқушының тапсырмаларын «Нәтижелер» кестесінде оның атын басып көруге болады.', 'Каждый ученик по своему имени получает постоянный индивидуальный вариант: 1 выбор (из 4), 2 на поиск ошибки (из 6), 7 на написание кода (из 14). Задания конкретного ученика видны в таблице «Результаты» по щелчку на имени.')}</p>
+    ${pool('mcq', L('Таңдау', 'Выбор'))}${pool('err', L('Қатені анықта', 'Определи ошибку'))}${pool('code', L('Код жаз', 'Напиши код'))}`;
 }
 
 function renderStages() {

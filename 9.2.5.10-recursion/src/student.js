@@ -181,13 +181,24 @@ function renderMatching() {
   const a = state.answers.matching, lk = locked('matching'), d = detailOf('matching');
   $('#mTerms').innerHTML = TERMS.map(([id, kk, ru]) => {
     const cls = lk ? (d[id] ? 'right' : 'wrong') : '';
+    const right = KEYS.matching[id], def = DEFS.find(x => x[0] === right);
     return `<div class="mrow ${cls}"><b>${L(kk, ru)}</b>
       <select class="txt" data-m="${id}" ${lk ? 'disabled' : ''}>
         <option value="">—</option>${DEFS.map(([l]) => `<option ${a[id] === l ? 'selected' : ''}>${l}</option>`).join('')}
-      </select>${lk ? `<span class="mark ${d[id] ? 'ok' : 'no'}">${d[id] ? '✔' : '✘'}</span>` : ''}</div>`;
+      </select>${lk ? `<span class="mark ${d[id] ? 'ok' : 'no'}">${d[id] ? '✔' : '✘'}</span>` : ''}</div>
+      ${lk && !d[id] ? `<div class="fixline">${L('Дұрыс жауап:', 'Правильный ответ:')} <b>${right}</b> — ${L(def[1], def[2])}</div>` : ''}`;
   }).join('');
   $('#mDefs').innerHTML = DEFS.map(([l, kk, ru]) => `<div class="def"><span class="L">${l}</span><span>${L(kk, ru)}</span></div>`).join('');
   $$('#mTerms select').forEach(s => s.addEventListener('change', () => { a[s.dataset.m] = s.value; saveDraft(); }));
+}
+
+// Таңдау нұсқалары: тексерілген соң дұрыс жауап жасылмен, қате таңдау қызылмен белгіленеді
+function optsHtml(name, opts, chosen, lk, key) {
+  return `<div class="opts">${opts.map((o, j) => {
+    const sel = chosen !== '' && chosen != null && Number(chosen) === j;
+    const cls = lk ? (j === key ? 'correct' : sel ? 'chosen-wrong' : '') : '';
+    return `<label class="${cls}"><input type="radio" name="${name}" value="${j}" ${sel ? 'checked' : ''} ${lk ? 'disabled' : ''}><span>${L(esc(o[0]), esc(o[1]))}</span>${lk && j === key ? `<span class="tag ok">${L('дұрыс жауап', 'правильный ответ')}</span>` : ''}</label>`;
+  }).join('')}</div>`;
 }
 
 function renderErrors() {
@@ -200,9 +211,10 @@ function renderErrors() {
       ${codeBlock(e.code, true)}
       <p class="muted" style="margin:0 0 6px">${L('Күтілген нәтиже:', 'Ожидаемый результат:')} <code>${esc(e.expect)}</code></p>
       <b>${L('Қате неде?', 'В чём ошибка?')}</b>
-      <div class="opts">${e.opts.map((o, j) => `<label><input type="radio" name="${e.id}" value="${j}" ${String(cur.choice) === String(j) ? 'checked' : ''} ${lk ? 'disabled' : ''}><span>${L(esc(o[0]), esc(o[1]))}</span></label>`).join('')}</div>
+      ${optsHtml(e.id, e.opts, cur.choice, lk, KEYS.errors[e.id])}
       <b>${L('Түзетілген код:', 'Исправленный код:')}</b>
       <textarea class="txt" data-fix="${e.id}" spellcheck="false" ${lk ? 'disabled' : ''}>${esc(cur.fix || '')}</textarea>
+      ${lk ? keyBox(L('Дұрыс түзетілген код (эталон):', 'Правильно исправленный код (эталон):'), codeBlock(KEYS.errorsFix[e.id], true)) : ''}
     </div>`;
   }).join('');
   $$('#eList input[type=radio]').forEach(r => r.addEventListener('change', () => { a[r.name] = Object.assign(a[r.name] || {}, { choice: Number(r.value) }); saveDraft(); }));
@@ -211,20 +223,36 @@ function renderErrors() {
   $$('#eList textarea').forEach(t => { if (!t.value && !lk) { const e = ERRORS.find(x => x.id === t.dataset.fix); t.value = e.code; a[e.id] = Object.assign(a[e.id] || {}, { fix: e.code }); } });
 }
 
+function formSet() {
+  const a = state.answers.formative;
+  if (!locked('formative') && state.student) a._set = assignForm(state.student);
+  return a._set || [];
+}
+
 function renderFormative() {
   const a = state.answers.formative, lk = locked('formative'), d = detailOf('formative');
-  $('#fList').innerHTML = FORM.map((f, i) => {
-    const cls = lk ? (d[f.id] ? 'right' : 'wrong') : '';
-    let body = f.code ? codeBlock(f.code) : '';
-    if (f.type === 'mcq') {
-      body += `<div class="opts">${f.opts.map((o, j) => `<label><input type="radio" name="${f.id}" value="${j}" ${String(a[f.id]) === String(j) ? 'checked' : ''} ${lk ? 'disabled' : ''}><span>${L(o[0], o[1])}</span></label>`).join('')}</div>`;
+  if (!state.student) { $('#fList').innerHTML = `<div class="card"><p>${L('Тапсырмалар әр оқушыға жеке беріледі. Алдымен жоғарыдан аты-жөніңді таңда.', 'Задания у каждого ученика свои. Сначала выбери своё имя вверху.')}</p></div>`; return; }
+  const set = formSet();
+  $('#fList').innerHTML = set.map((id, i) => {
+    const t = POOL_ALL[id];
+    const cls = lk ? (d[id] ? 'right' : 'wrong') : '';
+    const mark = lk ? `<span class="mark ${d[id] ? 'ok' : 'no'}">${d[id] ? '✔ 1' : '✘ 0'}${t.type === 'code' ? ` <small>(${L('алдын ала', 'предварительно')})</small>` : ''}</span>` : '';
+    let body = formTaskBody(t);
+    if (t.type === 'code') {
+      body += `<textarea class="txt code" data-fc="${id}" spellcheck="false" rows="7" ${lk ? 'disabled' : ''}>${esc(a[id] != null ? a[id] : t.sig + '\n    ')}</textarea>`;
+      if (lk) body += checksHtml(a[id], t) + formKeyHtml(t);
     } else {
-      body += `<input class="txt short" data-f="${f.id}" value="${esc(a[f.id] || '')}" ${lk ? 'disabled' : ''} data-ph-kk="Жауап" data-ph-ru="Ответ" placeholder="${T('Жауап', 'Ответ')}">`;
+      body += optsHtml(id, t.opts, a[id], lk, KEYS.formative[id]);
+      if (lk && t.type === 'err') body += formKeyHtml(t);
     }
-    return `<div class="task ${cls}"><h4><span class="n">${i + 1}</span><span>${L(f.q[0], f.q[1])}</span>${lk ? `<span class="mark ${d[f.id] ? 'ok' : 'no'}">${d[f.id] ? '✔' : '✘'}</span>` : ''}</h4>${body}</div>`;
+    return `<div class="task ${cls}"><h4><span class="n">${i + 1}</span>${formTaskHead(t)}${mark}</h4>${body}</div>`;
   }).join('');
   $$('#fList input[type=radio]').forEach(r => r.addEventListener('change', () => { a[r.name] = Number(r.value); saveDraft(); }));
-  $$('#fList input[data-f]').forEach(t => t.addEventListener('input', () => { a[t.dataset.f] = t.value; saveDraft(); }));
+  $$('#fList textarea[data-fc]').forEach(t => {
+    t.addEventListener('input', () => { a[t.dataset.fc] = t.value; saveDraft(); });
+    t.addEventListener('keydown', ev => { if (ev.key === 'Tab') { ev.preventDefault(); const p = t.selectionStart; t.setRangeText('    ', p, t.selectionEnd, 'end'); a[t.dataset.fc] = t.value; saveDraft(); } });
+  });
+  if (!lk) saveDraft();
 }
 
 function renderReflection() {
@@ -261,7 +289,7 @@ function countMissing(section) {
   const a = state.answers[section];
   if (section === 'matching') return TERMS.filter(([id]) => !a[id]).length;
   if (section === 'errors') return ERRORS.filter(e => !a[e.id] || a[e.id].choice == null).length;
-  if (section === 'formative') return FORM.filter(f => a[f.id] == null || a[f.id] === '').length;
+  if (section === 'formative') return formSet().filter(id => { const t = POOL_ALL[id], v = a[id]; return v == null || v === '' || (t.type === 'code' && String(v).trim() === t.sig); }).length;
   if (section === 'reflection') return a.mood ? 0 : 1;
   return 0;
 }
@@ -274,7 +302,8 @@ function send(section) {
     const used = Object.values(state.answers.matching).filter(Boolean);
     if (new Set(used).size !== used.length && !confirm(T('Бір әріп бірнеше рет таңдалған. Сонда да тексеру керек пе?', 'Одна буква выбрана несколько раз. Всё равно проверить?'))) return;
   }
-  const r = grade(section, state.answers[section]);
+  if (section === 'formative') formSet();
+  const r = grade(section, state.answers[section], state.student);
   r.time = new Date().toISOString();
   r.sent = false;
   state.results[section] = r;
