@@ -328,7 +328,7 @@ async function pushLive() {
         await fetch(SERVER_URL, {
           method: 'POST', mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ app: 'rec9b', student: who, section: s, time: r.time, answers: state.answers[s] })
+          body: JSON.stringify({ app: 'rec9b', student: who, section: s, time: r.time, score: r.score, max: r.max, answers: state.answers[s] })
         });
         if (state.student !== who) return;
         r.sent = true;

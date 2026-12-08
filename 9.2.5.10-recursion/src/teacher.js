@@ -77,6 +77,18 @@ function liveStatus(on, kk, ru) {
   dot.innerHTML = on === true ? L('қосулы', 'подключено') : on === false ? L('қате', 'ошибка') : L('өшірулі', 'выключено');
   $('#liveMsg').innerHTML = kk ? L(kk, ru) : '';
 }
+// Мұғалім растаған қорытынды баллдарды Google Кестенің «Қорытынды» парағына жазу
+async function saveFinalToSheet() {
+  const url = localStorage.getItem('rec9b:liveUrl'), pin = sessionStorage.getItem('rec9b:livePin');
+  if (!url || !pin) { toast(T('Алдымен «Тікелей байланыс» жолына сілтеме мен PIN енгізіп, «Қосу» басыңыз.', 'Сначала введите ссылку и PIN в строке «Прямая связь» и нажмите «Подключить».')); return; }
+  try {
+    await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ app: 'rec9b', action: 'final', pin, rows: resultTable() }) });
+    toast(T('Жіберілді. Google Кестенің «Қорытынды» парағын ашып тексеріңіз.', 'Отправлено. Откройте лист «Итог» (Қорытынды) в Google Таблице.'));
+  } catch (e) {
+    toast(T('Жіберу мүмкін болмады: интернетті тексеріңіз.', 'Не удалось отправить: проверьте интернет.'));
+  }
+}
 async function pollLive() {
   const url = localStorage.getItem('rec9b:liveUrl'), pin = sessionStorage.getItem('rec9b:livePin');
   if (!url || !pin || tstate.liveBusy) return;
@@ -120,7 +132,7 @@ function saveFile(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 500);
 }
-function downloadCsv() {
+function resultTable() {
   const { students, results } = tstate.data;
   const names = students.slice(); Object.keys(results).forEach(n => { if (!names.includes(n)) names.push(n); });
   const head = ['№', T('Аты-жөні', 'Фамилия, имя'), T('Сәйкестендіру', 'Сопоставление') + ' /6', T('Қатені тап', 'Найди ошибку') + ' /5', T('ҚБ', 'ФО') + ' /10', T('Барлығы', 'Итого') + ' /21']
@@ -133,7 +145,10 @@ function downloadCsv() {
     return [i + 1, n, sc('matching'), sc('errors'), sc('formative'), tot]
       .concat(Array.from({ length: 10 }, (_, i) => r.formative && r.formative.set[i] ? (r.formative.detail[r.formative.set[i]] ? 1 : 0) : ''), [r.formative ? r.formative.set.map(poolLabel).join(', ') : ''], [moodTxt(ra.mood)], RTEXT.map(([id]) => ra[id] || ''));
   });
-  const csv = '\ufeff' + [head].concat(rows).map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  return [head].concat(rows);
+}
+function downloadCsv() {
+  const csv = '\ufeff' + resultTable().map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
   saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '9B_Recursion_results.csv');
 }
 
@@ -335,6 +350,7 @@ function initTeacher() {
     localStorage.setItem('rec9b:liveUrl', url); sessionStorage.setItem('rec9b:livePin', pin);
     pollLive();
   });
+  $('#liveSave').addEventListener('click', saveFinalToSheet);
   $('#liveOff').addEventListener('click', () => { sessionStorage.removeItem('rec9b:livePin'); tstate.live = {}; liveStatus(null); buildData(); renderTeacher(); });
   $('#livePin').addEventListener('keydown', e => { if (e.key === 'Enter') $('#liveBtn').click(); });
   setInterval(() => { if (!document.hidden) pollLive(); }, 10000);
