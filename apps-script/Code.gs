@@ -1,5 +1,5 @@
 /**
- * «Статистикалық функциялар» сабағының веб-ресурсы (1–7 кезең).
+ * «Статистикалық функциялар» сабағының веб-ресурсы (1–8 кезең).
  * Оқушы тілді, сыныпты және аты-жөнін таңдайды. Мұғалім кезеңді ашады,
  * оқушының экраны соған ілеседі. Мұғалім әр оқушының жауабын көреді.
  * 6-кезең жұппен орындалады: жауапты оператор жазады, штурман тапсырманы тек оқиды.
@@ -10,10 +10,10 @@
 const TEACHER_KEY = 'mugalim2026';
 // 1-кезеңнің дұрыс жауабы (жол нөмірі).
 const CORRECT = 3;
-const STAGES = 7;
+const STAGES = 8;
 const PAIR_STAGE = 6;
 // Сервер нұсқасы: мұғалім беті ескі Code.gs-ті осы арқылы таниды.
-const VERSION = 8;
+const VERSION = 9;
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -160,6 +160,11 @@ function clean_(stage, d) {
     if (!(n >= 0 && n <= 10) || Math.round(n) !== n) throw new Error('score');
     return { score: n };
   }
+  if (stage === 8) {
+    const k = (Array.isArray(d.k) ? d.k : []).slice(0, 3).map(function (x) { x = Number(x); return x === 0 || x === 1 || x === 2 ? x : null; });
+    while (k.length < 3) k.push(null);
+    return { k: k, why: str_(d.why, 300) };
+  }
   throw new Error('stage');
 }
 
@@ -189,7 +194,8 @@ function teacherState(key, cls) {
   const people = list.map(function (n, i) {
     const raw = all['a_' + cls + '_' + s + '_' + i];
     const r = raw ? JSON.parse(raw) : null;
-    return { name: n, d: r ? r.d : null, time: r ? r.t : '', present: present_(all, cls, i), logged: !!all['in_' + cls + '_' + i] };
+    const r7 = all['a_' + cls + '_7_' + i];
+    return { name: n, d: r ? r.d : null, time: r ? r.t : '', present: present_(all, cls, i), logged: !!all['in_' + cls + '_' + i], sc: r7 ? JSON.parse(r7).d.score : null };
   });
   const groups = pr ? pr.g.map(function (g, k) {
     const raw = all['a_' + cls + '_' + PAIR_STAGE + '_g' + gid_(g)], r = raw ? JSON.parse(raw) : null;
