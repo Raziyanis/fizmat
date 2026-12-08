@@ -1,0 +1,353 @@
+<!-- ===================== ОҚУШЫ БЕТІ ===================== -->
+<div id="studentApp">
+<nav class="tabs"><div class="tabs-inner" id="tabs">
+  <button data-tab="goals" class="on"><span class="kk">1. Тақырып және мақсат</span><span class="ru">1. Тема и цели</span></button>
+  <button data-tab="theory"><span class="kk">2. Түсіндіру</span><span class="ru">2. Объяснение</span></button>
+  <button data-tab="examples"><span class="kk">3. Мысалдар</span><span class="ru">3. Примеры</span></button>
+  <button data-tab="matching"><span class="kk">4. Сәйкестендіру</span><span class="ru">4. Сопоставление</span><span class="done" data-done="matching"></span></button>
+  <button data-tab="errors"><span class="kk">5. Қатені тап</span><span class="ru">5. Найди ошибку</span><span class="done" data-done="errors"></span></button>
+  <button data-tab="formative"><span class="kk">6. Қалыптастырушы бағалау</span><span class="ru">6. Формативное оценивание</span><span class="done" data-done="formative"></span></button>
+  <button data-tab="reflection"><span class="kk">7. Рефлексия</span><span class="ru">7. Рефлексия</span><span class="done" data-done="reflection"></span></button>
+  <button data-tab="export"><span class="kk">8. Мұғалімге жіберу</span><span class="ru">8. Отправить учителю</span></button>
+</div></nav>
+
+<main>
+<div class="banner hidden" id="pickBanner">
+  <span class="kk">Тапсырмаларды орындамас бұрын жоғарғы оң жақтағы тізімнен <b>өз аты-жөніңді</b> таңда.</span>
+  <span class="ru">Прежде чем выполнять задания, выбери <b>свою фамилию и имя</b> в списке вверху справа.</span>
+</div>
+
+<!-- ========== 1. ТАҚЫРЫП ЖӘНЕ МАҚСАТ ========== -->
+<section class="page on" id="p-goals">
+  <div class="card">
+    <span class="pill"><span class="kk">Жаңа тақырып</span><span class="ru">Новая тема</span></span>
+    <h2 style="margin-top:10px"><span class="kk">Рекурсия. Рекурсивті объектілер мен рекурсивті функциялар</span><span class="ru">Рекурсия. Рекурсивные объекты и рекурсивные функции</span></h2>
+    <p class="lead"><span class="kk">Үлкен есепті шешу үшін оны дәл сондай, бірақ кішірек есепке келтіруге бола ма? Бүгін осындай ойлау тәсілін — рекурсияны — үйренеміз және оны Python тілінде функция арқылы жазамыз.</span><span class="ru">Можно ли решить большую задачу, сведя её к точно такой же, но меньшей задаче? Сегодня изучим этот способ мышления — рекурсию — и запишем его на Python в виде функции.</span></p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0"><span class="kk">Оқу мақсаттары</span><span class="ru">Цели обучения</span></h3>
+      <div class="goal"><b class="code">9.2.5.10</b><div><span class="kk">Рекурсивті объект тұжырымдамасын түсіндіру; рекурсивті алгоритмдерге мысалдар келтіру.</span><span class="ru">Объяснять понятие рекурсивного объекта; приводить примеры рекурсивных алгоритмов.</span></div></div>
+      <div class="goal"><b class="code">9.2.5.11</b><div><span class="kk">Бағдарламалау тілінде есептерді шешу кезінде рекурсивті функцияларды қолдану тәсілдерін меңгеру.</span><span class="ru">Владеть способами применения рекурсивных функций при решении задач на языке программирования.</span></div></div>
+      <h3><span class="kk">Сабақ мақсаты</span><span class="ru">Цель урока</span></h3>
+      <ul class="clean">
+        <li><span class="kk"><b>Барлық оқушылар:</b> рекурсивті объектіні анықтап, өмірден және математикадан мысал келтіреді; рекурсивті функцияның базалық жағдайы мен рекурсивті қадамын кодтан табады.</span><span class="ru"><b>Все учащиеся:</b> дают определение рекурсивного объекта и приводят примеры из жизни и математики; находят в коде базовый случай и рекурсивный шаг.</span></li>
+        <li><span class="kk"><b>Оқушылардың көбі:</b> рекурсивті функцияның орындалу ретін қадамдап сипаттап, нәтижесін болжайды; кодтағы типтік қателерді түзетеді.</span><span class="ru"><b>Большинство учащихся:</b> пошагово описывают выполнение рекурсивной функции и предсказывают результат; исправляют типичные ошибки в коде.</span></li>
+        <li><span class="kk"><b>Кейбір оқушылар:</b> берілген есепке рекурсивті функцияны өздері құрастырады және рекурсия мен циклды салыстырады.</span><span class="ru"><b>Некоторые учащиеся:</b> самостоятельно составляют рекурсивную функцию для задачи и сравнивают рекурсию с циклом.</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0"><span class="kk">Күтілетін нәтижелер</span><span class="ru">Ожидаемые результаты</span></h3>
+      <p class="muted"><span class="kk">Сабақ соңында мен:</span><span class="ru">К концу урока я:</span></p>
+      <ol class="outcomes">
+        <li><span class="kk">рекурсивті объектінің анықтамасын айтып, кемінде үш мысал келтіремін;</span><span class="ru">формулирую определение рекурсивного объекта и привожу не менее трёх примеров;</span></li>
+        <li><span class="kk">рекурсивті алгоритмнің екі бөлігін — базалық жағдай мен рекурсивті қадамды — кодтан көрсетемін;</span><span class="ru">показываю в коде две части рекурсивного алгоритма — базовый случай и рекурсивный шаг;</span></li>
+        <li><span class="kk">рекурсивті функция шақыруларын стек арқылы қадамдап сипаттап, нәтижесін болжаймын;</span><span class="ru">пошагово описываю вызовы рекурсивной функции через стек и предсказываю результат;</span></li>
+        <li><span class="kk">рекурсивті кодтағы типтік қателерді тауып, түзетемін;</span><span class="ru">нахожу и исправляю типичные ошибки в рекурсивном коде;</span></li>
+        <li><span class="kk">Python тілінде қарапайым рекурсивті функция жазамын.</span><span class="ru">пишу простую рекурсивную функцию на Python.</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0"><span class="kk">Сабақтың жоспары</span><span class="ru">План урока</span></h3>
+    <table class="t">
+      <tr><th>#</th><th><span class="kk">Кезең</span><span class="ru">Этап</span></th><th><span class="kk">Не істейміз</span><span class="ru">Что делаем</span></th></tr>
+      <tr><td>2</td><td><span class="kk">Түсіндіру</span><span class="ru">Объяснение</span></td><td><span class="kk">Рекурсивті объект, рекурсивті алгоритм, шақырулар стегі</span><span class="ru">Рекурсивный объект, рекурсивный алгоритм, стек вызовов</span></td></tr>
+      <tr><td>3</td><td><span class="kk">Мысалдар</span><span class="ru">Примеры</span></td><td><span class="kk">7 дайын рекурсивті функция</span><span class="ru">7 готовых рекурсивных функций</span></td></tr>
+      <tr><td>4</td><td><span class="kk">Сәйкестендіру</span><span class="ru">Сопоставление</span></td><td><span class="kk">6 термин — 6 анықтама</span><span class="ru">6 терминов — 6 определений</span></td></tr>
+      <tr><td>5</td><td><span class="kk">Қатені тап</span><span class="ru">Найди ошибку</span></td><td><span class="kk">5 код, жеке жұмыс</span><span class="ru">5 кодов, индивидуальная работа</span></td></tr>
+      <tr><td>6</td><td><span class="kk">Қалыптастырушы бағалау</span><span class="ru">Формативное оценивание</span></td><td><span class="kk">10 тапсырма</span><span class="ru">10 заданий</span></td></tr>
+      <tr><td>7</td><td><span class="kk">Рефлексия</span><span class="ru">Рефлексия</span></td><td><span class="kk">Не үйрендім, не қиын болды</span><span class="ru">Чему научился, что было трудно</span></td></tr>
+      <tr><td>8</td><td><span class="kk">Мұғалімге жіберу</span><span class="ru">Отправить учителю</span></td><td><span class="kk">Нәтиже файлын жүктеп, мұғалімге жіберу</span><span class="ru">Скачать файл с результатом и отправить учителю</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ========== 2. ТҮСІНДІРУ ========== -->
+<section class="page" id="p-theory">
+  <div class="card">
+    <span class="pill">1</span>
+    <h2 style="margin-top:8px"><span class="kk">Матрешканы ашып көрейік</span><span class="ru">Откроем матрёшку</span></h2>
+    <p><span class="kk">Матрешканы ашсаң, ішінен дәл сондай, бірақ кішірек матрешка шығады. Оны ашсаң — тағы да кішірегі. Бұл процесс шексіз жалғаспайды: ең кішкентай матрешка ашылмайды, сонда тоқтаймыз.</span><span class="ru">Открыв матрёшку, находишь внутри точно такую же, только меньше. Откроешь её — внутри ещё меньше. Бесконечно это не продолжается: самая маленькая матрёшка не открывается, и на ней мы останавливаемся.</span></p>
+    <p><span class="kk">Осы қарапайым ойыншықта рекурсияның екі негізгі идеясы бар:</span><span class="ru">В этой простой игрушке заложены две главные идеи рекурсии:</span></p>
+    <ul class="clean">
+      <li><span class="tag step"><span class="kk">рекурсивті қадам</span><span class="ru">рекурсивный шаг</span></span><span class="kk">үлкен объектінің ішінде өзіне ұқсас кішірек объект бар;</span><span class="ru">внутри большого объекта находится похожий на него меньший объект;</span></li>
+      <li><span class="tag base"><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></span><span class="kk">ең кіші объект енді бөлінбейді — процесс сонда тоқтайды.</span><span class="ru">самый маленький объект уже не делится — на нём процесс заканчивается.</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="pill">2</span>
+    <h2 style="margin-top:8px"><span class="kk">Рекурсивті объект дегеніміз не?</span><span class="ru">Что такое рекурсивный объект?</span></h2>
+    <div class="key"><span class="kk"><b>Рекурсивті объект</b> — құрылымы немесе анықтамасы өзінің кішірек (қарапайым) нұсқасы арқылы берілетін объект. <b>Рекурсия</b> (лат. <i>recursio</i> — «қайта оралу») — объектіні немесе процесті өзі арқылы анықтау тәсілі.</span><span class="ru"><b>Рекурсивный объект</b> — объект, структура или определение которого задаётся через его же уменьшенную (более простую) версию. <b>Рекурсия</b> (лат. <i>recursio</i> — «возвращение») — способ определения объекта или процесса через самого себя.</span></div>
+    <div class="grid3" style="margin-top:14px">
+      <div class="obj"><div class="ico">🪆</div><h4><span class="kk">Матрешка</span><span class="ru">Матрёшка</span></h4><p><span class="kk">Матрешка = сыртқы қабық + ішіндегі матрешка. Ең кішісі — базалық жағдай.</span><span class="ru">Матрёшка = внешняя оболочка + матрёшка внутри. Самая маленькая — базовый случай.</span></p></div>
+      <div class="obj"><div class="ico">🪞</div><h4><span class="kk">Қарама-қарсы екі айна</span><span class="ru">Два зеркала напротив</span></h4><p><span class="kk">Айнадағы бейненің ішінде тағы бейне көрінеді (Дросте эффектісі). Бейне кішірейіп, көзге көрінбей қалғанда «тоқтайды».</span><span class="ru">Внутри отражения видно ещё одно отражение (эффект Дросте). Изображение уменьшается и «останавливается», когда становится неразличимым.</span></p></div>
+      <div class="obj"><div class="ico">📁</div><h4><span class="kk">Компьютердегі қалталар</span><span class="ru">Папки на компьютере</span></h4><p><span class="kk">Қалтаның ішінде файлдар мен басқа қалталар болады; олардың ішінде тағы қалталар. Бос қалта — базалық жағдай.</span><span class="ru">Папка содержит файлы и другие папки, а в них — снова папки. Пустая папка — базовый случай.</span></p></div>
+      <div class="obj"><div class="ico">🌳</div><h4><span class="kk">Ағаш</span><span class="ru">Дерево</span></h4><p><span class="kk">Ағаш = дің + бірнеше кішірек «ағаш» (бұтақтар). Бұтақтарсыз жапырақ — базалық жағдай.</span><span class="ru">Дерево = ствол + несколько меньших «деревьев» (ветвей). Лист без ветвей — базовый случай.</span></p></div>
+      <div class="obj"><div class="ico">🔢</div><h4><span class="kk">Натурал сандар</span><span class="ru">Натуральные числа</span></h4><p><span class="kk">1 — натурал сан. Егер <i>n</i> натурал сан болса, онда <i>n</i> + 1 де натурал сан.</span><span class="ru">1 — натуральное число. Если <i>n</i> — натуральное число, то <i>n</i> + 1 тоже натуральное.</span></p></div>
+      <div class="obj"><div class="ico">🔺</div><h4><span class="kk">Фракталдар</span><span class="ru">Фракталы</span></h4><p><span class="kk">Серпинский үшбұрышы үш кішірек Серпинский үшбұрышынан тұрады. Төменде өзің құрып көр.</span><span class="ru">Треугольник Серпинского состоит из трёх меньших треугольников Серпинского. Построй его ниже сам.</span></p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="pill">3</span>
+    <h2 style="margin-top:8px"><span class="kk">Фрактал: рекурсияны көзбен көру</span><span class="ru">Фрактал: рекурсия, которую видно</span></h2>
+    <div class="viz">
+      <div>
+        <canvas id="sierp" width="460" height="400"></canvas>
+        <div class="row" style="margin-top:10px">
+          <label for="depth"><span class="kk">Тереңдік:</span><span class="ru">Глубина:</span> <b id="depthVal">0</b></label>
+          <input type="range" id="depth" min="0" max="7" value="0" style="flex:1">
+        </div>
+      </div>
+      <div>
+        <p><span class="kk">Сурет мына ереже бойынша салынады:</span><span class="ru">Рисунок строится по правилу:</span></p>
+        <ul class="clean">
+          <li><span class="tag base"><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></span><span class="kk">тереңдік = 0 болса, жай ғана толық үшбұрыш салынады;</span><span class="ru">если глубина = 0, рисуется обычный закрашенный треугольник;</span></li>
+          <li><span class="tag step"><span class="kk">рекурсивті қадам</span><span class="ru">рекурсивный шаг</span></span><span class="kk">әйтпесе үшбұрыш үш бұрыштағы жарты өлшемді үшбұрышқа бөлінеді де, әрқайсысы <b>сол ереже бойынша</b>, бірақ тереңдігі 1-ге кем етіп салынады.</span><span class="ru">иначе треугольник делится на три угловых треугольника половинного размера, и каждый рисуется <b>по тому же правилу</b>, но с глубиной на 1 меньше.</span></li>
+        </ul>
+        <pre class="code">def sierpinski(x, y, size, depth):
+    if depth == 0:
+        draw_triangle(x, y, size)
+        return
+    half = size / 2
+    sierpinski(x, y, half, depth - 1)
+    sierpinski(x + half, y, half, depth - 1)
+    sierpinski(x + half / 2, y - half, half, depth - 1)</pre>
+        <p class="muted"><span class="kk">Тереңдікті 1-ге арттырған сайын үшбұрыштар саны 3 есе өседі: 1, 3, 9, 27, ... Жүгірткіні жылжытып тексер.</span><span class="ru">С каждым увеличением глубины на 1 число треугольников растёт в 3 раза: 1, 3, 9, 27, ... Проверь, двигая ползунок.</span> <b id="triCount"></b></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="pill">4</span>
+    <h2 style="margin-top:8px"><span class="kk">Математикадағы рекурсивті анықтама: факториал</span><span class="ru">Рекурсивное определение в математике: факториал</span></h2>
+    <p><span class="kk"><i>n</i>! (n факториал) — 1-ден <i>n</i>-ге дейінгі натурал сандардың көбейтіндісі: 4! = 1 · 2 · 3 · 4 = 24. Сол анықтаманы рекурсивті түрде былай жазуға болады:</span><span class="ru"><i>n</i>! (n факториал) — произведение натуральных чисел от 1 до <i>n</i>: 4! = 1 · 2 · 3 · 4 = 24. Это же определение можно записать рекурсивно:</span></p>
+    <div class="formula"><table>
+      <tr><td rowspan="2" style="font-size:1.6rem">n! =</td><td>1,</td><td><span class="kk">егер n = 0 немесе n = 1</span><span class="ru">если n = 0 или n = 1</span></td><td><span class="tag base"><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></span></td></tr>
+      <tr><td>n · (n − 1)!,</td><td><span class="kk">егер n &gt; 1</span><span class="ru">если n &gt; 1</span></td><td><span class="tag step"><span class="kk">рекурсивті қадам</span><span class="ru">рекурсивный шаг</span></span></td></tr>
+    </table></div>
+    <p style="margin-top:12px"><span class="kk">4! есептеу үшін 3! білу жеткілікті, 3! үшін — 2!, ал 1! = 1 екені бізге бірден белгілі. Есеп әр қадамда кішірейіп, базалық жағдайға жетеді:</span><span class="ru">Чтобы найти 4!, достаточно знать 3!, для 3! — 2!, а то, что 1! = 1, известно сразу. Задача на каждом шаге уменьшается и доходит до базового случая:</span></p>
+    <div class="out">4! = 4 · 3! = 4 · 3 · 2! = 4 · 3 · 2 · 1! = 4 · 3 · 2 · 1 = 24</div>
+  </div>
+
+  <div class="card">
+    <span class="pill">5</span>
+    <h2 style="margin-top:8px"><span class="kk">Рекурсивті алгоритм және рекурсивті функция</span><span class="ru">Рекурсивный алгоритм и рекурсивная функция</span></h2>
+    <div class="key"><span class="kk"><b>Рекурсивті алгоритм</b> — есепті өзімен бірдей, бірақ кішірек бір немесе бірнеше есепке келтіріп шешетін алгоритм. <b>Рекурсивті функция</b> — өз денесінде өзін-өзі шақыратын функция.</span><span class="ru"><b>Рекурсивный алгоритм</b> — алгоритм, решающий задачу сведением её к одной или нескольким таким же, но меньшим задачам. <b>Рекурсивная функция</b> — функция, которая вызывает саму себя в своём теле.</span></div>
+    <div class="grid2">
+      <div>
+        <h4><span class="kk">Кез келген рекурсивті функцияның екі бөлігі бар</span><span class="ru">У любой рекурсивной функции две части</span></h4>
+        <p><span class="tag base"><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></span><span class="kk">функция өзін шақырмай, жауапты бірден қайтаратын шарт. Ол рекурсияны тоқтатады.</span><span class="ru">условие, при котором функция сразу возвращает ответ, не вызывая себя. Оно останавливает рекурсию.</span></p>
+        <p><span class="tag step"><span class="kk">рекурсивті қадам</span><span class="ru">рекурсивный шаг</span></span><span class="kk">функция өзін <b>кішірейтілген</b> аргументпен шақырып, алынған нәтижені өз жауабын құруға пайдаланады.</span><span class="ru">функция вызывает себя с <b>уменьшенным</b> аргументом и использует полученный результат для построения своего ответа.</span></p>
+      </div>
+      <div>
+        <h4><span class="kk">Жалпы үлгі (Python)</span><span class="ru">Общий шаблон (Python)</span></h4>
+        <pre class="code">def f(n):
+    if n == 1:                # базалық жағдай / базовый случай
+        return 1
+    return n * f(n - 1)       # рекурсивті қадам / рекурсивный шаг</pre>
+      </div>
+    </div>
+    <h4 style="margin-top:14px"><span class="kk">Дұрыс рекурсияның үш ережесі</span><span class="ru">Три правила правильной рекурсии</span></h4>
+    <ol>
+      <li><span class="kk">Кемінде бір <b>базалық жағдай</b> болуы керек.</span><span class="ru">Должен быть хотя бы один <b>базовый случай</b>.</span></li>
+      <li><span class="kk">Әр рекурсивті шақыруда аргумент базалық жағдайға <b>жақындауы</b> керек (мысалы, <code>n - 1</code>) және оған міндетті түрде <b>жетуі</b> керек.</span><span class="ru">При каждом рекурсивном вызове аргумент должен <b>приближаться</b> к базовому случаю (например, <code>n - 1</code>) и обязательно его <b>достигать</b>.</span></li>
+      <li><span class="kk">Рекурсивті шақырудың нәтижесін <b>пайдалану</b> керек: көбіне <code>return</code> арқылы қайтарылады.</span><span class="ru">Результат рекурсивного вызова нужно <b>использовать</b>: обычно его возвращают через <code>return</code>.</span></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <span class="pill">6</span>
+    <h2 style="margin-top:8px"><span class="kk">Рекурсивті функция қалай орындалады? Шақырулар стегі</span><span class="ru">Как выполняется рекурсивная функция? Стек вызовов</span></h2>
+    <p><span class="kk">Функция өзін шақырғанда, ағымдағы шақыру <b>аяқталмай күтіп тұрады</b>. Python әрбір күтіп тұрған шақыруды (оның <i>n</i> мәнімен бірге) <b>шақырулар стегіне</b> жазады. Стек — табақтар үйіндісі сияқты: соңғы қойылған табақ бірінші алынады.</span><span class="ru">Когда функция вызывает себя, текущий вызов <b>не завершается, а ждёт</b>. Python записывает каждый ожидающий вызов (вместе с его значением <i>n</i>) в <b>стек вызовов</b>. Стек похож на стопку тарелок: последняя положенная тарелка снимается первой.</span></p>
+    <p><span class="kk">Орындалу екі кезеңнен тұрады: <b>① тереңдікке түсу</b> — шақырулар стекке жиналады; <b>② кері қайту</b> — базалық жағдайдан бастап нәтижелер жоғары қарай қайтарылып, шақырулар стектен алынады.</span><span class="ru">Выполнение проходит в два этапа: <b>① спуск</b> — вызовы накапливаются в стеке; <b>② возврат</b> — начиная с базового случая, результаты передаются вверх, и вызовы снимаются со стека.</span></p>
+    <div class="viz">
+      <div>
+        <pre class="code numbered" id="factCode">def factorial(n):
+    if n == 1:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(4))</pre>
+        <div class="row">
+          <label><span class="kk">n =</span><span class="ru">n =</span>
+            <select id="vizN" class="txt" style="width:70px;display:inline-block"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+          </label>
+          <button class="btn ghost" id="vizReset"><span class="kk">Басынан</span><span class="ru">Сначала</span></button>
+          <button class="btn ghost" id="vizBack">◀</button>
+          <button class="btn" id="vizNext"><span class="kk">Келесі қадам ▶</span><span class="ru">Следующий шаг ▶</span></button>
+        </div>
+        <div class="vizmsg" id="vizMsg"></div>
+      </div>
+      <div>
+        <div class="muted" style="font-size:.88rem;margin-bottom:4px"><span class="kk">Шақырулар стегі (жоғарғысы — қазір орындалып жатқаны)</span><span class="ru">Стек вызовов (верхний — выполняется сейчас)</span></div>
+        <div class="stack" id="vizStack"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="pill">7</span>
+    <h2 style="margin-top:8px"><span class="kk"><code>print</code> шақырудан бұрын ба, кейін бе? Реттің маңызы</span><span class="ru"><code>print</code> до вызова или после? Важность порядка</span></h2>
+    <p><span class="kk">Екі функцияның айырмашылығы — тек бір жолдың орнында. Бірақ нәтижелері қарама-қарсы.</span><span class="ru">Две функции отличаются только положением одной строки. Но результаты противоположны.</span></p>
+    <div class="grid2">
+      <div>
+        <h4><span class="kk">A: алдымен шығару, сосын шақыру</span><span class="ru">A: сначала вывод, потом вызов</span></h4>
+        <pre class="code">def down(n):
+    if n == 0:
+        return
+    print(n)
+    down(n - 1)
+
+down(3)</pre>
+        <div class="out">3
+2
+1</div>
+        <p class="muted"><span class="kk">Сандар <b>тереңдікке түсу</b> кезінде шығады.</span><span class="ru">Числа выводятся во время <b>спуска</b>.</span></p>
+      </div>
+      <div>
+        <h4><span class="kk">B: алдымен шақыру, сосын шығару</span><span class="ru">B: сначала вызов, потом вывод</span></h4>
+        <pre class="code">def up(n):
+    if n == 0:
+        return
+    up(n - 1)
+    print(n)
+
+up(3)</pre>
+        <div class="out">1
+2
+3</div>
+        <p class="muted"><span class="kk">Әр <code>print</code> өз шақыруы аяқталғанда, яғни <b>кері қайту</b> кезінде орындалады.</span><span class="ru">Каждый <code>print</code> выполняется, когда завершается вложенный вызов, то есть во время <b>возврата</b>.</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="pill">8</span>
+    <h2 style="margin-top:8px"><span class="kk">Базалық жағдай болмаса не болады?</span><span class="ru">Что будет без базового случая?</span></h2>
+    <pre class="code">def forever(n):
+    print(n)
+    forever(n + 1)
+
+forever(1)</pre>
+    <div class="out">1
+2
+...
+RecursionError: maximum recursion depth exceeded</div>
+    <p><span class="kk">Функция тоқтамайды, ал стекке шақырулар жинала береді. Python стектің шексіз өсуіне жол бермейді: <b>рекурсия тереңдігінің шегі</b> әдепкі бойынша шамамен 1000 шақыру (<code>sys.getrecursionlimit()</code> арқылы тексеруге болады). Шектен асқанда <code>RecursionError</code> қатесі шығады.</span><span class="ru">Функция не останавливается, а вызовы накапливаются в стеке. Python не даёт стеку расти бесконечно: <b>предел глубины рекурсии</b> по умолчанию — около 1000 вызовов (проверить можно через <code>sys.getrecursionlimit()</code>). При его превышении возникает ошибка <code>RecursionError</code>.</span></p>
+    <div class="note"><span class="kk"><b>Типтік қателер:</b> базалық жағдай жоқ; аргумент кішіреймейді (<code>f(n)</code> орнына <code>f(n - 1)</code> болуы керек); аргумент базалық жағдайдың «жанынан өтіп кетеді» (мысалы, <code>n - 2</code> тақ саннан 0-ге жетпейді); рекурсивті шақырудың алдында <code>return</code> ұмытылған.</span><span class="ru"><b>Типичные ошибки:</b> нет базового случая; аргумент не уменьшается (нужно <code>f(n - 1)</code> вместо <code>f(n)</code>); аргумент «перескакивает» базовый случай (например, <code>n - 2</code> от нечётного числа не попадает в 0); забыт <code>return</code> перед рекурсивным вызовом.</span></div>
+  </div>
+
+  <div class="card">
+    <span class="pill">9</span>
+    <h2 style="margin-top:8px"><span class="kk">Рекурсия мен цикл</span><span class="ru">Рекурсия и цикл</span></h2>
+    <p><span class="kk">Факториалды цикл арқылы да есептеуге болады. Екі шешімді салыстырайық:</span><span class="ru">Факториал можно вычислить и циклом. Сравним два решения:</span></p>
+    <div class="grid2">
+      <pre class="code">def factorial_rec(n):
+    if n == 1:
+        return 1
+    return n * factorial_rec(n - 1)</pre>
+      <pre class="code">def factorial_loop(n):
+    result = 1
+    for i in range(2, n + 1):
+        result = result * i
+    return result</pre>
+    </div>
+    <table class="t" style="margin-top:10px">
+      <tr><th></th><th><span class="kk">Рекурсия</span><span class="ru">Рекурсия</span></th><th><span class="kk">Цикл (итерация)</span><span class="ru">Цикл (итерация)</span></th></tr>
+      <tr><td><span class="kk">Идея</span><span class="ru">Идея</span></td><td><span class="kk">есепті өзінің кішірек нұсқасына келтіру</span><span class="ru">сведение задачи к её меньшей версии</span></td><td><span class="kk">бір әрекетті шарт орындалғанша қайталау</span><span class="ru">повторение действия, пока выполняется условие</span></td></tr>
+      <tr><td><span class="kk">Тоқтау</span><span class="ru">Остановка</span></td><td><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></td><td><span class="kk">цикл шарты</span><span class="ru">условие цикла</span></td></tr>
+      <tr><td><span class="kk">Жад</span><span class="ru">Память</span></td><td><span class="kk">әр шақыру стекте орын алады; тереңдік шектеулі</span><span class="ru">каждый вызов занимает место в стеке; глубина ограничена</span></td><td><span class="kk">қосымша жад аз қажет</span><span class="ru">дополнительной памяти нужно мало</span></td></tr>
+      <tr><td><span class="kk">Қашан ыңғайлы</span><span class="ru">Когда удобна</span></td><td><span class="kk">есептің өзі рекурсивті болғанда: ағаштар, қалталар, фракталдар, «бөліп ал да жең» алгоритмдері</span><span class="ru">когда задача сама рекурсивна: деревья, папки, фракталы, алгоритмы «разделяй и властвуй»</span></td><td><span class="kk">қарапайым қайталауларда, үлкен деректерде</span><span class="ru">для простых повторений и больших объёмов данных</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <span class="pill">10</span>
+    <h2 style="margin-top:8px"><span class="kk">Рекурсивті функцияны жазудың 4 сұрағы</span><span class="ru">4 вопроса для написания рекурсивной функции</span></h2>
+    <ol class="outcomes">
+      <li><span class="kk"><b>Ең қарапайым жағдай қандай?</b> Жауабы бірден белгілі мән (n = 0, n = 1, бос жол, бір таңбалы сан). Бұл — базалық жағдай.</span><span class="ru"><b>Какой случай самый простой?</b> Значение, ответ для которого известен сразу (n = 0, n = 1, пустая строка, однозначное число). Это базовый случай.</span></li>
+      <li><span class="kk"><b>Есепті қалай кішірейтемін?</b> n → n − 1, n → n // 10, жол → жолдың бір таңбасыз бөлігі.</span><span class="ru"><b>Как уменьшить задачу?</b> n → n − 1, n → n // 10, строка → строка без одного символа.</span></li>
+      <li><span class="kk"><b>Кішірек есептің жауабы дайын деп есептесем, үлкен есептің жауабын қалай құрамын?</b> Мысалы, n! = n · (n − 1)!.</span><span class="ru"><b>Если ответ для меньшей задачи готов, как получить ответ для большой?</b> Например, n! = n · (n − 1)!.</span></li>
+      <li><span class="kk"><b>Аргумент базалық жағдайға міндетті түрде жете ме?</b> Бірнеше мәнмен қолмен тексер.</span><span class="ru"><b>Обязательно ли аргумент дойдёт до базового случая?</b> Проверь вручную на нескольких значениях.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ========== 3. МЫСАЛДАР ========== -->
+<section class="page" id="p-examples">
+  <div class="card">
+    <h2><span class="kk">Рекурсивті алгоритмдерге мысалдар</span><span class="ru">Примеры рекурсивных алгоритмов</span></h2>
+    <p class="muted"><span class="kk">Әр мысалда базалық жағдай мен рекурсивті қадамды тауып, нәтижені кодты іске қоспай болжап көр. Содан кейін жауаппен салыстыр.</span><span class="ru">В каждом примере найди базовый случай и рекурсивный шаг и попробуй предсказать результат, не запуская код. Затем сравни с ответом.</span></p>
+  </div>
+  <div id="exList"></div>
+</section>
+
+<!-- ========== 4. СӘЙКЕСТЕНДІРУ ========== -->
+<section class="page" id="p-matching">
+  <div class="card">
+    <h2><span class="kk">Сәйкестендіру</span><span class="ru">Сопоставление</span></h2>
+    <p><span class="kk">Әр терминге сәйкес анықтаманың әрпін таңда. Әр әріп бір рет қолданылады. Барлығы 6 балл.</span><span class="ru">Для каждого термина выбери букву подходящего определения. Каждая буква используется один раз. Всего 6 баллов.</span></p>
+  </div>
+  <div class="match-grid">
+    <div class="card"><h3 style="margin-top:0"><span class="kk">Терминдер</span><span class="ru">Термины</span></h3><div id="mTerms"></div></div>
+    <div class="card"><h3 style="margin-top:0"><span class="kk">Анықтамалар</span><span class="ru">Определения</span></h3><div id="mDefs"></div></div>
+  </div>
+  <div class="submitbar" data-section="matching"></div>
+</section>
+
+<!-- ========== 5. ҚАТЕНІ ТАП ========== -->
+<section class="page" id="p-errors">
+  <div class="card">
+    <h2><span class="kk">Кодтағы қатені тап (жеке жұмыс)</span><span class="ru">Найди ошибку в коде (индивидуальная работа)</span></h2>
+    <p><span class="kk">Әр кодта бір қате бар. (1) Қатенің себебін таңда — 1 балл. (2) Төменгі өрісте кодты түзет — оны мұғалім тексереді.</span><span class="ru">В каждом коде одна ошибка. (1) Выбери причину ошибки — 1 балл. (2) В поле ниже исправь код — его проверит учитель.</span></p>
+  </div>
+  <div id="eList"></div>
+  <div class="submitbar" data-section="errors"></div>
+</section>
+
+<!-- ========== 6. ҚАЛЫПТАСТЫРУШЫ БАҒАЛАУ ========== -->
+<section class="page" id="p-formative">
+  <div class="card">
+    <h2><span class="kk">Қалыптастырушы бағалау: 10 тапсырма</span><span class="ru">Формативное оценивание: 10 заданий</span></h2>
+    <p><span class="kk">Әр тапсырма — 1 балл. Нәтижені шығару керек тапсырмаларда программа экранға не шығаратынын дәл жаз (бірнеше сан болса, бос орын арқылы).</span><span class="ru">Каждое задание — 1 балл. В заданиях на вывод запиши точно, что программа выведет на экран (если чисел несколько — через пробел).</span></p>
+    <table class="t" style="margin-top:6px">
+      <tr><th><span class="kk">Бағалау критерийі</span><span class="ru">Критерий оценивания</span></th><th><span class="kk">Тапсырмалар</span><span class="ru">Задания</span></th></tr>
+      <tr><td><span class="kk">Рекурсивті объект пен рекурсивті функция ұғымдарын түсіндіреді</span><span class="ru">Объясняет понятия рекурсивного объекта и рекурсивной функции</span></td><td>1, 2, 3</td></tr>
+      <tr><td><span class="kk">Рекурсивті функцияның орындалу нәтижесін анықтайды</span><span class="ru">Определяет результат выполнения рекурсивной функции</span></td><td>4, 5, 6, 7, 9, 10</td></tr>
+      <tr><td><span class="kk">Рекурсивті шақырулар санын анықтайды</span><span class="ru">Определяет количество рекурсивных вызовов</span></td><td>8</td></tr>
+    </table>
+  </div>
+  <div id="fList"></div>
+  <div class="submitbar" data-section="formative"></div>
+</section>
+
+<!-- ========== 7. РЕФЛЕКСИЯ ========== -->
+<section class="page" id="p-reflection">
+  <div class="card">
+    <h2><span class="kk">Рефлексия</span><span class="ru">Рефлексия</span></h2>
+    <p class="muted"><span class="kk">Мұнда дұрыс не бұрыс жауап жоқ. Шынайы жаз: бұл мұғалімге келесі сабақты жоспарлауға көмектеседі.</span><span class="ru">Здесь нет правильных и неправильных ответов. Пиши честно: это поможет учителю спланировать следующий урок.</span></p>
+    <h3><span class="kk">Тақырыпты қаншалықты түсіндім?</span><span class="ru">Насколько я понял тему?</span></h3>
+    <div class="moods" id="moods"></div>
+    <h3><span class="kk">Мен мұны істей аламын</span><span class="ru">Я умею это делать</span></h3>
+    <div class="checks" id="cans"></div>
+    <h3><span class="kk">Сөйлемді аяқта</span><span class="ru">Закончи предложение</span></h3>
+    <div id="rText"></div>
+  </div>
+  <div class="submitbar" data-section="reflection"></div>
+</section>
+
+<!-- ========== 8. МҰҒАЛІМГЕ ЖІБЕРУ ========== -->
+<section class="page" id="p-export">
+  <div class="card">
+    <h2><span class="kk">Нәтижені мұғалімге жіберу</span><span class="ru">Отправить результат учителю</span></h2>
+    <div id="exportBox"></div>
+  </div>
+</section>
+</main>
+</div>
+

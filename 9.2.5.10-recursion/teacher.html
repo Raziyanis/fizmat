@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рекурсия — 9B · Мұғалім</title>
+<style>
+  :root {
+    --ink: #1c2230; --muted: #5d6576; --line: #e3dfd6; --bg: #f7f5f0; --card: #ffffff;
+    --accent: #2c5b8c; --accent-soft: #e6eef7; --warm: #c8702a; --warm-soft: #fbefe3;
+    --ok: #2d7a4c; --ok-soft: #e4f3ea; --bad: #b13e2d; --bad-soft: #f9e6e2;
+    --code-bg: #1e2430; --code-ink: #e6e9ef;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  body[data-lang="kk"] .ru, body[data-lang="ru"] .kk { display: none !important; }
+  h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 .5em; }
+  h2 { font-size: 1.55rem; }
+  h3 { font-size: 1.2rem; margin-top: 1.6em; }
+  p { margin: 0 0 .9em; }
+  a { color: var(--accent); }
+  code { font-family: Consolas, "JetBrains Mono", Menlo, monospace; background: #eceae4; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+
+  header.top { position: sticky; top: 0; z-index: 20; background: var(--ink); color: #fff; }
+  .top-inner { max-width: 1080px; margin: 0 auto; padding: 10px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: .2px; }
+  .brand small { font-weight: 400; opacity: .7; margin-left: 6px; }
+  .spacer { flex: 1; }
+  .langs { display: inline-flex; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; overflow: hidden; }
+  .langs button { background: transparent; color: #fff; border: 0; padding: 5px 12px; cursor: pointer; font: inherit; font-size: .85rem; }
+  .langs button.on { background: #fff; color: var(--ink); font-weight: 600; }
+  .who { display: flex; gap: 8px; align-items: center; font-size: .9rem; }
+  .who select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 0; max-width: 240px; }
+
+  nav.tabs { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 52px; z-index: 15; }
+  .tabs-inner { max-width: 1080px; margin: 0 auto; display: flex; overflow-x: auto; padding: 0 10px; }
+  .tabs button { flex: 0 0 auto; background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 12px 9px; font: inherit; font-size: .93rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .tabs button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .tabs button .done { color: var(--ok); margin-left: 4px; }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 22px 18px 80px; }
+  section.page { display: none; }
+  section.page.on { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px; }
+  .lead { font-size: 1.08rem; color: #2d3445; }
+  .muted { color: var(--muted); }
+  .pill { display: inline-block; font-size: .78rem; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; letter-spacing: .3px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .note { border-left: 4px solid var(--warm); background: var(--warm-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 12px 0; }
+  .key { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 12px 0; }
+  .banner { background: var(--warm-soft); border: 1px solid #efcfae; color: #7a4313; padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; font-size: .93rem; }
+  ul.clean { padding-left: 1.2em; margin: 0 0 .8em; }
+  ul.clean li { margin-bottom: .35em; }
+  table.t { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  table.t th, table.t td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  table.t th { background: #f1efe9; }
+
+  .goal { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+  .goal b.code { flex: 0 0 auto; font-family: Consolas, monospace; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 6px; font-size: .85rem; margin-top: 3px; }
+  ol.outcomes { counter-reset: o; list-style: none; padding: 0; margin: 0; }
+  ol.outcomes li { counter-increment: o; position: relative; padding: 8px 0 8px 40px; border-bottom: 1px dashed var(--line); }
+  ol.outcomes li:last-child { border-bottom: 0; }
+  ol.outcomes li::before { content: counter(o); position: absolute; left: 0; top: 7px; width: 26px; height: 26px; border-radius: 50%; background: var(--warm); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .85rem; }
+
+  pre.code { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 14.5px/1.55 Consolas, "JetBrains Mono", Menlo, monospace; margin: 10px 0; tab-size: 4; }
+  pre.code .ln { display: inline-block; width: 1.8em; color: #6c7588; user-select: none; text-align: right; margin-right: 14px; }
+  .tk-kw { color: #c792ea; } .tk-fn { color: #82aaff; } .tk-num { color: #f78c6c; } .tk-str { color: #c3e88d; } .tk-com { color: #7f8aa0; font-style: italic; } .tk-bi { color: #ffcb6b; }
+  .out { background: #f0eee8; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-family: Consolas, monospace; font-size: .92rem; white-space: pre; margin: 6px 0 10px; overflow-x: auto; }
+  .out::before { content: "▶ "; color: var(--muted); }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 6px; margin-right: 6px; }
+  .tag.base { background: var(--ok-soft); color: var(--ok); }
+  .tag.step { background: var(--warm-soft); color: var(--warm); }
+
+  .obj { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .obj .ico { font-size: 1.7rem; line-height: 1; margin-bottom: 6px; }
+  .obj h4 { margin-bottom: .3em; }
+  .obj p { font-size: .94rem; margin: 0; color: #3a4152; }
+
+  .formula { font-family: "Cambria Math", Georgia, serif; font-size: 1.15rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: inline-block; }
+  .formula td { padding: 2px 8px; }
+
+  .viz { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 720px) { .viz { grid-template-columns: 1fr; } }
+  .stack { min-height: 260px; display: flex; flex-direction: column-reverse; gap: 6px; padding: 10px; border: 2px dashed #c9c4b8; border-radius: 10px; background: #fbfaf7; }
+  .frame { background: var(--accent-soft); border: 1px solid #b8cde3; border-radius: 8px; padding: 7px 10px; font-family: Consolas, monospace; font-size: .9rem; animation: pop .25s ease; }
+  .frame.top { background: #fff3c4; border-color: #e5c96b; }
+  .frame.base { background: var(--ok-soft); border-color: #9fd0b2; }
+  @keyframes pop { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .vizmsg { min-height: 3.2em; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; }
+  .btn { font: inherit; font-size: .93rem; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 7px 16px; border-radius: 8px; cursor: pointer; }
+  .btn.ghost { background: #fff; color: var(--accent); }
+  .btn.warm { background: var(--warm); border-color: var(--warm); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  canvas#sierp { width: 100%; max-width: 420px; aspect-ratio: 1.15; background: #fff; border: 1px solid var(--line); border-radius: 10px; display: block; }
+
+  .task { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
+  .task.right { border-color: #9fd0b2; background: #f6fbf8; }
+  .task.wrong { border-color: #e7b2a8; background: #fdf7f5; }
+  .task h4 { display: flex; gap: 10px; align-items: baseline; }
+  .task h4 .n { flex: 0 0 auto; background: var(--ink); color: #fff; border-radius: 6px; font-size: .8rem; padding: 1px 8px; }
+  .opts label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; cursor: pointer; background: #fff; }
+  .opts label:hover { border-color: var(--accent); }
+  .opts input { margin-top: 5px; }
+  input.txt, textarea.txt, select.txt { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid #cdc8bc; border-radius: 8px; background: #fff; }
+  textarea.txt { min-height: 90px; font-family: Consolas, monospace; font-size: .92rem; }
+  textarea.prose { font-family: inherit; min-height: 70px; }
+  input.short { max-width: 220px; font-family: Consolas, monospace; }
+  .mark { font-weight: 700; margin-left: auto; }
+  .mark.ok { color: var(--ok); } .mark.no { color: var(--bad); }
+  .submitbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; position: sticky; bottom: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+  .result { font-weight: 700; }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 720px) { .match-grid { grid-template-columns: 1fr; } }
+  .mrow { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+  .mrow b { flex: 1; }
+  .mrow select { width: 76px; }
+  .mrow.right { border-color: #9fd0b2; background: var(--ok-soft); }
+  .mrow.wrong { border-color: #e7b2a8; background: var(--bad-soft); }
+  .def { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: #fff; display: flex; gap: 10px; }
+  .def .L { flex: 0 0 auto; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; background: var(--warm); color: #fff; font-weight: 700; }
+  .moods { display: flex; gap: 10px; flex-wrap: wrap; }
+  .moods label { flex: 1 1 180px; border: 2px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; background: #fff; }
+  .moods label .e { font-size: 2rem; display: block; }
+  .moods input { display: none; }
+  .moods input:checked + span { color: var(--accent); }
+  .moods label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .checks label { display: flex; gap: 10px; padding: 6px 0; cursor: pointer; }
+
+  /* Мұғалім беті */
+  .tw { overflow-x: auto; }
+  table.res { width: 100%; border-collapse: collapse; font-size: .93rem; background: #fff; }
+  table.res th, table.res td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; white-space: nowrap; }
+  table.res th { background: #f1efe9; position: sticky; top: 0; }
+  table.res tr.st { cursor: pointer; }
+  table.res tr.st:hover { background: #faf8f3; }
+  table.res tr.open { background: var(--accent-soft); }
+  .sc { display: inline-block; min-width: 54px; text-align: center; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+  .sc.none { color: #aaa; background: #f3f2ee; font-weight: 400; }
+  .sc.hi { background: var(--ok-soft); color: var(--ok); }
+  .sc.mid { background: #fff3c4; color: #8a6500; }
+  .sc.lo { background: var(--bad-soft); color: var(--bad); }
+  td.detail { white-space: normal !important; background: #fcfbf8; }
+  .dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; padding: 6px 0; }
+  .dgrid h4 { margin: 0 0 6px; }
+  .ans { font-size: .9rem; padding: 4px 0; border-bottom: 1px dotted var(--line); }
+  .ans .y { color: var(--ok); font-weight: 700; } .ans .x { color: var(--bad); font-weight: 700; }
+  .ans pre { margin: 4px 0 0; white-space: pre-wrap; font: 13px/1.45 Consolas, monospace; background: #f1efe9; padding: 6px 8px; border-radius: 6px; }
+  .stats .bar { display: grid; grid-template-columns: 52px 1fr 70px; gap: 8px; align-items: center; margin: 5px 0; font-size: .9rem; }
+  .stats .track { height: 14px; background: #eeebe4; border-radius: 7px; overflow: hidden; }
+  .stats .fill { height: 100%; background: var(--accent); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .kpi .v { font-size: 1.6rem; font-weight: 700; }
+  .kpi .l { font-size: .85rem; color: var(--muted); }
+  .stage { display: grid; grid-template-columns: 74px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .stage:last-child { border-bottom: 0; }
+  .stage .min { font-weight: 700; color: var(--warm); font-size: .95rem; }
+  .stage .min small { display: block; color: var(--muted); font-weight: 400; }
+  .timer { font: 700 1.6rem/1 Consolas, monospace; }
+  footer.foot { text-align: center; color: var(--muted); font-size: .82rem; padding: 20px; }
+  .hidden { display: none !important; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; z-index: 50; font-size: .93rem; }
+  .drop { border: 2px dashed #b9c7d8; border-radius: 12px; padding: 22px; text-align: center; background: #fbfcfe; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  @media (max-width: 720px) {
+    header.top { position: static; }
+    nav.tabs { top: 0; }
+    .top-inner { gap: 8px 12px; }
+  }
+</style>
+</head>
+<body data-lang="kk">
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">Рекурсия <small>9B · <span class="kk">Информатика және ЖИ</span><span class="ru">Информатика и ИИ</span></small></div>
+    <span class="pill" style="background:#fff3c4;color:#7a5600"><span class="kk">Мұғалім</span><span class="ru">Учитель</span></span>
+    <div class="spacer"></div>
+    <div class="langs" role="group" aria-label="Тіл / Язык">
+      <button data-lang="kk" class="on">ҚАЗ</button>
+      <button data-lang="ru">РУС</button>
+    </div>
+  </div>
+</header>
+
+
+<!-- ===================== МҰҒАЛІМ БЕТІ ===================== -->
+<div id="teacherApp">
+<nav class="tabs"><div class="tabs-inner" id="ttabs">
+  <button data-ttab="results" class="on"><span class="kk">Оқушылардың жауаптары</span><span class="ru">Ответы учеников</span></button>
+  <button data-ttab="flow"><span class="kk">Сабақ барысы (80 мин)</span><span class="ru">Ход урока (80 мин)</span></button>
+  <button data-ttab="keys"><span class="kk">Жауап кілттері</span><span class="ru">Ключи ответов</span></button>
+</div></nav>
+<main>
+  <section class="page on" id="t-results">
+    <div class="card">
+      <h2 style="margin-top:0"><span class="kk">Оқушылардың нәтижелерін жүктеу</span><span class="ru">Загрузка результатов учеников</span></h2>
+      <div id="drop" class="drop">
+        <b><span class="kk">Оқушылардан келген .json файлдарды осы жерге сүйреп әкеліңіз</span><span class="ru">Перетащите сюда .json-файлы, полученные от учеников</span></b>
+        <div class="muted" style="margin:6px 0 10px"><span class="kk">бірден бірнеше файлды таңдауға болады</span><span class="ru">можно выбрать сразу несколько файлов</span></div>
+        <label class="btn"><input type="file" id="files" multiple hidden><span class="kk">Файлдарды таңдау</span><span class="ru">Выбрать файлы</span></label>
+      </div>
+      <details style="margin-top:12px"><summary style="cursor:pointer"><span class="kk">Оқушы файл орнына код жіберсе (REC9B:...)</span><span class="ru">Если ученик прислал код вместо файла (REC9B:...)</span></summary>
+        <textarea class="txt" id="paste" style="margin-top:8px" data-ph-kk="Бір немесе бірнеше кодты қойыңыз" data-ph-ru="Вставьте один или несколько кодов"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="pasteBtn"><span class="kk">Кодтарды қосу</span><span class="ru">Добавить коды</span></button></div>
+      </details>
+      <div class="row" style="margin-top:14px">
+        <button class="btn ghost" id="csvBtn">⬇ <span class="kk">Нәтижелерді Excel үшін жүктеу (CSV)</span><span class="ru">Скачать результаты для Excel (CSV)</span></button>
+        <button class="btn ghost" id="clearBtn" style="border-color:var(--bad);color:var(--bad)"><span class="kk">Барлық нәтижені тазалау</span><span class="ru">Очистить все результаты</span></button>
+        <span class="muted" id="updated"></span>
+      </div>
+      <p class="muted" style="margin:10px 0 0;font-size:.88rem"><span class="kk">Жүктелген нәтижелер осы браузерде сақталады: файлды қайта ашқанда жоғалмайды. Бір оқушы жаңа файл жіберсе, ескісінің орнына жаңасы жазылады. Баллдар оқушы файлындағы жауаптар бойынша осы жерде қайта есептеледі.</span><span class="ru">Загруженные результаты сохраняются в этом браузере и не пропадают при повторном открытии файла. Если ученик пришлёт новый файл, он заменит старый. Баллы заново вычисляются здесь по ответам из файла ученика.</span></p>
+    </div>
+    <div id="resWrap">
+      <div class="kpis" id="kpis"></div>
+      <div class="card" style="padding:0"><div class="tw"><table class="res" id="resTable"></table></div></div>
+      <div class="grid2">
+        <div class="card stats"><h3 style="margin-top:0"><span class="kk">ҚБ: әр тапсырманы дұрыс орындағандар</span><span class="ru">ФО: верно выполнили каждое задание</span></h3><div id="fStats"></div></div>
+        <div class="card stats"><h3 style="margin-top:0"><span class="kk">Қатені тап / Сәйкестендіру</span><span class="ru">Найди ошибку / Сопоставление</span></h3><div id="eStats"></div></div>
+      </div>
+      <div class="card"><h3 style="margin-top:0"><span class="kk">Рефлексия: оқушылардың пікірлері</span><span class="ru">Рефлексия: отзывы учеников</span></h3><div id="rStats"></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="t-flow">
+    <div class="card">
+      <div class="row">
+        <h2 style="margin:0"><span class="kk">Сабақ барысы</span><span class="ru">Ход урока</span></h2>
+        <span class="spacer"></span>
+        <span class="timer" id="timer">00:00</span>
+        <button class="btn ghost" id="timerBtn"><span class="kk">Таймер</span><span class="ru">Таймер</span></button>
+      </div>
+      <p class="muted"><span class="kk">Кезеңнің уақытын басса, сол кезеңге таймер қосылады.</span><span class="ru">Нажмите на время этапа, чтобы запустить таймер на этот этап.</span></p>
+      <div id="stages"></div>
+    </div>
+  </section>
+
+  <section class="page" id="t-keys">
+    <div class="card"><h2><span class="kk">Жауап кілттері</span><span class="ru">Ключи ответов</span></h2><div id="keysBox"></div></div>
+  </section>
+</main>
+</div>
+
+
+<footer class="foot">9.2.5.10 · 9.2.5.11 · Рекурсия · 9B</footer>
+
+<script>
+
+'use strict';
+/* ======================= Қызметтік функциялар ======================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const L = (kk, ru) => `<span class="kk">${kk}</span><span class="ru">${ru}</span>`;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2800);
+}
+
+/* Python кодын бояу */
+const KW = new Set('def return if elif else for while in and or not None True False import from pass break continue'.split(' '));
+const BI = new Set('print range len int str input sum'.split(' '));
+function highlight(code, numbered) {
+  const re = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/gm;
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    if (m[1]) out += `<span class="tk-com">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="tk-str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="tk-num">${m[3]}</span>`;
+    else {
+      const w = m[4], after = code.slice(re.lastIndex).match(/^\s*\(/);
+      if (KW.has(w)) out += `<span class="tk-kw">${w}</span>`;
+      else if (BI.has(w)) out += `<span class="tk-bi">${w}</span>`;
+      else if (after) out += `<span class="tk-fn">${w}</span>`;
+      else out += w;
+    }
+    last = re.lastIndex;
+  }
+  out += esc(code.slice(last));
+  if (numbered) out = out.split('\n').map((l, i) => `<span class="ln">${i + 1}</span>${l}`).join('\n');
+  return out;
+}
+function codeBlock(code, numbered) { return `<pre class="code">${highlight(code, numbered)}</pre>`; }
+function paintStaticCode() { $$('pre.code').forEach(p => { if (!p.dataset.painted) { p.innerHTML = highlight(p.textContent, p.classList.contains("numbered")); p.dataset.painted = 1; } }); }
+
+/* ======================= Тіл ======================= */
+function setLang(lang) {
+  document.body.dataset.lang = lang;
+  document.documentElement.lang = lang;
+  $$('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  localStorage.setItem('rec9b:lang', lang);
+  $$('[data-ph-kk]').forEach(el => { el.placeholder = el.dataset['ph' + (lang === 'kk' ? 'Kk' : 'Ru')]; });
+  if (window.renderViz) renderViz();
+}
+$$('.langs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+const T = (kk, ru) => document.body.dataset.lang === 'ru' ? ru : kk;
+
+/* ======================= Мазмұн ======================= */
+const EXAMPLES = [
+  { t: ['Кері санау', 'Обратный отсчёт'],
+    code: 'def countdown(n):\n    if n == 0:\n        print("Старт!")\n        return\n    print(n)\n    countdown(n - 1)\n\ncountdown(3)',
+    out: '3\n2\n1\nСтарт!',
+    base: ['n == 0: «Старт!» шығарып, тоқтайды', 'n == 0: выводит «Старт!» и останавливается'],
+    step: ['n-ді шығарып, countdown(n - 1) шақырады', 'выводит n и вызывает countdown(n - 1)'],
+    how: ['Ең қарапайым рекурсия: функция мән қайтармайды, тек әр деңгейде бір әрекет орындайды.', 'Простейшая рекурсия: функция ничего не возвращает, а на каждом уровне выполняет одно действие.'] },
+  { t: ['1-ден n-ге дейінгі сандардың қосындысы', 'Сумма чисел от 1 до n'],
+    code: 'def summa(n):\n    if n == 1:\n        return 1\n    return n + summa(n - 1)\n\nprint(summa(5))',
+    out: '15',
+    base: ['n == 1 болса, қосынды 1-ге тең', 'при n == 1 сумма равна 1'],
+    step: ['summa(n) = n + summa(n − 1)', 'summa(n) = n + summa(n − 1)'],
+    how: ['summa(5) = 5 + summa(4) = 5 + 4 + summa(3) = … = 5 + 4 + 3 + 2 + 1 = 15.', 'summa(5) = 5 + summa(4) = 5 + 4 + summa(3) = … = 5 + 4 + 3 + 2 + 1 = 15.'] },
+  { t: ['Санның цифрларының қосындысы', 'Сумма цифр числа'],
+    code: 'def digit_sum(n):\n    if n < 10:\n        return n\n    return n % 10 + digit_sum(n // 10)\n\nprint(digit_sum(2026))',
+    out: '10',
+    base: ['бір таңбалы санның цифрларының қосындысы — санның өзі', 'сумма цифр однозначного числа — само число'],
+    step: ['соңғы цифр (n % 10) + қалған бөліктің (n // 10) цифрларының қосындысы', 'последняя цифра (n % 10) + сумма цифр остальной части (n // 10)'],
+    how: ['2026 → 6 + digit_sum(202) → 6 + 2 + digit_sum(20) → 6 + 2 + 0 + digit_sum(2) → 6 + 2 + 0 + 2 = 10. Мұнда есеп n-ді 1-ге азайту арқылы емес, санның бір цифрын алып тастау арқылы кішірейеді.', '2026 → 6 + digit_sum(202) → 6 + 2 + digit_sum(20) → 6 + 2 + 0 + digit_sum(2) → 6 + 2 + 0 + 2 = 10. Здесь задача уменьшается не вычитанием 1, а отбрасыванием одной цифры.'] },
+  { t: ['Санның дәрежесі', 'Степень числа'],
+    code: 'def power(a, n):\n    if n == 0:\n        return 1\n    return a * power(a, n - 1)\n\nprint(power(2, 10))',
+    out: '1024',
+    base: ['кез келген санның 0-дәрежесі 1-ге тең', 'любое число в степени 0 равно 1'],
+    step: ['aⁿ = a · aⁿ⁻¹', 'aⁿ = a · aⁿ⁻¹'],
+    how: ['Функцияның екі параметрі бар, бірақ кішірейетіні тек біреуі — n. a әр шақыруда өзгеріссіз беріледі.', 'У функции два параметра, но уменьшается только один — n. Значение a передаётся в каждый вызов без изменений.'] },
+  { t: ['Ең үлкен ортақ бөлгіш (Евклид алгоритмі)', 'Наибольший общий делитель (алгоритм Евклида)'],
+    code: 'def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\nprint(gcd(48, 18))',
+    out: '6',
+    base: ['b == 0 болса, ЕҮОБ = a', 'если b == 0, НОД = a'],
+    step: ['ЕҮОБ(a, b) = ЕҮОБ(b, a mod b)', 'НОД(a, b) = НОД(b, a mod b)'],
+    how: ['gcd(48, 18) → gcd(18, 12) → gcd(12, 6) → gcd(6, 0) → 6. Бұл — ежелгі математикалық алгоритмнің табиғи рекурсивті жазылуы.', 'gcd(48, 18) → gcd(18, 12) → gcd(12, 6) → gcd(6, 0) → 6. Это естественная рекурсивная запись древнего математического алгоритма.'] },
+  { t: ['Жолды кері жазу', 'Переворот строки'],
+    code: 'def reverse(s):\n    if len(s) <= 1:\n        return s\n    return reverse(s[1:]) + s[0]\n\nprint(reverse("сабақ"))',
+    out: 'қабас',
+    base: ['бос жол немесе бір таңба кері жазғанда өзгермейді', 'пустая строка или один символ при перевороте не меняются'],
+    step: ['бірінші таңбасыз жолды кері жазып, соңына бірінші таңбаны қосу', 'перевернуть строку без первого символа и дописать первый символ в конец'],
+    how: ['Рекурсия тек сандармен емес, жолдармен де жұмыс істейді: мұнда «кішірейту» — жолды бір таңбаға қысқарту.', 'Рекурсия работает не только с числами, но и со строками: здесь «уменьшение» — укорачивание строки на один символ.'] },
+  { t: ['Фибоначчи сандары', 'Числа Фибоначчи'],
+    code: 'def fib(n):\n    if n <= 2:\n        return 1\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(7))',
+    out: '13',
+    base: ['1-ші және 2-ші Фибоначчи сандары 1-ге тең', 'первое и второе числа Фибоначчи равны 1'],
+    step: ['fib(n) = fib(n − 1) + fib(n − 2): функция өзін <b>екі рет</b> шақырады', 'fib(n) = fib(n − 1) + fib(n − 2): функция вызывает себя <b>дважды</b>'],
+    how: ['Тізбек: 1, 1, 2, 3, 5, 8, 13. Шақырулар ағаш сияқты тармақталады, сондықтан бір мән бірнеше рет қайта есептеледі: fib(30) үшін функция миллионнан астам рет шақырылады. Үлкен n үшін цикл тиімдірек.', 'Последовательность: 1, 1, 2, 3, 5, 8, 13. Вызовы ветвятся как дерево, и одни и те же значения пересчитываются многократно: для fib(30) функция вызывается более миллиона раз. Для больших n цикл эффективнее.'] }
+];
+
+const TERMS = [
+  ['t1', 'Рекурсия', 'Рекурсия'],
+  ['t2', 'Базалық жағдай', 'Базовый случай'],
+  ['t3', 'Рекурсивті қадам', 'Рекурсивный шаг'],
+  ['t4', 'Шақырулар стегі', 'Стек вызовов'],
+  ['t5', 'RecursionError', 'RecursionError'],
+  ['t6', 'Рекурсия тереңдігі', 'Глубина рекурсии']
+];
+const DEFS = [
+  ['A', 'Әлі аяқталмаған шақырулар сақталатын жад аймағы: соңғы енген шақыру бірінші аяқталады', 'Область памяти, где хранятся незавершённые вызовы: последний вызов завершается первым'],
+  ['B', 'Функция өзін шақырмай, жауапты бірден қайтаратын шарт', 'Условие, при котором функция сразу возвращает ответ, не вызывая себя'],
+  ['C', 'Шақырулар саны рұқсат етілген шектен асқанда Python шығаратын қате', 'Ошибка, которую Python выдаёт, когда число вызовов превышает допустимый предел'],
+  ['D', 'Объектіні немесе процесті өзінің кішірек нұсқасы арқылы анықтау тәсілі', 'Способ определения объекта или процесса через его уменьшенную версию'],
+  ['E', 'Бір мезгілде аяқталмаған шақырулардың ең көп саны', 'Наибольшее число одновременно незавершённых вызовов'],
+  ['F', 'Функцияның өзін базалық жағдайға жақындатылған аргументпен шақыруы', 'Вызов функцией самой себя с аргументом, приближенным к базовому случаю']
+];
+
+const ERRORS = [
+  { id: 'e1', expect: '120',
+    code: 'def factorial(n):\n    return n * factorial(n - 1)\n\nprint(factorial(5))',
+    opts: [
+      ['n * factorial(n - 1) орнына n + factorial(n - 1) жазылуы керек', 'Вместо n * factorial(n - 1) нужно n + factorial(n - 1)'],
+      ['Базалық жағдай жоқ: рекурсия тоқтамайды, RecursionError шығады', 'Нет базового случая: рекурсия не останавливается, возникает RecursionError'],
+      ['print функциясы функцияның ішінде тұруы керек', 'Функция print должна находиться внутри функции'],
+      ['Функцияны factorial деп атауға болмайды', 'Функцию нельзя называть factorial'] ] },
+  { id: 'e2', expect: '10',
+    code: 'def summa(n):\n    if n == 0:\n        return 0\n    return n + summa(n)\n\nprint(summa(4))',
+    opts: [
+      ['Базалық жағдай n == 1 болуы керек', 'Базовый случай должен быть n == 1'],
+      ['Функцияда return жоқ', 'В функции нет return'],
+      ['Рекурсивті шақыруда аргумент кішіреймейді: summa(n - 1) болуы керек', 'В рекурсивном вызове аргумент не уменьшается: нужно summa(n - 1)'],
+      ['n + орнына n * болуы керек', 'Вместо n + должно быть n *'] ] },
+  { id: 'e3', expect: '5  3  1  Старт!',
+    code: 'def countdown(n):\n    if n == 0:\n        print("Старт!")\n    else:\n        print(n)\n        countdown(n - 2)\n\ncountdown(5)',
+    opts: [
+      ['Аргумент 0-ге тең болмай, оның жанынан өтіп кетеді (5, 3, 1, −1, …): шарт n <= 0 болуы керек', 'Аргумент не попадает в 0, а перескакивает его (5, 3, 1, −1, …): условие должно быть n <= 0'],
+      ['print(n) жолы артық', 'Строка print(n) лишняя'],
+      ['else сөзін қолдануға болмайды', 'Нельзя использовать else'],
+      ['countdown(5) шақыруы функцияның ішінде болуы керек', 'Вызов countdown(5) должен быть внутри функции'] ] },
+  { id: 'e4', expect: '8',
+    code: 'def power(a, n):\n    if n == 0:\n        return 1\n    a * power(a, n - 1)\n\nprint(power(2, 3))',
+    opts: [
+      ['Базалық жағдай n == 1 болуы керек', 'Базовый случай должен быть n == 1'],
+      ['Рекурсивті тармақта return жоқ: функция None қайтарады да, TypeError шығады', 'В рекурсивной ветви нет return: функция возвращает None, и возникает TypeError'],
+      ['a * орнына a + болуы керек', 'Вместо a * должно быть a +'],
+      ['Функцияның параметрі біреу ғана болуы керек', 'У функции должен быть только один параметр'] ] },
+  { id: 'e5', expect: '5',
+    code: 'def fib(n):\n    if n == 1:\n        return 1\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(5))',
+    opts: [
+      ['fib(n - 1) + fib(n - 2) орнына fib(n - 1) * fib(n - 2) болуы керек', 'Вместо fib(n - 1) + fib(n - 2) должно быть fib(n - 1) * fib(n - 2)'],
+      ['Функция өзін екі рет шақыра алмайды', 'Функция не может вызывать себя дважды'],
+      ['print жолында fib(4) болуы керек', 'В строке print должно быть fib(4)'],
+      ['Базалық жағдай толық емес: fib(2) → fib(0) → теріс сандар; шарт n <= 2 болуы керек', 'Базовый случай неполный: fib(2) → fib(0) → отрицательные числа; условие должно быть n <= 2'] ] }
+];
+
+const FORM = [
+  { id: 'f1', type: 'mcq', q: ['Рекурсивті функция дегеніміз —', 'Рекурсивная функция — это'],
+    opts: [['цикл ішінде шақырылатын функция', 'функция, вызываемая внутри цикла'], ['өзін-өзі тікелей немесе жанама шақыратын функция', 'функция, которая прямо или косвенно вызывает саму себя'], ['мән қайтармайтын функция', 'функция, которая не возвращает значение'], ['параметрі жоқ функция', 'функция без параметров']] },
+  { id: 'f2', type: 'mcq', q: ['Рекурсивті функцияда базалық жағдай не үшін қажет?', 'Зачем в рекурсивной функции нужен базовый случай?'],
+    opts: [['функцияның жылдамдығын арттыру үшін', 'чтобы ускорить функцию'], ['айнымалылардың мәнін сақтау үшін', 'чтобы сохранить значения переменных'], ['рекурсияны тоқтату үшін: онда функция өзін шақырмай жауап береді', 'чтобы остановить рекурсию: в нём функция отвечает, не вызывая себя'], ['функцияны екі рет шақыру үшін', 'чтобы вызвать функцию дважды']] },
+  { id: 'f3', type: 'mcq', q: ['Қайсысы рекурсивті объектіге мысал бола алады?', 'Что из перечисленного является примером рекурсивного объекта?'],
+    opts: [['Серпинский үшбұрышы', 'Треугольник Серпинского'], ['Шеңбер', 'Окружность'], ['Тікбұрышты үшбұрыш', 'Прямоугольный треугольник'], ['Түзудің бойындағы үш нүкте', 'Три точки на прямой']] },
+  { id: 'f4', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\n\nprint(f(4))' },
+  { id: 'f5', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def f(n):\n    if n == 1:\n        return 1\n    return n * f(n - 1)\n\nprint(f(4))' },
+  { id: 'f6', type: 'out', q: ['Программа не шығарады? (сандарды бос орын арқылы жаз)', 'Что выведет программа? (числа через пробел)'], code: 'def show(n):\n    if n == 0:\n        return\n    print(n, end=" ")\n    show(n - 1)\n\nshow(3)' },
+  { id: 'f7', type: 'out', q: ['Программа не шығарады? (сандарды бос орын арқылы жаз)', 'Что выведет программа? (числа через пробел)'], code: 'def show(n):\n    if n == 0:\n        return\n    show(n - 1)\n    print(n, end=" ")\n\nshow(3)' },
+  { id: 'f8', type: 'out', q: ['5-тапсырмадағы f функциясы үшін f(5) шақырылғанда функция барлығы неше рет орындалады (алғашқы шақыруды қоса санағанда)?', 'Сколько раз всего выполнится функция f из задания 5 при вызове f(5) (считая и первый вызов)?'] },
+  { id: 'f9', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def s(n):\n    if n < 10:\n        return n\n    return n % 10 + s(n // 10)\n\nprint(s(1234))' },
+  { id: 'f10', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def p(a, n):\n    if n == 0:\n        return 1\n    return a * p(a, n - 1)\n\nprint(p(3, 3))' }
+];
+
+const MOODS = [
+  ['3', '🤩', 'Бәрін түсіндім, басқаларға түсіндіре аламын', 'Всё понял(а), могу объяснить другим'],
+  ['2', '🙂', 'Көп бөлігін түсіндім, бірақ сұрақтарым бар', 'Понял(а) бо́льшую часть, но есть вопросы'],
+  ['1', '🤔', 'Әлі де қиын, қосымша түсіндіру керек', 'Пока трудно, нужно дополнительное объяснение']
+];
+const CANS = [
+  ['c1', 'Рекурсивті объектіні анықтап, мысал келтіре аламын', 'Могу дать определение рекурсивного объекта и привести пример'],
+  ['c2', 'Кодтан базалық жағдай мен рекурсивті қадамды таба аламын', 'Могу найти в коде базовый случай и рекурсивный шаг'],
+  ['c3', 'Рекурсивті функцияның нәтижесін стек арқылы болжай аламын', 'Могу предсказать результат рекурсивной функции через стек'],
+  ['c4', 'Рекурсивті кодтағы қатені тауып, түзете аламын', 'Могу найти и исправить ошибку в рекурсивном коде'],
+  ['c5', 'Қарапайым рекурсивті функцияны өзім жаза аламын', 'Могу сам(а) написать простую рекурсивную функцию']
+];
+const RTEXT = [
+  ['r1', 'Бүгін мен ... білдім.', 'Сегодня я узнал(а) ...'],
+  ['r2', 'Маған ең қиыны ... болды.', 'Самым трудным для меня было ...'],
+  ['r3', 'Келесі сабақта ... туралы көбірек білгім келеді.', 'На следующем уроке хочу больше узнать о ...']
+];
+
+
+/* ======================= Оқушылар тізімі ======================= */
+// build.py --students тізім.txt арқылы толтырылады. Бос болса, оқушы аты-жөнін өзі жазады.
+const STUDENTS = [];
+
+/* ======================= Тексеру ======================= */
+// Кілттер ашық мәтін түрінде көрінбеуі үшін base64 түрінде сақталады.
+const KEYS = JSON.parse(decodeURIComponent(escape(atob('eyJtYXRjaGluZyI6IHsidDEiOiAiRCIsICJ0MiI6ICJCIiwgInQzIjogIkYiLCAidDQiOiAiQSIsICJ0NSI6ICJDIiwgInQ2IjogIkUifSwgImVycm9ycyI6IHsiZTEiOiAxLCAiZTIiOiAyLCAiZTMiOiAwLCAiZTQiOiAxLCAiZTUiOiAzfSwgImZvcm1hdGl2ZSI6IHsiZjEiOiAxLCAiZjIiOiAyLCAiZjMiOiAwLCAiZjQiOiAiMTAiLCAiZjUiOiAiMjQiLCAiZjYiOiAiMzIxIiwgImY3IjogIjEyMyIsICJmOCI6ICI1IiwgImY5IjogIjEwIiwgImYxMCI6ICIyNyJ9fQ=='))));
+const MAX = { matching: 6, errors: 5, formative: 10, reflection: 0 };
+const SECTIONS = ['matching', 'errors', 'formative', 'reflection'];
+const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[\s,;.]+/g, '');
+
+function grade(section, answers) {
+  const detail = {};
+  answers = answers || {};
+  if (section === 'matching') {
+    Object.keys(KEYS.matching).forEach(k => { detail[k] = String(answers[k] || '') === KEYS.matching[k]; });
+  } else if (section === 'errors') {
+    Object.keys(KEYS.errors).forEach(k => { const a = answers[k] || {}; detail[k] = a.choice !== '' && a.choice != null && Number(a.choice) === KEYS.errors[k]; });
+  } else if (section === 'formative') {
+    Object.keys(KEYS.formative).forEach(k => {
+      const key = KEYS.formative[k], a = answers[k];
+      if (a === '' || a == null) { detail[k] = false; return; }
+      detail[k] = typeof key === 'number' ? String(a) === String(key) : norm(a) === norm(key);
+    });
+  }
+  const score = Object.values(detail).filter(Boolean).length;
+  return { score, max: MAX[section], detail };
+}
+/* ======================= Мұғалім беті ======================= */
+const STAGES = [
+  { min: 2, t: ['Ұйымдастыру кезеңі', 'Организационный момент'],
+    d: ['Сәлемдесу, оқушылардың қатысуын тексеру. Оқушылар student.html файлын ашып, жоғарыдан өз аты-жөнін таңдайды. Тақтада сұрақ: «Матрешканы ашсаң, ішінен не шығады? Бұл қашан тоқтайды?»', 'Приветствие, проверка присутствующих. Ученики открывают файл student.html и выбирают вверху своё имя. На доске вопрос: «Что внутри матрёшки? Когда это заканчивается?»'] },
+  { min: 10, t: ['Өткен тақырыпты қайталау: функциялар', 'Повторение: функции'],
+    d: ['Ауызша: функция дегеніміз не? Параметр мен аргументтің айырмашылығы? <code>return</code> не істейді? Жергілікті айнымалы деген не? Содан кейін экранға 3 код шығарып, нәтижесін болжатамыз (төменде). Соңғы код көпірге айналады: «Функция басқа функцияны шақыра алады. Ал өзін-өзі шақыра ала ма?»', 'Устно: что такое функция? Чем параметр отличается от аргумента? Что делает <code>return</code>? Что такое локальная переменная? Затем на экране 3 кода, ученики предсказывают результат (ниже). Последний код — мостик: «Функция может вызвать другую функцию. А может ли она вызвать саму себя?»'],
+    code: [['def square(x):\n    return x * x\n\nprint(square(3) + square(4))', '25'],
+           ['def greet(name):\n    print("Сәлем,", name)\n\nr = greet("Айым")\nprint(r)', 'Сәлем, Айым\nNone'],
+           ['def b():\n    print("B")\n\ndef a():\n    print("A")\n    b()\n    print("A соңы")\n\na()', 'A\nB\nA соңы']] },
+  { min: 3, t: ['Тақырып, оқу мақсаттары, күтілетін нәтижелер', 'Тема, цели обучения, ожидаемые результаты'],
+    d: ['Оқушы бетінің 1-бөлімі. Тақырыпты оқушылардың өздері болжайды (матрешка, «функция өзін шақыра ала ма?»). Мақсаттар мен бағалау критерийлерін бірге оқимыз.', 'Раздел 1 страницы ученика. Ученики сами предполагают тему (матрёшка, «может ли функция вызвать себя?»). Вместе читаем цели и критерии оценивания.'] },
+  { min: 22, t: ['Жаңа сабақты түсіндіру', 'Объяснение нового материала'],
+    d: ['Оқушы бетінің 2-бөлімі, 1–10 блоктар. ① Матрешка: базалық жағдай мен рекурсивті қадам идеясы (2 мин). ② Рекурсивті объект анықтамасы, 6 мысал; оқушылардан өз мысалдарын сұрау (4 мин). ③ Фрактал: жүгірткімен тереңдікті 0-ден 4-ке дейін арттырып, үшбұрыштар санын болжату (3 мин). ④ Факториалдың рекурсивті анықтамасы (3 мин). ⑤ Рекурсивті функцияның екі бөлігі және үш ереже (3 мин). ⑥ Стек визуализациясы: factorial(4) қадамдап, әр қадамда «Келесіде не болады?» деп сұрау (4 мин). ⑦ print шақырудан бұрын/кейін (2 мин). ⑧–⑩ RecursionError, рекурсия мен цикл, 4 сұрақ (1 мин, қысқаша).', 'Раздел 2 страницы ученика, блоки 1–10. ① Матрёшка: идея базового случая и рекурсивного шага (2 мин). ② Определение рекурсивного объекта, 6 примеров; спросить свои примеры (4 мин). ③ Фрактал: увеличивая глубину ползунком от 0 до 4, просить предсказать число треугольников (3 мин). ④ Рекурсивное определение факториала (3 мин). ⑤ Две части рекурсивной функции и три правила (3 мин). ⑥ Визуализация стека: factorial(4) по шагам, на каждом шаге «Что будет дальше?» (4 мин). ⑦ print до/после вызова (2 мин). ⑧–⑩ RecursionError, рекурсия и цикл, 4 вопроса (1 мин, кратко).'] },
+  { min: 10, t: ['Түсінуді тексеру: кодты сыныппен бірге талдау', 'Проверка понимания: разбор кода всем классом'],
+    d: ['Экранға кодты шығарамыз. Алдымен әр оқушы 1 минут ішінде нәтижені дәптерге жазады, сосын жұпта салыстырады, содан кейін сыныппен талқылаймыз. Сұрақтар: (1) Базалық жағдай қай жолда? (2) Рекурсивті қадам қайсы? (3) mystery(5) не шығарады? (4) Неге сандар екі рет және кері ретпен шығады? (5) Функция неше рет шақырылады? (6) mystery(4) не шығарады? (7) n - 2 орнына n + 2 жазса не болады?', 'Выводим код на экран. Сначала каждый ученик за 1 минуту записывает результат в тетрадь, затем сравнивает в паре, затем обсуждаем всем классом. Вопросы: (1) В какой строке базовый случай? (2) Где рекурсивный шаг? (3) Что выведет mystery(5)? (4) Почему числа выводятся дважды и в обратном порядке? (5) Сколько раз вызывается функция? (6) Что выведет mystery(4)? (7) Что будет, если вместо n - 2 написать n + 2?'],
+    code: [['def mystery(n):\n    if n <= 0:\n        return\n    print(n)\n    mystery(n - 2)\n    print(n)\n\nmystery(5)', '5\n3\n1\n1\n3\n5']],
+    ans: ['Жауаптар: (1) 2–3 жолдар, n <= 0; (2) mystery(n - 2); (3) 5 3 1 1 3 5; (4) бірінші print — тереңдікке түсу кезінде, екінші print — кері қайту кезінде; (5) 4 рет: mystery(5), (3), (1), (−1); (6) 4 2 2 4; (7) аргумент өсе береді → RecursionError.', 'Ответы: (1) строки 2–3, n <= 0; (2) mystery(n - 2); (3) 5 3 1 1 3 5; (4) первый print — при спуске, второй — при возврате; (5) 4 раза: mystery(5), (3), (1), (−1); (6) 4 2 2 4; (7) аргумент растёт → RecursionError.'] },
+  { min: 5, t: ['Сәйкестендіру (веб-ресурс, 4-бөлім)', 'Сопоставление (веб-ресурс, раздел 4)'],
+    d: ['Оқушылар жеке орындап, жібереді. Оқушылар «Тексеру» батырмасын басып, нәтижесін бірден көреді. Мұғалім сыныпты аралап, ең көп шатастырылған терминді бірден талқылайды.', 'Ученики выполняют индивидуально и отправляют. Ученики нажимают «Проверить» и сразу видят результат. Учитель обходит класс; термин, который путают чаще всего, сразу обсуждается.'] },
+  { min: 10, t: ['Қатені тап: 5 код (жеке жұмыс, 5-бөлім)', 'Найди ошибку: 5 кодов (индивидуально, раздел 5)'],
+    d: ['Әр кодта бір қате. Себебін таңдау автоматты тексеріледі, түзетілген кодты мұғалім кейін teacher.html-ден оқиды. Тез аяқтағандарға: түзетілген кодты Python-да іске қосып, күтілген нәтижемен салыстыру.', 'В каждом коде одна ошибка. Выбор причины проверяется автоматически, исправленный код учитель потом читает в teacher.html. Для тех, кто закончил быстро: запустить исправленный код в Python и сравнить с ожидаемым результатом.'] },
+  { min: 13, t: ['Қалыптастырушы бағалау: 10 тапсырма (6-бөлім)', 'Формативное оценивание: 10 заданий (раздел 6)'],
+    d: ['Оқушылар өз бетінше орындайды. Нәтиже бірден шығады (✔/✘). Мұғалім «Қайсы тапсырманы қате орындадыңдар?» деп сұрап, ең көп қате жіберілген тапсырманы соңғы 2–3 минутта талдайды.', 'Ученики выполняют самостоятельно. Результат виден сразу (✔/✘). Учитель спрашивает «Какое задание вызвало ошибку?» и разбирает самое трудное в последние 2–3 минуты.'] },
+  { min: 5, t: ['Рефлексия және үй тапсырмасы', 'Рефлексия и домашнее задание'],
+    d: ['Оқушылар 7-бөлімді толтырып, 8-бөлімде нәтиже файлын жүктеп, мұғалімге жібереді. Мұғалім файлдарды teacher.html-ге салып, барлық жауапты көреді. Үй тапсырмасы: (1) санның цифрларының санын табатын рекурсивті функция жазу; (2) 1-ден n-ге дейінгі жұп сандардың қосындысын рекурсия арқылы есептеу; (3)* екілік жүйеге ауыстыруды рекурсивті функция арқылы жазу.', 'Ученики заполняют раздел 7, а в разделе 8 скачивают файл с результатом и отправляют учителю. Учитель загружает файлы в teacher.html и видит все ответы. Домашнее задание: (1) написать рекурсивную функцию, считающую количество цифр числа; (2) рекурсивно вычислить сумму чётных чисел от 1 до n; (3)* написать рекурсивный перевод числа в двоичную систему.'] }
+];
+
+const tstate = { data: null, open: '', timer: null, left: 0 };
+const STORE = 'rec9b:teacher:imports';
+
+/* Оқушылардан келген нәтижелерді сақтау және қайта тексеру */
+function getImports() { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } }
+function setImports(o) { localStorage.setItem(STORE, JSON.stringify(o)); }
+function hasAnswers(sec, a) {
+  if (!a) return false;
+  if (sec === 'reflection') return !!a.mood || RTEXT.some(([id]) => a[id]);
+  return Object.values(a).some(v => v !== '' && v != null && !(typeof v === 'object' && v.choice == null));
+}
+function buildData() {
+  const imp = getImports(), results = {};
+  Object.keys(imp).forEach(name => {
+    const p = imp[name]; results[name] = {};
+    SECTIONS.forEach(sec => {
+      const a = (p.answers || {})[sec];
+      const time = (p.times || {})[sec];
+      if (!time && !hasAnswers(sec, a)) return;
+      const g = grade(sec, a);
+      results[name][sec] = { score: g.score, max: g.max, detail: g.detail, answers: a || {}, time: time || p.exported, unchecked: !time };
+    });
+  });
+  tstate.data = { students: STUDENTS.slice(), results, max: MAX };
+}
+function addPayloads(list) {
+  const imp = getImports(); let ok = 0, bad = 0;
+  list.forEach(p => {
+    if (!p || p.app !== 'rec9b' || !p.student) { bad++; return; }
+    const old = imp[p.student];
+    if (!old || String(old.exported) <= String(p.exported)) imp[p.student] = p;
+    ok++;
+  });
+  setImports(imp); buildData(); renderTeacher();
+  toast(T(`Қосылды: ${ok}`, `Добавлено: ${ok}`) + (bad ? T(` · танылмады: ${bad}`, ` · не распознано: ${bad}`) : ''));
+}
+function decodeCode(c) { return JSON.parse(decodeURIComponent(escape(atob(c.replace(/^REC9B:/, '').replace(/\s+/g, ''))))); }
+async function readFiles(files) {
+  const list = [];
+  for (const f of files) {
+    try {
+      const txt = (await f.text()).trim();
+      list.push(txt.startsWith('REC9B:') ? decodeCode(txt) : JSON.parse(txt));
+    } catch (e) { list.push(null); }
+  }
+  addPayloads(list);
+}
+function saveFile(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 500);
+}
+function downloadCsv() {
+  const { students, results } = tstate.data;
+  const names = students.slice(); Object.keys(results).forEach(n => { if (!names.includes(n)) names.push(n); });
+  const head = ['№', T('Аты-жөні', 'Фамилия, имя'), T('Сәйкестендіру', 'Сопоставление') + ' /6', T('Қатені тап', 'Найди ошибку') + ' /5', T('ҚБ', 'ФО') + ' /10', T('Барлығы', 'Итого') + ' /21']
+    .concat(FORM.map((f, i) => T('ҚБ №', 'ФО №') + (i + 1)), [T('Рефлексия', 'Рефлексия')], RTEXT.map(r => T(r[1], r[2])));
+  const moodTxt = v => { const m = MOODS.find(x => x[0] === v); return m ? T(m[2], m[3]) : ''; };
+  const rows = names.map((n, i) => {
+    const r = results[n] || {}, sc = s => r[s] ? r[s].score : '';
+    const tot = ['matching', 'errors', 'formative'].some(s => r[s]) ? ['matching', 'errors', 'formative'].reduce((a, s) => a + (r[s] ? r[s].score : 0), 0) : '';
+    const ra = r.reflection ? r.reflection.answers : {};
+    return [i + 1, n, sc('matching'), sc('errors'), sc('formative'), tot]
+      .concat(FORM.map(f => r.formative ? (r.formative.detail[f.id] ? 1 : 0) : ''), [moodTxt(ra.mood)], RTEXT.map(([id]) => ra[id] || ''));
+  });
+  const csv = '\ufeff' + [head].concat(rows).map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  saveFile(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '9B_Recursion_results.csv');
+}
+
+function scClass(s, m) { if (s == null) return 'none'; const p = s / m; return p >= .8 ? 'hi' : p >= .5 ? 'mid' : 'lo'; }
+function scCell(r, m) { return r ? `<span class="sc ${scClass(r.score, m)}">${r.score}/${m}</span>` : `<span class="sc none">—</span>`; }
+function fmtTime(iso) { if (!iso) return ''; const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+function moodEmoji(v) { const m = MOODS.find(x => x[0] === v); return m ? m[1] : ''; }
+
+function renderTeacher() {
+  const { students, results, max } = tstate.data;
+  $('#updated').textContent = T('Жүктелген оқушылар: ', 'Загружено учеников: ') + Object.keys(results).length;
+  const names = students.slice();
+  Object.keys(results).forEach(n => { if (!names.includes(n)) names.push(n); });
+  const totMax = max.matching + max.errors + max.formative;
+
+  // KPI
+  const cnt = s => names.filter(n => results[n] && results[n][s]).length;
+  const fScores = names.map(n => results[n] && results[n].formative).filter(Boolean).map(r => r.score);
+  const avg = fScores.length ? (fScores.reduce((a, b) => a + b, 0) / fScores.length).toFixed(1) : '—';
+  $('#kpis').innerHTML = [
+    [cnt('matching') + '/' + names.length, L('Сәйкестендіру жіберді', 'Отправили сопоставление')],
+    [cnt('errors') + '/' + names.length, L('Қатені тап жіберді', 'Отправили «Найди ошибку»')],
+    [cnt('formative') + '/' + names.length, L('ҚБ жіберді', 'Отправили ФО')],
+    [avg + (fScores.length ? ' / 10' : ''), L('ҚБ орташа балы', 'Средний балл ФО')],
+    [cnt('reflection') + '/' + names.length, L('Рефлексия жіберді', 'Отправили рефлексию')]
+  ].map(([v, l]) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+  // Кесте
+  let html = `<tr><th>#</th><th>${L('Аты-жөні', 'Фамилия, имя')}</th><th>${L('Сәйкестендіру', 'Сопоставление')}</th><th>${L('Қатені тап', 'Найди ошибку')}</th><th>${L('ҚБ', 'ФО')}</th><th>${L('Барлығы', 'Итого')}</th><th>${L('Рефлексия', 'Рефлексия')}</th><th>${L('Соңғы әрекет', 'Последнее действие')}</th></tr>`;
+  names.forEach((n, i) => {
+    const r = results[n] || {};
+    const tot = ['matching', 'errors', 'formative'].reduce((a, s) => a + (r[s] ? r[s].score : 0), 0);
+    const any = SECTIONS.some(s => r[s]);
+    const last = SECTIONS.map(s => r[s] && r[s].time).filter(Boolean).sort().pop();
+    const open = tstate.open === n;
+    html += `<tr class="st ${open ? 'open' : ''}" data-name="${esc(n)}"><td>${i + 1}</td><td><b>${esc(n)}</b></td><td>${scCell(r.matching, max.matching)}</td><td>${scCell(r.errors, max.errors)}</td><td>${scCell(r.formative, max.formative)}</td><td>${any ? `<b>${tot}</b>/${totMax}` : '<span class="muted">—</span>'}</td><td style="font-size:1.3rem">${r.reflection ? moodEmoji(r.reflection.answers.mood) : ''}</td><td class="muted">${fmtTime(last)}</td></tr>`;
+    if (open) html += `<tr><td colspan="8" class="detail">${detailHtml(n, r)}</td></tr>`;
+  });
+  $('#resTable').innerHTML = html;
+  $$('#resTable tr.st').forEach(tr => tr.addEventListener('click', () => { tstate.open = tstate.open === tr.dataset.name ? '' : tr.dataset.name; renderTeacher(); }));
+  $$('#resTable [data-del]').forEach(b => b.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const name = b.dataset.del;
+    if (!confirm(T(`${name}: нәтижесін өшіру керек пе?`, `${name}: удалить результат?`))) return;
+    const imp = getImports(); delete imp[name]; setImports(imp); buildData(); renderTeacher();
+  }));
+
+  // Статистика
+  const sub = names.map(n => results[n] && results[n].formative).filter(Boolean);
+  $('#fStats').innerHTML = sub.length ? FORM.map((f, i) => {
+    const ok = sub.filter(r => r.detail[f.id]).length, p = Math.round(ok / sub.length * 100);
+    return `<div class="bar"><b>№${i + 1}</b><div class="track"><div class="fill" style="width:${p}%;background:${p >= 80 ? 'var(--ok)' : p >= 50 ? '#d9a400' : 'var(--bad)'}"></div></div><span>${ok}/${sub.length} · ${p}%</span></div>`;
+  }).join('') : `<p class="muted">${L('Әзірге жауап жоқ.', 'Пока ответов нет.')}</p>`;
+  const eSub = names.map(n => results[n] && results[n].errors).filter(Boolean);
+  const mSub = names.map(n => results[n] && results[n].matching).filter(Boolean);
+  const bar = (label, ok, all) => { const p = all ? Math.round(ok / all * 100) : 0; return `<div class="bar"><b>${label}</b><div class="track"><div class="fill" style="width:${p}%;background:${p >= 80 ? 'var(--ok)' : p >= 50 ? '#d9a400' : 'var(--bad)'}"></div></div><span>${ok}/${all} · ${p}%</span></div>`; };
+  $('#eStats').innerHTML = (eSub.length ? ERRORS.map((e, i) => bar(T('Код ', 'Код ') + (i + 1), eSub.filter(r => r.detail[e.id]).length, eSub.length)).join('') : '') +
+    (mSub.length ? '<hr style="border:0;border-top:1px solid var(--line)">' + TERMS.map(([id, kk, ru]) => `<div class="bar" style="grid-template-columns:150px 1fr 70px"><b style="font-size:.82rem">${L(kk, ru)}</b><div class="track"><div class="fill" style="width:${Math.round(mSub.filter(r => r.detail[id]).length / mSub.length * 100)}%"></div></div><span>${mSub.filter(r => r.detail[id]).length}/${mSub.length}</span></div>`).join('') : '') ||
+    `<p class="muted">${L('Әзірге жауап жоқ.', 'Пока ответов нет.')}</p>`;
+
+  // Рефлексия
+  const refl = names.filter(n => results[n] && results[n].reflection);
+  if (!refl.length) { $('#rStats').innerHTML = `<p class="muted">${L('Әзірге жауап жоқ.', 'Пока ответов нет.')}</p>`; }
+  else {
+    const moodCnt = MOODS.map(([v, e, kk, ru]) => `<span style="margin-right:18px;font-size:1.05rem">${e} <b>${refl.filter(n => results[n].reflection.answers.mood === v).length}</b> <span class="muted" style="font-size:.85rem">${L(kk, ru)}</span></span>`).join('');
+    const canCnt = CANS.map(([id, kk, ru]) => bar('', refl.filter(n => results[n].reflection.answers[id]).length, refl.length).replace('<b></b>', `<b style="font-size:.8rem;font-weight:400">${L(kk, ru)}</b>`).replace('grid-template-columns', 'x')).join('');
+    $('#rStats').innerHTML = `<div style="margin-bottom:12px">${moodCnt}</div>
+      <div class="stats" style="margin-bottom:12px">${CANS.map(([id, kk, ru]) => { const ok = refl.filter(n => results[n].reflection.answers[id]).length, p = Math.round(ok / refl.length * 100); return `<div class="bar" style="grid-template-columns:minmax(200px,1.4fr) 1fr 60px"><span style="font-size:.85rem">${L(kk, ru)}</span><div class="track"><div class="fill" style="width:${p}%"></div></div><span>${ok}/${refl.length}</span></div>`; }).join('')}</div>
+      <table class="t"><tr><th>${L('Оқушы', 'Ученик')}</th>${RTEXT.map(([id, kk, ru]) => `<th>${L(kk, ru)}</th>`).join('')}</tr>
+      ${refl.map(n => { const a = results[n].reflection.answers; return `<tr><td>${moodEmoji(a.mood)} ${esc(n)}</td>${RTEXT.map(([id]) => `<td>${esc(a[id] || '')}</td>`).join('')}</tr>`; }).join('')}</table>`;
+    void canCnt;
+  }
+}
+
+function detailHtml(name, r) {
+  const yn = ok => ok ? '<span class="y">✔</span>' : '<span class="x">✘</span>';
+  const resetBtn = sec => (r[sec] && r[sec].unchecked) ? `<span class="muted" style="font-size:.82rem">${L('Оқушы бұл бөлімді «Тексеру» батырмасымен аяқтамаған.', 'Ученик не завершил этот раздел кнопкой «Проверить».')}</span>` : '';
+  const none = `<p class="muted">${L('Жіберілмеген', 'Не отправлено')}</p>`;
+  let m = none, e = none, f = none, rf = none;
+  if (r.matching) {
+    m = TERMS.map(([id, kk, ru]) => `<div class="ans">${yn(r.matching.detail[id])} ${L(kk, ru)} → <b>${esc(r.matching.answers[id] || '—')}</b></div>`).join('') + `<p>${resetBtn('matching')}</p>`;
+  }
+  if (r.errors) {
+    e = ERRORS.map((er, i) => { const a = r.errors.answers[er.id] || {}; const ch = a.choice != null && a.choice !== '' ? er.opts[a.choice] : null;
+      return `<div class="ans">${yn(r.errors.detail[er.id])} <b>${L('Код', 'Код')} ${i + 1}:</b> ${ch ? L(esc(ch[0]), esc(ch[1])) : '—'}<pre>${esc(a.fix || '')}</pre></div>`; }).join('') + `<p>${resetBtn('errors')}</p>`;
+  }
+  if (r.formative) {
+    f = FORM.map((q, i) => { const a = r.formative.answers[q.id]; const txt = q.type === 'mcq' ? (a != null && a !== '' ? L(q.opts[a][0], q.opts[a][1]) : '—') : esc(a || '—');
+      return `<div class="ans">${yn(r.formative.detail[q.id])} <b>№${i + 1}:</b> ${txt}</div>`; }).join('') + `<p>${resetBtn('formative')}</p>`;
+  }
+  if (r.reflection) {
+    const a = r.reflection.answers;
+    rf = `<div class="ans" style="font-size:1.4rem">${moodEmoji(a.mood)}</div>` +
+      CANS.map(([id, kk, ru]) => `<div class="ans">${a[id] ? '☑' : '☐'} ${L(kk, ru)}</div>`).join('') +
+      RTEXT.map(([id, kk, ru]) => `<div class="ans"><b>${L(kk, ru)}</b><br>${esc(a[id] || '—')}</div>`).join('') + `<p>${resetBtn('reflection')}</p>`;
+  }
+  return `<p><button class="btn ghost" style="padding:2px 10px;font-size:.8rem;border-color:var(--bad);color:var(--bad)" data-del="${esc(name)}">${L('Бұл оқушының нәтижесін өшіру', 'Удалить результат этого ученика')}</button></p><div class="dgrid">
+    <div><h4>${L('Сәйкестендіру', 'Сопоставление')}</h4>${m}</div>
+    <div><h4>${L('Қатені тап', 'Найди ошибку')}</h4>${e}</div>
+    <div><h4>${L('ҚБ', 'ФО')}</h4>${f}</div>
+    <div><h4>${L('Рефлексия', 'Рефлексия')}</h4>${rf}</div></div>`;
+}
+
+function renderKeys(k) {
+  const fAns = q => q.type === 'mcq' ? L(q.opts[k.formative[q.id]][0], q.opts[k.formative[q.id]][1]) : `<code>${esc(k.formative[q.id])}</code>`;
+  $('#keysBox').classList.remove('muted');
+  $('#keysBox').innerHTML = `
+    <h3 style="margin-top:0">${L('Сәйкестендіру', 'Сопоставление')}</h3>
+    <table class="t">${TERMS.map(([id, kk, ru]) => { const l = k.matching[id]; const d = DEFS.find(x => x[0] === l); return `<tr><td>${L(kk, ru)}</td><td><b>${l}</b></td><td>${L(d[1], d[2])}</td></tr>`; }).join('')}</table>
+    <h3>${L('Қатені тап', 'Найди ошибку')}</h3>
+    ${ERRORS.map((e, i) => { const o = e.opts[k.errors[e.id]]; return `<p><b>${L('Код', 'Код')} ${i + 1}.</b> ${L(esc(o[0]), esc(o[1]))}</p>`; }).join('')}
+    <div class="note">${L('Түзетулер: 1) <code>if n == 1: return 1</code> қосу; 2) <code>summa(n - 1)</code>; 3) <code>if n &lt;= 0:</code>; 4) <code>return a * power(a, n - 1)</code>; 5) <code>if n &lt;= 2:</code>.', 'Исправления: 1) добавить <code>if n == 1: return 1</code>; 2) <code>summa(n - 1)</code>; 3) <code>if n &lt;= 0:</code>; 4) <code>return a * power(a, n - 1)</code>; 5) <code>if n &lt;= 2:</code>.')}</div>
+    <h3>${L('Қалыптастырушы бағалау', 'Формативное оценивание')}</h3>
+    <table class="t">${FORM.map((q, i) => `<tr><td>№${i + 1}</td><td>${fAns(q)}</td></tr>`).join('')}</table>
+    <p class="muted">${L('6–7 тапсырмаларда бос орындар мен үтірлер ескерілмейді: «3 2 1», «321», «3, 2, 1» — бәрі дұрыс.', 'В заданиях 6–7 пробелы и запятые не учитываются: «3 2 1», «321», «3, 2, 1» — всё верно.')}</p>`;
+}
+
+function renderStages() {
+  let t = 0;
+  $('#stages').innerHTML = STAGES.map((s, i) => {
+    const from = t; t += s.min;
+    return `<div class="stage"><div class="min"><a href="#" data-timer="${s.min}">${s.min} ${T('мин', 'мин')}</a><small>${from}–${t}</small></div>
+      <div><h4>${i + 1}. ${L(s.t[0], s.t[1])}</h4><p>${L(s.d[0], s.d[1])}</p>
+      ${(s.code || []).map(([c, o]) => `<div class="grid2">${codeBlock(c)}<div><span class="muted">${L('Нәтиже:', 'Результат:')}</span><div class="out">${esc(o)}</div></div></div>`).join('')}
+      ${s.ans ? `<div class="key">${L(s.ans[0], s.ans[1])}</div>` : ''}</div></div>`;
+  }).join('');
+  $$('[data-timer]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); startTimer(Number(a.dataset.timer) * 60); }));
+}
+function startTimer(sec) {
+  clearInterval(tstate.timer); tstate.left = sec;
+  const tick = () => { const m = Math.floor(Math.abs(tstate.left) / 60), s = Math.abs(tstate.left) % 60;
+    $('#timer').textContent = (tstate.left < 0 ? '−' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    $('#timer').style.color = tstate.left < 0 ? 'var(--bad)' : tstate.left < 60 ? 'var(--warm)' : ''; tstate.left--; };
+  tick(); tstate.timer = setInterval(tick, 1000);
+}
+
+function initTeacher() {
+  $$('#ttabs button').forEach(b => b.addEventListener('click', () => {
+    $$('#ttabs button').forEach(x => x.classList.toggle('on', x === b));
+    $$('#teacherApp section.page').forEach(s => s.classList.toggle('on', s.id === 't-' + b.dataset.ttab));
+  }));
+  renderStages();
+  $('#timerBtn').addEventListener('click', () => startTimer(80 * 60));
+  renderKeys(KEYS);
+  buildData(); renderTeacher();
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => readFiles(Array.from(e.dataTransfer.files)));
+  $('#files').addEventListener('change', e => { readFiles(Array.from(e.target.files)); e.target.value = ''; });
+  $('#pasteBtn').addEventListener('click', () => {
+    const codes = $('#paste').value.match(/REC9B:[A-Za-z0-9+/=\s]+/g) || [];
+    const list = codes.map(c => { try { return decodeCode(c); } catch (e) { return null; } });
+    if (!list.length) { toast(T('Код табылмады', 'Код не найден')); return; }
+    addPayloads(list); $('#paste').value = '';
+  });
+  $('#csvBtn').addEventListener('click', downloadCsv);
+  $('#clearBtn').addEventListener('click', () => {
+    if (!confirm(T('Барлық жүктелген нәтижелерді өшіру керек пе?', 'Удалить все загруженные результаты?'))) return;
+    setImports({}); buildData(); renderTeacher();
+  });
+  paintStaticCode();
+}
+
+setLang(localStorage.getItem('rec9b:lang') || 'kk');
+initTeacher();
+</script>
+</body>
+</html>

@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рекурсия — 9B</title>
+<style>
+  :root {
+    --ink: #1c2230; --muted: #5d6576; --line: #e3dfd6; --bg: #f7f5f0; --card: #ffffff;
+    --accent: #2c5b8c; --accent-soft: #e6eef7; --warm: #c8702a; --warm-soft: #fbefe3;
+    --ok: #2d7a4c; --ok-soft: #e4f3ea; --bad: #b13e2d; --bad-soft: #f9e6e2;
+    --code-bg: #1e2430; --code-ink: #e6e9ef;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  body[data-lang="kk"] .ru, body[data-lang="ru"] .kk { display: none !important; }
+  h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 .5em; }
+  h2 { font-size: 1.55rem; }
+  h3 { font-size: 1.2rem; margin-top: 1.6em; }
+  p { margin: 0 0 .9em; }
+  a { color: var(--accent); }
+  code { font-family: Consolas, "JetBrains Mono", Menlo, monospace; background: #eceae4; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+
+  header.top { position: sticky; top: 0; z-index: 20; background: var(--ink); color: #fff; }
+  .top-inner { max-width: 1080px; margin: 0 auto; padding: 10px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .brand { font-weight: 700; font-size: 1.1rem; letter-spacing: .2px; }
+  .brand small { font-weight: 400; opacity: .7; margin-left: 6px; }
+  .spacer { flex: 1; }
+  .langs { display: inline-flex; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; overflow: hidden; }
+  .langs button { background: transparent; color: #fff; border: 0; padding: 5px 12px; cursor: pointer; font: inherit; font-size: .85rem; }
+  .langs button.on { background: #fff; color: var(--ink); font-weight: 600; }
+  .who { display: flex; gap: 8px; align-items: center; font-size: .9rem; }
+  .who select { font: inherit; padding: 4px 8px; border-radius: 8px; border: 0; max-width: 240px; }
+
+  nav.tabs { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 52px; z-index: 15; }
+  .tabs-inner { max-width: 1080px; margin: 0 auto; display: flex; overflow-x: auto; padding: 0 10px; }
+  .tabs button { flex: 0 0 auto; background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 12px 9px; font: inherit; font-size: .93rem; color: var(--muted); cursor: pointer; white-space: nowrap; }
+  .tabs button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .tabs button .done { color: var(--ok); margin-left: 4px; }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 22px 18px 80px; }
+  section.page { display: none; }
+  section.page.on { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px; }
+  .lead { font-size: 1.08rem; color: #2d3445; }
+  .muted { color: var(--muted); }
+  .pill { display: inline-block; font-size: .78rem; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; letter-spacing: .3px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .note { border-left: 4px solid var(--warm); background: var(--warm-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 12px 0; }
+  .key { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 12px 0; }
+  .banner { background: var(--warm-soft); border: 1px solid #efcfae; color: #7a4313; padding: 10px 14px; border-radius: 10px; margin-bottom: 16px; font-size: .93rem; }
+  ul.clean { padding-left: 1.2em; margin: 0 0 .8em; }
+  ul.clean li { margin-bottom: .35em; }
+  table.t { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  table.t th, table.t td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  table.t th { background: #f1efe9; }
+
+  .goal { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+  .goal b.code { flex: 0 0 auto; font-family: Consolas, monospace; background: var(--accent); color: #fff; padding: 2px 8px; border-radius: 6px; font-size: .85rem; margin-top: 3px; }
+  ol.outcomes { counter-reset: o; list-style: none; padding: 0; margin: 0; }
+  ol.outcomes li { counter-increment: o; position: relative; padding: 8px 0 8px 40px; border-bottom: 1px dashed var(--line); }
+  ol.outcomes li:last-child { border-bottom: 0; }
+  ol.outcomes li::before { content: counter(o); position: absolute; left: 0; top: 7px; width: 26px; height: 26px; border-radius: 50%; background: var(--warm); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: .85rem; }
+
+  pre.code { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 14.5px/1.55 Consolas, "JetBrains Mono", Menlo, monospace; margin: 10px 0; tab-size: 4; }
+  pre.code .ln { display: inline-block; width: 1.8em; color: #6c7588; user-select: none; text-align: right; margin-right: 14px; }
+  .tk-kw { color: #c792ea; } .tk-fn { color: #82aaff; } .tk-num { color: #f78c6c; } .tk-str { color: #c3e88d; } .tk-com { color: #7f8aa0; font-style: italic; } .tk-bi { color: #ffcb6b; }
+  .out { background: #f0eee8; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-family: Consolas, monospace; font-size: .92rem; white-space: pre; margin: 6px 0 10px; overflow-x: auto; }
+  .out::before { content: "▶ "; color: var(--muted); }
+  .tag { display: inline-block; font-size: .8rem; font-weight: 600; padding: 1px 8px; border-radius: 6px; margin-right: 6px; }
+  .tag.base { background: var(--ok-soft); color: var(--ok); }
+  .tag.step { background: var(--warm-soft); color: var(--warm); }
+
+  .obj { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .obj .ico { font-size: 1.7rem; line-height: 1; margin-bottom: 6px; }
+  .obj h4 { margin-bottom: .3em; }
+  .obj p { font-size: .94rem; margin: 0; color: #3a4152; }
+
+  .formula { font-family: "Cambria Math", Georgia, serif; font-size: 1.15rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: inline-block; }
+  .formula td { padding: 2px 8px; }
+
+  .viz { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 720px) { .viz { grid-template-columns: 1fr; } }
+  .stack { min-height: 260px; display: flex; flex-direction: column-reverse; gap: 6px; padding: 10px; border: 2px dashed #c9c4b8; border-radius: 10px; background: #fbfaf7; }
+  .frame { background: var(--accent-soft); border: 1px solid #b8cde3; border-radius: 8px; padding: 7px 10px; font-family: Consolas, monospace; font-size: .9rem; animation: pop .25s ease; }
+  .frame.top { background: #fff3c4; border-color: #e5c96b; }
+  .frame.base { background: var(--ok-soft); border-color: #9fd0b2; }
+  @keyframes pop { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .vizmsg { min-height: 3.2em; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; }
+  .btn { font: inherit; font-size: .93rem; border: 1px solid var(--accent); background: var(--accent); color: #fff; padding: 7px 16px; border-radius: 8px; cursor: pointer; }
+  .btn.ghost { background: #fff; color: var(--accent); }
+  .btn.warm { background: var(--warm); border-color: var(--warm); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  canvas#sierp { width: 100%; max-width: 420px; aspect-ratio: 1.15; background: #fff; border: 1px solid var(--line); border-radius: 10px; display: block; }
+
+  .task { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
+  .task.right { border-color: #9fd0b2; background: #f6fbf8; }
+  .task.wrong { border-color: #e7b2a8; background: #fdf7f5; }
+  .task h4 { display: flex; gap: 10px; align-items: baseline; }
+  .task h4 .n { flex: 0 0 auto; background: var(--ink); color: #fff; border-radius: 6px; font-size: .8rem; padding: 1px 8px; }
+  .opts label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; margin: 6px 0; cursor: pointer; background: #fff; }
+  .opts label:hover { border-color: var(--accent); }
+  .opts input { margin-top: 5px; }
+  input.txt, textarea.txt, select.txt { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid #cdc8bc; border-radius: 8px; background: #fff; }
+  textarea.txt { min-height: 90px; font-family: Consolas, monospace; font-size: .92rem; }
+  textarea.prose { font-family: inherit; min-height: 70px; }
+  input.short { max-width: 220px; font-family: Consolas, monospace; }
+  .mark { font-weight: 700; margin-left: auto; }
+  .mark.ok { color: var(--ok); } .mark.no { color: var(--bad); }
+  .submitbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; position: sticky; bottom: 10px; box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+  .result { font-weight: 700; }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 720px) { .match-grid { grid-template-columns: 1fr; } }
+  .mrow { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: #fff; }
+  .mrow b { flex: 1; }
+  .mrow select { width: 76px; }
+  .mrow.right { border-color: #9fd0b2; background: var(--ok-soft); }
+  .mrow.wrong { border-color: #e7b2a8; background: var(--bad-soft); }
+  .def { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: #fff; display: flex; gap: 10px; }
+  .def .L { flex: 0 0 auto; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; background: var(--warm); color: #fff; font-weight: 700; }
+  .moods { display: flex; gap: 10px; flex-wrap: wrap; }
+  .moods label { flex: 1 1 180px; border: 2px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; background: #fff; }
+  .moods label .e { font-size: 2rem; display: block; }
+  .moods input { display: none; }
+  .moods input:checked + span { color: var(--accent); }
+  .moods label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .checks label { display: flex; gap: 10px; padding: 6px 0; cursor: pointer; }
+
+  /* Мұғалім беті */
+  .tw { overflow-x: auto; }
+  table.res { width: 100%; border-collapse: collapse; font-size: .93rem; background: #fff; }
+  table.res th, table.res td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; white-space: nowrap; }
+  table.res th { background: #f1efe9; position: sticky; top: 0; }
+  table.res tr.st { cursor: pointer; }
+  table.res tr.st:hover { background: #faf8f3; }
+  table.res tr.open { background: var(--accent-soft); }
+  .sc { display: inline-block; min-width: 54px; text-align: center; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+  .sc.none { color: #aaa; background: #f3f2ee; font-weight: 400; }
+  .sc.hi { background: var(--ok-soft); color: var(--ok); }
+  .sc.mid { background: #fff3c4; color: #8a6500; }
+  .sc.lo { background: var(--bad-soft); color: var(--bad); }
+  td.detail { white-space: normal !important; background: #fcfbf8; }
+  .dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; padding: 6px 0; }
+  .dgrid h4 { margin: 0 0 6px; }
+  .ans { font-size: .9rem; padding: 4px 0; border-bottom: 1px dotted var(--line); }
+  .ans .y { color: var(--ok); font-weight: 700; } .ans .x { color: var(--bad); font-weight: 700; }
+  .ans pre { margin: 4px 0 0; white-space: pre-wrap; font: 13px/1.45 Consolas, monospace; background: #f1efe9; padding: 6px 8px; border-radius: 6px; }
+  .stats .bar { display: grid; grid-template-columns: 52px 1fr 70px; gap: 8px; align-items: center; margin: 5px 0; font-size: .9rem; }
+  .stats .track { height: 14px; background: #eeebe4; border-radius: 7px; overflow: hidden; }
+  .stats .fill { height: 100%; background: var(--accent); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .kpi .v { font-size: 1.6rem; font-weight: 700; }
+  .kpi .l { font-size: .85rem; color: var(--muted); }
+  .stage { display: grid; grid-template-columns: 74px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .stage:last-child { border-bottom: 0; }
+  .stage .min { font-weight: 700; color: var(--warm); font-size: .95rem; }
+  .stage .min small { display: block; color: var(--muted); font-weight: 400; }
+  .timer { font: 700 1.6rem/1 Consolas, monospace; }
+  footer.foot { text-align: center; color: var(--muted); font-size: .82rem; padding: 20px; }
+  .hidden { display: none !important; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 10px; z-index: 50; font-size: .93rem; }
+  .drop { border: 2px dashed #b9c7d8; border-radius: 12px; padding: 22px; text-align: center; background: #fbfcfe; }
+  .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  @media (max-width: 720px) {
+    header.top { position: static; }
+    nav.tabs { top: 0; }
+    .top-inner { gap: 8px 12px; }
+  }
+</style>
+</head>
+<body data-lang="kk">
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">Рекурсия <small>9B · <span class="kk">Информатика және ЖИ</span><span class="ru">Информатика и ИИ</span></small></div>
+    <div class="spacer"></div>
+    <div class="who" id="whoBox">
+      <span class="kk">Мен:</span><span class="ru">Я:</span>
+      <select id="who"></select>
+    </div>
+    <div class="langs" role="group" aria-label="Тіл / Язык">
+      <button data-lang="kk" class="on">ҚАЗ</button>
+      <button data-lang="ru">РУС</button>
+    </div>
+  </div>
+</header>
+
+
+<!-- ===================== ОҚУШЫ БЕТІ ===================== -->
+<div id="studentApp">
+<nav class="tabs"><div class="tabs-inner" id="tabs">
+  <button data-tab="goals" class="on"><span class="kk">1. Тақырып және мақсат</span><span class="ru">1. Тема и цели</span></button>
+  <button data-tab="theory"><span class="kk">2. Түсіндіру</span><span class="ru">2. Объяснение</span></button>
+  <button data-tab="examples"><span class="kk">3. Мысалдар</span><span class="ru">3. Примеры</span></button>
+  <button data-tab="matching"><span class="kk">4. Сәйкестендіру</span><span class="ru">4. Сопоставление</span><span class="done" data-done="matching"></span></button>
+  <button data-tab="errors"><span class="kk">5. Қатені тап</span><span class="ru">5. Найди ошибку</span><span class="done" data-done="errors"></span></button>
+  <button data-tab="formative"><span class="kk">6. Қалыптастырушы бағалау</span><span class="ru">6. Формативное оценивание</span><span class="done" data-done="formative"></span></button>
+  <button data-tab="reflection"><span class="kk">7. Рефлексия</span><span class="ru">7. Рефлексия</span><span class="done" data-done="reflection"></span></button>
+  <button data-tab="export"><span class="kk">8. Мұғалімге жіберу</span><span class="ru">8. Отправить учителю</span></button>
+</div></nav>
+
+<main>
+<div class="banner hidden" id="pickBanner">
+  <span class="kk">Тапсырмаларды орындамас бұрын жоғарғы оң жақтағы тізімнен <b>өз аты-жөніңді</b> таңда.</span>
+  <span class="ru">Прежде чем выполнять задания, выбери <b>свою фамилию и имя</b> в списке вверху справа.</span>
+</div>
+
+<!-- ========== 1. ТАҚЫРЫП ЖӘНЕ МАҚСАТ ========== -->
+<section class="page on" id="p-goals">
+  <div class="card">
+    <span class="pill"><span class="kk">Жаңа тақырып</span><span class="ru">Новая тема</span></span>
+    <h2 style="margin-top:10px"><span class="kk">Рекурсия. Рекурсивті объектілер мен рекурсивті функциялар</span><span class="ru">Рекурсия. Рекурсивные объекты и рекурсивные функции</span></h2>
+    <p class="lead"><span class="kk">Үлкен есепті шешу үшін оны дәл сондай, бірақ кішірек есепке келтіруге бола ма? Бүгін осындай ойлау тәсілін — рекурсияны — үйренеміз және оны Python тілінде функция арқылы жазамыз.</span><span class="ru">Можно ли решить большую задачу, сведя её к точно такой же, но меньшей задаче? Сегодня изучим этот способ мышления — рекурсию — и запишем его на Python в виде функции.</span></p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0"><span class="kk">Оқу мақсаттары</span><span class="ru">Цели обучения</span></h3>
+      <div class="goal"><b class="code">9.2.5.10</b><div><span class="kk">Рекурсивті объект тұжырымдамасын түсіндіру; рекурсивті алгоритмдерге мысалдар келтіру.</span><span class="ru">Объяснять понятие рекурсивного объекта; приводить примеры рекурсивных алгоритмов.</span></div></div>
+      <div class="goal"><b class="code">9.2.5.11</b><div><span class="kk">Бағдарламалау тілінде есептерді шешу кезінде рекурсивті функцияларды қолдану тәсілдерін меңгеру.</span><span class="ru">Владеть способами применения рекурсивных функций при решении задач на языке программирования.</span></div></div>
+      <h3><span class="kk">Сабақ мақсаты</span><span class="ru">Цель урока</span></h3>
+      <ul class="clean">
+        <li><span class="kk"><b>Барлық оқушылар:</b> рекурсивті объектіні анықтап, өмірден және математикадан мысал келтіреді; рекурсивті функцияның базалық жағдайы мен рекурсивті қадамын кодтан табады.</span><span class="ru"><b>Все учащиеся:</b> дают определение рекурсивного объекта и приводят примеры из жизни и математики; находят в коде базовый случай и рекурсивный шаг.</span></li>
+        <li><span class="kk"><b>Оқушылардың көбі:</b> рекурсивті функцияның орындалу ретін қадамдап сипаттап, нәтижесін болжайды; кодтағы типтік қателерді түзетеді.</span><span class="ru"><b>Большинство учащихся:</b> пошагово описывают выполнение рекурсивной функции и предсказывают результат; исправляют типичные ошибки в коде.</span></li>
+        <li><span class="kk"><b>Кейбір оқушылар:</b> берілген есепке рекурсивті функцияны өздері құрастырады және рекурсия мен циклды салыстырады.</span><span class="ru"><b>Некоторые учащиеся:</b> самостоятельно составляют рекурсивную функцию для задачи и сравнивают рекурсию с циклом.</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0"><span class="kk">Күтілетін нәтижелер</span><span class="ru">Ожидаемые результаты</span></h3>
+      <p class="muted"><span class="kk">Сабақ соңында мен:</span><span class="ru">К концу урока я:</span></p>
+      <ol class="outcomes">
+        <li><span class="kk">рекурсивті объектінің анықтамасын айтып, кемінде үш мысал келтіремін;</span><span class="ru">формулирую определение рекурсивного объекта и привожу не менее трёх примеров;</span></li>
+        <li><span class="kk">рекурсивті алгоритмнің екі бөлігін — базалық жағдай мен рекурсивті қадамды — кодтан көрсетемін;</span><span class="ru">показываю в коде две части рекурсивного алгоритма — базовый случай и рекурсивный шаг;</span></li>
+        <li><span class="kk">рекурсивті функция шақыруларын стек арқылы қадамдап сипаттап, нәтижесін болжаймын;</span><span class="ru">пошагово описываю вызовы рекурсивной функции через стек и предсказываю результат;</span></li>
+        <li><span class="kk">рекурсивті кодтағы типтік қателерді тауып, түзетемін;</span><span class="ru">нахожу и исправляю типичные ошибки в рекурсивном коде;</span></li>
+        <li><span class="kk">Python тілінде қарапайым рекурсивті функция жазамын.</span><span class="ru">пишу простую рекурсивную функцию на Python.</span></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0"><span class="kk">Сабақтың жоспары</span><span class="ru">План урока</span></h3>
+    <table class="t">
+      <tr><th>#</th><th><span class="kk">Кезең</span><span class="ru">Этап</span></th><th><span class="kk">Не істейміз</span><span class="ru">Что делаем</span></th></tr>
+      <tr><td>2</td><td><span class="kk">Түсіндіру</span><span class="ru">Объяснение</span></td><td><span class="kk">Рекурсивті объект, рекурсивті алгоритм, шақырулар стегі</span><span class="ru">Рекурсивный объект, рекурсивный алгоритм, стек вызовов</span></td></tr>
+      <tr><td>3</td><td><span class="kk">Мысалдар</span><span class="ru">Примеры</span></td><td><span class="kk">7 дайын рекурсивті функция</span><span class="ru">7 готовых рекурсивных функций</span></td></tr>
+      <tr><td>4</td><td><span class="kk">Сәйкестендіру</span><span class="ru">Сопоставление</span></td><td><span class="kk">6 термин — 6 анықтама</span><span class="ru">6 терминов — 6 определений</span></td></tr>
+      <tr><td>5</td><td><span class="kk">Қатені тап</span><span class="ru">Найди ошибку</span></td><td><span class="kk">5 код, жеке жұмыс</span><span class="ru">5 кодов, индивидуальная работа</span></td></tr>
+      <tr><td>6</td><td><span class="kk">Қалыптастырушы бағалау</span><span class="ru">Формативное оценивание</span></td><td><span class="kk">10 тапсырма</span><span class="ru">10 заданий</span></td></tr>
+      <tr><td>7</td><td><span class="kk">Рефлексия</span><span class="ru">Рефлексия</span></td><td><span class="kk">Не үйрендім, не қиын болды</span><span class="ru">Чему научился, что было трудно</span></td></tr>
+      <tr><td>8</td><td><span class="kk">Мұғалімге жіберу</span><span class="ru">Отправить учителю</span></td><td><span class="kk">Нәтиже файлын жүктеп, мұғалімге жіберу</span><span class="ru">Скачать файл с результатом и отправить учителю</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ========== 2. ТҮСІНДІРУ ========== -->
+<section class="page" id="p-theory">
+  <div class="card">
+    <span class="pill">1</span>
+    <h2 style="margin-top:8px"><span class="kk">Матрешканы ашып көрейік</span><span class="ru">Откроем матрёшку</span></h2>
+    <p><span class="kk">Матрешканы ашсаң, ішінен дәл сондай, бірақ кішірек матрешка шығады. Оны ашсаң — тағы да кішірегі. Бұл процесс шексіз жалғаспайды: ең кішкентай матрешка ашылмайды, сонда тоқтаймыз.</span><span class="ru">Открыв матрёшку, находишь внутри точно такую же, только меньше. Откроешь её — внутри ещё меньше. Бесконечно это не продолжается: самая маленькая матрёшка не открывается, и на ней мы останавливаемся.</span></p>
+    <p><span class="kk">Осы қарапайым ойыншықта рекурсияның екі негізгі идеясы бар:</span><span class="ru">В этой простой игрушке заложены две главные идеи рекурсии:</span></p>
+    <ul class="clean">
+      <li><span class="tag step"><span class="kk">рекурсивті қадам</span><span class="ru">рекурсивный шаг</span></span><span class="kk">үлкен объектінің ішінде өзіне ұқсас кішірек объект бар;</span><span class="ru">внутри большого объекта находится похожий на него меньший объект;</span></li>
+      <li><span class="tag base"><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></span><span class="kk">ең кіші объект енді бөлінбейді — процесс сонда тоқтайды.</span><span class="ru">самый маленький объект уже не делится — на нём процесс заканчивается.</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="pill">2</span>
+    <h2 style="margin-top:8px"><span class="kk">Рекурсивті объект дегеніміз не?</span><span class="ru">Что такое рекурсивный объект?</span></h2>
+    <div class="key"><span class="kk"><b>Рекурсивті объект</b> — құрылымы немесе анықтамасы өзінің кішірек (қарапайым) нұсқасы арқылы берілетін объект. <b>Рекурсия</b> (лат. <i>recursio</i> — «қайта оралу») — объектіні немесе процесті өзі арқылы анықтау тәсілі.</span><span class="ru"><b>Рекурсивный объект</b> — объект, структура или определение которого задаётся через его же уменьшенную (более простую) версию. <b>Рекурсия</b> (лат. <i>recursio</i> — «возвращение») — способ определения объекта или процесса через самого себя.</span></div>
+    <div class="grid3" style="margin-top:14px">
+      <div class="obj"><div class="ico">🪆</div><h4><span class="kk">Матрешка</span><span class="ru">Матрёшка</span></h4><p><span class="kk">Матрешка = сыртқы қабық + ішіндегі матрешка. Ең кішісі — базалық жағдай.</span><span class="ru">Матрёшка = внешняя оболочка + матрёшка внутри. Самая маленькая — базовый случай.</span></p></div>
+      <div class="obj"><div class="ico">🪞</div><h4><span class="kk">Қарама-қарсы екі айна</span><span class="ru">Два зеркала напротив</span></h4><p><span class="kk">Айнадағы бейненің ішінде тағы бейне көрінеді (Дросте эффектісі). Бейне кішірейіп, көзге көрінбей қалғанда «тоқтайды».</span><span class="ru">Внутри отражения видно ещё одно отражение (эффект Дросте). Изображение уменьшается и «останавливается», когда становится неразличимым.</span></p></div>
+      <div class="obj"><div class="ico">📁</div><h4><span class="kk">Компьютердегі қалталар</span><span class="ru">Папки на компьютере</span></h4><p><span class="kk">Қалтаның ішінде файлдар мен басқа қалталар болады; олардың ішінде тағы қалталар. Бос қалта — базалық жағдай.</span><span class="ru">Папка содержит файлы и другие папки, а в них — снова папки. Пустая папка — базовый случай.</span></p></div>
+      <div class="obj"><div class="ico">🌳</div><h4><span class="kk">Ағаш</span><span class="ru">Дерево</span></h4><p><span class="kk">Ағаш = дің + бірнеше кішірек «ағаш» (бұтақтар). Бұтақтарсыз жапырақ — базалық жағдай.</span><span class="ru">Дерево = ствол + несколько меньших «деревьев» (ветвей). Лист без ветвей — базовый случай.</span></p></div>
+      <div class="obj"><div class="ico">🔢</div><h4><span class="kk">Натурал сандар</span><span class="ru">Натуральные числа</span></h4><p><span class="kk">1 — натурал сан. Егер <i>n</i> натурал сан болса, онда <i>n</i> + 1 де натурал сан.</span><span class="ru">1 — натуральное число. Если <i>n</i> — натуральное число, то <i>n</i> + 1 тоже натуральное.</span></p></div>
+      <div class="obj"><div class="ico">🔺</div><h4><span class="kk">Фракталдар</span><span class="ru">Фракталы</span></h4><p><span class="kk">Серпинский үшбұрышы үш кішірек Серпинский үшбұрышынан тұрады. Төменде өзің құрып көр.</span><span class="ru">Треугольник Серпинского состоит из трёх меньших треугольников Серпинского. Построй его ниже сам.</span></p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="pill">3</span>
+    <h2 style="margin-top:8px"><span class="kk">Фрактал: рекурсияны көзбен көру</span><span class="ru">Фрактал: рекурсия, которую видно</span></h2>
+    <div class="viz">
+      <div>
+        <canvas id="sierp" width="460" height="400"></canvas>
+        <div class="row" style="margin-top:10px">
+          <label for="depth"><span class="kk">Тереңдік:</span><span class="ru">Глубина:</span> <b id="depthVal">0</b></label>
+          <input type="range" id="depth" min="0" max="7" value="0" style="flex:1">
+        </div>
+      </div>
+      <div>
+        <p><span class="kk">Сурет мына ереже бойынша салынады:</span><span class="ru">Рисунок строится по правилу:</span></p>
+        <ul class="clean">
+          <li><span class="tag base"><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></span><span class="kk">тереңдік = 0 болса, жай ғана толық үшбұрыш салынады;</span><span class="ru">если глубина = 0, рисуется обычный закрашенный треугольник;</span></li>
+          <li><span class="tag step"><span class="kk">рекурсивті қадам</span><span class="ru">рекурсивный шаг</span></span><span class="kk">әйтпесе үшбұрыш үш бұрыштағы жарты өлшемді үшбұрышқа бөлінеді де, әрқайсысы <b>сол ереже бойынша</b>, бірақ тереңдігі 1-ге кем етіп салынады.</span><span class="ru">иначе треугольник делится на три угловых треугольника половинного размера, и каждый рисуется <b>по тому же правилу</b>, но с глубиной на 1 меньше.</span></li>
+        </ul>
+        <pre class="code">def sierpinski(x, y, size, depth):
+    if depth == 0:
+        draw_triangle(x, y, size)
+        return
+    half = size / 2
+    sierpinski(x, y, half, depth - 1)
+    sierpinski(x + half, y, half, depth - 1)
+    sierpinski(x + half / 2, y - half, half, depth - 1)</pre>
+        <p class="muted"><span class="kk">Тереңдікті 1-ге арттырған сайын үшбұрыштар саны 3 есе өседі: 1, 3, 9, 27, ... Жүгірткіні жылжытып тексер.</span><span class="ru">С каждым увеличением глубины на 1 число треугольников растёт в 3 раза: 1, 3, 9, 27, ... Проверь, двигая ползунок.</span> <b id="triCount"></b></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="pill">4</span>
+    <h2 style="margin-top:8px"><span class="kk">Математикадағы рекурсивті анықтама: факториал</span><span class="ru">Рекурсивное определение в математике: факториал</span></h2>
+    <p><span class="kk"><i>n</i>! (n факториал) — 1-ден <i>n</i>-ге дейінгі натурал сандардың көбейтіндісі: 4! = 1 · 2 · 3 · 4 = 24. Сол анықтаманы рекурсивті түрде былай жазуға болады:</span><span class="ru"><i>n</i>! (n факториал) — произведение натуральных чисел от 1 до <i>n</i>: 4! = 1 · 2 · 3 · 4 = 24. Это же определение можно записать рекурсивно:</span></p>
+    <div class="formula"><table>
+      <tr><td rowspan="2" style="font-size:1.6rem">n! =</td><td>1,</td><td><span class="kk">егер n = 0 немесе n = 1</span><span class="ru">если n = 0 или n = 1</span></td><td><span class="tag base"><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></span></td></tr>
+      <tr><td>n · (n − 1)!,</td><td><span class="kk">егер n &gt; 1</span><span class="ru">если n &gt; 1</span></td><td><span class="tag step"><span class="kk">рекурсивті қадам</span><span class="ru">рекурсивный шаг</span></span></td></tr>
+    </table></div>
+    <p style="margin-top:12px"><span class="kk">4! есептеу үшін 3! білу жеткілікті, 3! үшін — 2!, ал 1! = 1 екені бізге бірден белгілі. Есеп әр қадамда кішірейіп, базалық жағдайға жетеді:</span><span class="ru">Чтобы найти 4!, достаточно знать 3!, для 3! — 2!, а то, что 1! = 1, известно сразу. Задача на каждом шаге уменьшается и доходит до базового случая:</span></p>
+    <div class="out">4! = 4 · 3! = 4 · 3 · 2! = 4 · 3 · 2 · 1! = 4 · 3 · 2 · 1 = 24</div>
+  </div>
+
+  <div class="card">
+    <span class="pill">5</span>
+    <h2 style="margin-top:8px"><span class="kk">Рекурсивті алгоритм және рекурсивті функция</span><span class="ru">Рекурсивный алгоритм и рекурсивная функция</span></h2>
+    <div class="key"><span class="kk"><b>Рекурсивті алгоритм</b> — есепті өзімен бірдей, бірақ кішірек бір немесе бірнеше есепке келтіріп шешетін алгоритм. <b>Рекурсивті функция</b> — өз денесінде өзін-өзі шақыратын функция.</span><span class="ru"><b>Рекурсивный алгоритм</b> — алгоритм, решающий задачу сведением её к одной или нескольким таким же, но меньшим задачам. <b>Рекурсивная функция</b> — функция, которая вызывает саму себя в своём теле.</span></div>
+    <div class="grid2">
+      <div>
+        <h4><span class="kk">Кез келген рекурсивті функцияның екі бөлігі бар</span><span class="ru">У любой рекурсивной функции две части</span></h4>
+        <p><span class="tag base"><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></span><span class="kk">функция өзін шақырмай, жауапты бірден қайтаратын шарт. Ол рекурсияны тоқтатады.</span><span class="ru">условие, при котором функция сразу возвращает ответ, не вызывая себя. Оно останавливает рекурсию.</span></p>
+        <p><span class="tag step"><span class="kk">рекурсивті қадам</span><span class="ru">рекурсивный шаг</span></span><span class="kk">функция өзін <b>кішірейтілген</b> аргументпен шақырып, алынған нәтижені өз жауабын құруға пайдаланады.</span><span class="ru">функция вызывает себя с <b>уменьшенным</b> аргументом и использует полученный результат для построения своего ответа.</span></p>
+      </div>
+      <div>
+        <h4><span class="kk">Жалпы үлгі (Python)</span><span class="ru">Общий шаблон (Python)</span></h4>
+        <pre class="code">def f(n):
+    if n == 1:                # базалық жағдай / базовый случай
+        return 1
+    return n * f(n - 1)       # рекурсивті қадам / рекурсивный шаг</pre>
+      </div>
+    </div>
+    <h4 style="margin-top:14px"><span class="kk">Дұрыс рекурсияның үш ережесі</span><span class="ru">Три правила правильной рекурсии</span></h4>
+    <ol>
+      <li><span class="kk">Кемінде бір <b>базалық жағдай</b> болуы керек.</span><span class="ru">Должен быть хотя бы один <b>базовый случай</b>.</span></li>
+      <li><span class="kk">Әр рекурсивті шақыруда аргумент базалық жағдайға <b>жақындауы</b> керек (мысалы, <code>n - 1</code>) және оған міндетті түрде <b>жетуі</b> керек.</span><span class="ru">При каждом рекурсивном вызове аргумент должен <b>приближаться</b> к базовому случаю (например, <code>n - 1</code>) и обязательно его <b>достигать</b>.</span></li>
+      <li><span class="kk">Рекурсивті шақырудың нәтижесін <b>пайдалану</b> керек: көбіне <code>return</code> арқылы қайтарылады.</span><span class="ru">Результат рекурсивного вызова нужно <b>использовать</b>: обычно его возвращают через <code>return</code>.</span></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <span class="pill">6</span>
+    <h2 style="margin-top:8px"><span class="kk">Рекурсивті функция қалай орындалады? Шақырулар стегі</span><span class="ru">Как выполняется рекурсивная функция? Стек вызовов</span></h2>
+    <p><span class="kk">Функция өзін шақырғанда, ағымдағы шақыру <b>аяқталмай күтіп тұрады</b>. Python әрбір күтіп тұрған шақыруды (оның <i>n</i> мәнімен бірге) <b>шақырулар стегіне</b> жазады. Стек — табақтар үйіндісі сияқты: соңғы қойылған табақ бірінші алынады.</span><span class="ru">Когда функция вызывает себя, текущий вызов <b>не завершается, а ждёт</b>. Python записывает каждый ожидающий вызов (вместе с его значением <i>n</i>) в <b>стек вызовов</b>. Стек похож на стопку тарелок: последняя положенная тарелка снимается первой.</span></p>
+    <p><span class="kk">Орындалу екі кезеңнен тұрады: <b>① тереңдікке түсу</b> — шақырулар стекке жиналады; <b>② кері қайту</b> — базалық жағдайдан бастап нәтижелер жоғары қарай қайтарылып, шақырулар стектен алынады.</span><span class="ru">Выполнение проходит в два этапа: <b>① спуск</b> — вызовы накапливаются в стеке; <b>② возврат</b> — начиная с базового случая, результаты передаются вверх, и вызовы снимаются со стека.</span></p>
+    <div class="viz">
+      <div>
+        <pre class="code numbered" id="factCode">def factorial(n):
+    if n == 1:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(4))</pre>
+        <div class="row">
+          <label><span class="kk">n =</span><span class="ru">n =</span>
+            <select id="vizN" class="txt" style="width:70px;display:inline-block"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+          </label>
+          <button class="btn ghost" id="vizReset"><span class="kk">Басынан</span><span class="ru">Сначала</span></button>
+          <button class="btn ghost" id="vizBack">◀</button>
+          <button class="btn" id="vizNext"><span class="kk">Келесі қадам ▶</span><span class="ru">Следующий шаг ▶</span></button>
+        </div>
+        <div class="vizmsg" id="vizMsg"></div>
+      </div>
+      <div>
+        <div class="muted" style="font-size:.88rem;margin-bottom:4px"><span class="kk">Шақырулар стегі (жоғарғысы — қазір орындалып жатқаны)</span><span class="ru">Стек вызовов (верхний — выполняется сейчас)</span></div>
+        <div class="stack" id="vizStack"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="pill">7</span>
+    <h2 style="margin-top:8px"><span class="kk"><code>print</code> шақырудан бұрын ба, кейін бе? Реттің маңызы</span><span class="ru"><code>print</code> до вызова или после? Важность порядка</span></h2>
+    <p><span class="kk">Екі функцияның айырмашылығы — тек бір жолдың орнында. Бірақ нәтижелері қарама-қарсы.</span><span class="ru">Две функции отличаются только положением одной строки. Но результаты противоположны.</span></p>
+    <div class="grid2">
+      <div>
+        <h4><span class="kk">A: алдымен шығару, сосын шақыру</span><span class="ru">A: сначала вывод, потом вызов</span></h4>
+        <pre class="code">def down(n):
+    if n == 0:
+        return
+    print(n)
+    down(n - 1)
+
+down(3)</pre>
+        <div class="out">3
+2
+1</div>
+        <p class="muted"><span class="kk">Сандар <b>тереңдікке түсу</b> кезінде шығады.</span><span class="ru">Числа выводятся во время <b>спуска</b>.</span></p>
+      </div>
+      <div>
+        <h4><span class="kk">B: алдымен шақыру, сосын шығару</span><span class="ru">B: сначала вызов, потом вывод</span></h4>
+        <pre class="code">def up(n):
+    if n == 0:
+        return
+    up(n - 1)
+    print(n)
+
+up(3)</pre>
+        <div class="out">1
+2
+3</div>
+        <p class="muted"><span class="kk">Әр <code>print</code> өз шақыруы аяқталғанда, яғни <b>кері қайту</b> кезінде орындалады.</span><span class="ru">Каждый <code>print</code> выполняется, когда завершается вложенный вызов, то есть во время <b>возврата</b>.</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="pill">8</span>
+    <h2 style="margin-top:8px"><span class="kk">Базалық жағдай болмаса не болады?</span><span class="ru">Что будет без базового случая?</span></h2>
+    <pre class="code">def forever(n):
+    print(n)
+    forever(n + 1)
+
+forever(1)</pre>
+    <div class="out">1
+2
+...
+RecursionError: maximum recursion depth exceeded</div>
+    <p><span class="kk">Функция тоқтамайды, ал стекке шақырулар жинала береді. Python стектің шексіз өсуіне жол бермейді: <b>рекурсия тереңдігінің шегі</b> әдепкі бойынша шамамен 1000 шақыру (<code>sys.getrecursionlimit()</code> арқылы тексеруге болады). Шектен асқанда <code>RecursionError</code> қатесі шығады.</span><span class="ru">Функция не останавливается, а вызовы накапливаются в стеке. Python не даёт стеку расти бесконечно: <b>предел глубины рекурсии</b> по умолчанию — около 1000 вызовов (проверить можно через <code>sys.getrecursionlimit()</code>). При его превышении возникает ошибка <code>RecursionError</code>.</span></p>
+    <div class="note"><span class="kk"><b>Типтік қателер:</b> базалық жағдай жоқ; аргумент кішіреймейді (<code>f(n)</code> орнына <code>f(n - 1)</code> болуы керек); аргумент базалық жағдайдың «жанынан өтіп кетеді» (мысалы, <code>n - 2</code> тақ саннан 0-ге жетпейді); рекурсивті шақырудың алдында <code>return</code> ұмытылған.</span><span class="ru"><b>Типичные ошибки:</b> нет базового случая; аргумент не уменьшается (нужно <code>f(n - 1)</code> вместо <code>f(n)</code>); аргумент «перескакивает» базовый случай (например, <code>n - 2</code> от нечётного числа не попадает в 0); забыт <code>return</code> перед рекурсивным вызовом.</span></div>
+  </div>
+
+  <div class="card">
+    <span class="pill">9</span>
+    <h2 style="margin-top:8px"><span class="kk">Рекурсия мен цикл</span><span class="ru">Рекурсия и цикл</span></h2>
+    <p><span class="kk">Факториалды цикл арқылы да есептеуге болады. Екі шешімді салыстырайық:</span><span class="ru">Факториал можно вычислить и циклом. Сравним два решения:</span></p>
+    <div class="grid2">
+      <pre class="code">def factorial_rec(n):
+    if n == 1:
+        return 1
+    return n * factorial_rec(n - 1)</pre>
+      <pre class="code">def factorial_loop(n):
+    result = 1
+    for i in range(2, n + 1):
+        result = result * i
+    return result</pre>
+    </div>
+    <table class="t" style="margin-top:10px">
+      <tr><th></th><th><span class="kk">Рекурсия</span><span class="ru">Рекурсия</span></th><th><span class="kk">Цикл (итерация)</span><span class="ru">Цикл (итерация)</span></th></tr>
+      <tr><td><span class="kk">Идея</span><span class="ru">Идея</span></td><td><span class="kk">есепті өзінің кішірек нұсқасына келтіру</span><span class="ru">сведение задачи к её меньшей версии</span></td><td><span class="kk">бір әрекетті шарт орындалғанша қайталау</span><span class="ru">повторение действия, пока выполняется условие</span></td></tr>
+      <tr><td><span class="kk">Тоқтау</span><span class="ru">Остановка</span></td><td><span class="kk">базалық жағдай</span><span class="ru">базовый случай</span></td><td><span class="kk">цикл шарты</span><span class="ru">условие цикла</span></td></tr>
+      <tr><td><span class="kk">Жад</span><span class="ru">Память</span></td><td><span class="kk">әр шақыру стекте орын алады; тереңдік шектеулі</span><span class="ru">каждый вызов занимает место в стеке; глубина ограничена</span></td><td><span class="kk">қосымша жад аз қажет</span><span class="ru">дополнительной памяти нужно мало</span></td></tr>
+      <tr><td><span class="kk">Қашан ыңғайлы</span><span class="ru">Когда удобна</span></td><td><span class="kk">есептің өзі рекурсивті болғанда: ағаштар, қалталар, фракталдар, «бөліп ал да жең» алгоритмдері</span><span class="ru">когда задача сама рекурсивна: деревья, папки, фракталы, алгоритмы «разделяй и властвуй»</span></td><td><span class="kk">қарапайым қайталауларда, үлкен деректерде</span><span class="ru">для простых повторений и больших объёмов данных</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <span class="pill">10</span>
+    <h2 style="margin-top:8px"><span class="kk">Рекурсивті функцияны жазудың 4 сұрағы</span><span class="ru">4 вопроса для написания рекурсивной функции</span></h2>
+    <ol class="outcomes">
+      <li><span class="kk"><b>Ең қарапайым жағдай қандай?</b> Жауабы бірден белгілі мән (n = 0, n = 1, бос жол, бір таңбалы сан). Бұл — базалық жағдай.</span><span class="ru"><b>Какой случай самый простой?</b> Значение, ответ для которого известен сразу (n = 0, n = 1, пустая строка, однозначное число). Это базовый случай.</span></li>
+      <li><span class="kk"><b>Есепті қалай кішірейтемін?</b> n → n − 1, n → n // 10, жол → жолдың бір таңбасыз бөлігі.</span><span class="ru"><b>Как уменьшить задачу?</b> n → n − 1, n → n // 10, строка → строка без одного символа.</span></li>
+      <li><span class="kk"><b>Кішірек есептің жауабы дайын деп есептесем, үлкен есептің жауабын қалай құрамын?</b> Мысалы, n! = n · (n − 1)!.</span><span class="ru"><b>Если ответ для меньшей задачи готов, как получить ответ для большой?</b> Например, n! = n · (n − 1)!.</span></li>
+      <li><span class="kk"><b>Аргумент базалық жағдайға міндетті түрде жете ме?</b> Бірнеше мәнмен қолмен тексер.</span><span class="ru"><b>Обязательно ли аргумент дойдёт до базового случая?</b> Проверь вручную на нескольких значениях.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ========== 3. МЫСАЛДАР ========== -->
+<section class="page" id="p-examples">
+  <div class="card">
+    <h2><span class="kk">Рекурсивті алгоритмдерге мысалдар</span><span class="ru">Примеры рекурсивных алгоритмов</span></h2>
+    <p class="muted"><span class="kk">Әр мысалда базалық жағдай мен рекурсивті қадамды тауып, нәтижені кодты іске қоспай болжап көр. Содан кейін жауаппен салыстыр.</span><span class="ru">В каждом примере найди базовый случай и рекурсивный шаг и попробуй предсказать результат, не запуская код. Затем сравни с ответом.</span></p>
+  </div>
+  <div id="exList"></div>
+</section>
+
+<!-- ========== 4. СӘЙКЕСТЕНДІРУ ========== -->
+<section class="page" id="p-matching">
+  <div class="card">
+    <h2><span class="kk">Сәйкестендіру</span><span class="ru">Сопоставление</span></h2>
+    <p><span class="kk">Әр терминге сәйкес анықтаманың әрпін таңда. Әр әріп бір рет қолданылады. Барлығы 6 балл.</span><span class="ru">Для каждого термина выбери букву подходящего определения. Каждая буква используется один раз. Всего 6 баллов.</span></p>
+  </div>
+  <div class="match-grid">
+    <div class="card"><h3 style="margin-top:0"><span class="kk">Терминдер</span><span class="ru">Термины</span></h3><div id="mTerms"></div></div>
+    <div class="card"><h3 style="margin-top:0"><span class="kk">Анықтамалар</span><span class="ru">Определения</span></h3><div id="mDefs"></div></div>
+  </div>
+  <div class="submitbar" data-section="matching"></div>
+</section>
+
+<!-- ========== 5. ҚАТЕНІ ТАП ========== -->
+<section class="page" id="p-errors">
+  <div class="card">
+    <h2><span class="kk">Кодтағы қатені тап (жеке жұмыс)</span><span class="ru">Найди ошибку в коде (индивидуальная работа)</span></h2>
+    <p><span class="kk">Әр кодта бір қате бар. (1) Қатенің себебін таңда — 1 балл. (2) Төменгі өрісте кодты түзет — оны мұғалім тексереді.</span><span class="ru">В каждом коде одна ошибка. (1) Выбери причину ошибки — 1 балл. (2) В поле ниже исправь код — его проверит учитель.</span></p>
+  </div>
+  <div id="eList"></div>
+  <div class="submitbar" data-section="errors"></div>
+</section>
+
+<!-- ========== 6. ҚАЛЫПТАСТЫРУШЫ БАҒАЛАУ ========== -->
+<section class="page" id="p-formative">
+  <div class="card">
+    <h2><span class="kk">Қалыптастырушы бағалау: 10 тапсырма</span><span class="ru">Формативное оценивание: 10 заданий</span></h2>
+    <p><span class="kk">Әр тапсырма — 1 балл. Нәтижені шығару керек тапсырмаларда программа экранға не шығаратынын дәл жаз (бірнеше сан болса, бос орын арқылы).</span><span class="ru">Каждое задание — 1 балл. В заданиях на вывод запиши точно, что программа выведет на экран (если чисел несколько — через пробел).</span></p>
+    <table class="t" style="margin-top:6px">
+      <tr><th><span class="kk">Бағалау критерийі</span><span class="ru">Критерий оценивания</span></th><th><span class="kk">Тапсырмалар</span><span class="ru">Задания</span></th></tr>
+      <tr><td><span class="kk">Рекурсивті объект пен рекурсивті функция ұғымдарын түсіндіреді</span><span class="ru">Объясняет понятия рекурсивного объекта и рекурсивной функции</span></td><td>1, 2, 3</td></tr>
+      <tr><td><span class="kk">Рекурсивті функцияның орындалу нәтижесін анықтайды</span><span class="ru">Определяет результат выполнения рекурсивной функции</span></td><td>4, 5, 6, 7, 9, 10</td></tr>
+      <tr><td><span class="kk">Рекурсивті шақырулар санын анықтайды</span><span class="ru">Определяет количество рекурсивных вызовов</span></td><td>8</td></tr>
+    </table>
+  </div>
+  <div id="fList"></div>
+  <div class="submitbar" data-section="formative"></div>
+</section>
+
+<!-- ========== 7. РЕФЛЕКСИЯ ========== -->
+<section class="page" id="p-reflection">
+  <div class="card">
+    <h2><span class="kk">Рефлексия</span><span class="ru">Рефлексия</span></h2>
+    <p class="muted"><span class="kk">Мұнда дұрыс не бұрыс жауап жоқ. Шынайы жаз: бұл мұғалімге келесі сабақты жоспарлауға көмектеседі.</span><span class="ru">Здесь нет правильных и неправильных ответов. Пиши честно: это поможет учителю спланировать следующий урок.</span></p>
+    <h3><span class="kk">Тақырыпты қаншалықты түсіндім?</span><span class="ru">Насколько я понял тему?</span></h3>
+    <div class="moods" id="moods"></div>
+    <h3><span class="kk">Мен мұны істей аламын</span><span class="ru">Я умею это делать</span></h3>
+    <div class="checks" id="cans"></div>
+    <h3><span class="kk">Сөйлемді аяқта</span><span class="ru">Закончи предложение</span></h3>
+    <div id="rText"></div>
+  </div>
+  <div class="submitbar" data-section="reflection"></div>
+</section>
+
+<!-- ========== 8. МҰҒАЛІМГЕ ЖІБЕРУ ========== -->
+<section class="page" id="p-export">
+  <div class="card">
+    <h2><span class="kk">Нәтижені мұғалімге жіберу</span><span class="ru">Отправить результат учителю</span></h2>
+    <div id="exportBox"></div>
+  </div>
+</section>
+</main>
+</div>
+
+
+<footer class="foot">9.2.5.10 · 9.2.5.11 · Рекурсия · 9B</footer>
+
+<script>
+
+'use strict';
+/* ======================= Қызметтік функциялар ======================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const L = (kk, ru) => `<span class="kk">${kk}</span><span class="ru">${ru}</span>`;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2800);
+}
+
+/* Python кодын бояу */
+const KW = new Set('def return if elif else for while in and or not None True False import from pass break continue'.split(' '));
+const BI = new Set('print range len int str input sum'.split(' '));
+function highlight(code, numbered) {
+  const re = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)/gm;
+  let out = '', last = 0, m;
+  while ((m = re.exec(code))) {
+    out += esc(code.slice(last, m.index));
+    if (m[1]) out += `<span class="tk-com">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="tk-str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="tk-num">${m[3]}</span>`;
+    else {
+      const w = m[4], after = code.slice(re.lastIndex).match(/^\s*\(/);
+      if (KW.has(w)) out += `<span class="tk-kw">${w}</span>`;
+      else if (BI.has(w)) out += `<span class="tk-bi">${w}</span>`;
+      else if (after) out += `<span class="tk-fn">${w}</span>`;
+      else out += w;
+    }
+    last = re.lastIndex;
+  }
+  out += esc(code.slice(last));
+  if (numbered) out = out.split('\n').map((l, i) => `<span class="ln">${i + 1}</span>${l}`).join('\n');
+  return out;
+}
+function codeBlock(code, numbered) { return `<pre class="code">${highlight(code, numbered)}</pre>`; }
+function paintStaticCode() { $$('pre.code').forEach(p => { if (!p.dataset.painted) { p.innerHTML = highlight(p.textContent, p.classList.contains("numbered")); p.dataset.painted = 1; } }); }
+
+/* ======================= Тіл ======================= */
+function setLang(lang) {
+  document.body.dataset.lang = lang;
+  document.documentElement.lang = lang;
+  $$('.langs button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  localStorage.setItem('rec9b:lang', lang);
+  $$('[data-ph-kk]').forEach(el => { el.placeholder = el.dataset['ph' + (lang === 'kk' ? 'Kk' : 'Ru')]; });
+  if (window.renderViz) renderViz();
+}
+$$('.langs button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+const T = (kk, ru) => document.body.dataset.lang === 'ru' ? ru : kk;
+
+/* ======================= Мазмұн ======================= */
+const EXAMPLES = [
+  { t: ['Кері санау', 'Обратный отсчёт'],
+    code: 'def countdown(n):\n    if n == 0:\n        print("Старт!")\n        return\n    print(n)\n    countdown(n - 1)\n\ncountdown(3)',
+    out: '3\n2\n1\nСтарт!',
+    base: ['n == 0: «Старт!» шығарып, тоқтайды', 'n == 0: выводит «Старт!» и останавливается'],
+    step: ['n-ді шығарып, countdown(n - 1) шақырады', 'выводит n и вызывает countdown(n - 1)'],
+    how: ['Ең қарапайым рекурсия: функция мән қайтармайды, тек әр деңгейде бір әрекет орындайды.', 'Простейшая рекурсия: функция ничего не возвращает, а на каждом уровне выполняет одно действие.'] },
+  { t: ['1-ден n-ге дейінгі сандардың қосындысы', 'Сумма чисел от 1 до n'],
+    code: 'def summa(n):\n    if n == 1:\n        return 1\n    return n + summa(n - 1)\n\nprint(summa(5))',
+    out: '15',
+    base: ['n == 1 болса, қосынды 1-ге тең', 'при n == 1 сумма равна 1'],
+    step: ['summa(n) = n + summa(n − 1)', 'summa(n) = n + summa(n − 1)'],
+    how: ['summa(5) = 5 + summa(4) = 5 + 4 + summa(3) = … = 5 + 4 + 3 + 2 + 1 = 15.', 'summa(5) = 5 + summa(4) = 5 + 4 + summa(3) = … = 5 + 4 + 3 + 2 + 1 = 15.'] },
+  { t: ['Санның цифрларының қосындысы', 'Сумма цифр числа'],
+    code: 'def digit_sum(n):\n    if n < 10:\n        return n\n    return n % 10 + digit_sum(n // 10)\n\nprint(digit_sum(2026))',
+    out: '10',
+    base: ['бір таңбалы санның цифрларының қосындысы — санның өзі', 'сумма цифр однозначного числа — само число'],
+    step: ['соңғы цифр (n % 10) + қалған бөліктің (n // 10) цифрларының қосындысы', 'последняя цифра (n % 10) + сумма цифр остальной части (n // 10)'],
+    how: ['2026 → 6 + digit_sum(202) → 6 + 2 + digit_sum(20) → 6 + 2 + 0 + digit_sum(2) → 6 + 2 + 0 + 2 = 10. Мұнда есеп n-ді 1-ге азайту арқылы емес, санның бір цифрын алып тастау арқылы кішірейеді.', '2026 → 6 + digit_sum(202) → 6 + 2 + digit_sum(20) → 6 + 2 + 0 + digit_sum(2) → 6 + 2 + 0 + 2 = 10. Здесь задача уменьшается не вычитанием 1, а отбрасыванием одной цифры.'] },
+  { t: ['Санның дәрежесі', 'Степень числа'],
+    code: 'def power(a, n):\n    if n == 0:\n        return 1\n    return a * power(a, n - 1)\n\nprint(power(2, 10))',
+    out: '1024',
+    base: ['кез келген санның 0-дәрежесі 1-ге тең', 'любое число в степени 0 равно 1'],
+    step: ['aⁿ = a · aⁿ⁻¹', 'aⁿ = a · aⁿ⁻¹'],
+    how: ['Функцияның екі параметрі бар, бірақ кішірейетіні тек біреуі — n. a әр шақыруда өзгеріссіз беріледі.', 'У функции два параметра, но уменьшается только один — n. Значение a передаётся в каждый вызов без изменений.'] },
+  { t: ['Ең үлкен ортақ бөлгіш (Евклид алгоритмі)', 'Наибольший общий делитель (алгоритм Евклида)'],
+    code: 'def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\nprint(gcd(48, 18))',
+    out: '6',
+    base: ['b == 0 болса, ЕҮОБ = a', 'если b == 0, НОД = a'],
+    step: ['ЕҮОБ(a, b) = ЕҮОБ(b, a mod b)', 'НОД(a, b) = НОД(b, a mod b)'],
+    how: ['gcd(48, 18) → gcd(18, 12) → gcd(12, 6) → gcd(6, 0) → 6. Бұл — ежелгі математикалық алгоритмнің табиғи рекурсивті жазылуы.', 'gcd(48, 18) → gcd(18, 12) → gcd(12, 6) → gcd(6, 0) → 6. Это естественная рекурсивная запись древнего математического алгоритма.'] },
+  { t: ['Жолды кері жазу', 'Переворот строки'],
+    code: 'def reverse(s):\n    if len(s) <= 1:\n        return s\n    return reverse(s[1:]) + s[0]\n\nprint(reverse("сабақ"))',
+    out: 'қабас',
+    base: ['бос жол немесе бір таңба кері жазғанда өзгермейді', 'пустая строка или один символ при перевороте не меняются'],
+    step: ['бірінші таңбасыз жолды кері жазып, соңына бірінші таңбаны қосу', 'перевернуть строку без первого символа и дописать первый символ в конец'],
+    how: ['Рекурсия тек сандармен емес, жолдармен де жұмыс істейді: мұнда «кішірейту» — жолды бір таңбаға қысқарту.', 'Рекурсия работает не только с числами, но и со строками: здесь «уменьшение» — укорачивание строки на один символ.'] },
+  { t: ['Фибоначчи сандары', 'Числа Фибоначчи'],
+    code: 'def fib(n):\n    if n <= 2:\n        return 1\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(7))',
+    out: '13',
+    base: ['1-ші және 2-ші Фибоначчи сандары 1-ге тең', 'первое и второе числа Фибоначчи равны 1'],
+    step: ['fib(n) = fib(n − 1) + fib(n − 2): функция өзін <b>екі рет</b> шақырады', 'fib(n) = fib(n − 1) + fib(n − 2): функция вызывает себя <b>дважды</b>'],
+    how: ['Тізбек: 1, 1, 2, 3, 5, 8, 13. Шақырулар ағаш сияқты тармақталады, сондықтан бір мән бірнеше рет қайта есептеледі: fib(30) үшін функция миллионнан астам рет шақырылады. Үлкен n үшін цикл тиімдірек.', 'Последовательность: 1, 1, 2, 3, 5, 8, 13. Вызовы ветвятся как дерево, и одни и те же значения пересчитываются многократно: для fib(30) функция вызывается более миллиона раз. Для больших n цикл эффективнее.'] }
+];
+
+const TERMS = [
+  ['t1', 'Рекурсия', 'Рекурсия'],
+  ['t2', 'Базалық жағдай', 'Базовый случай'],
+  ['t3', 'Рекурсивті қадам', 'Рекурсивный шаг'],
+  ['t4', 'Шақырулар стегі', 'Стек вызовов'],
+  ['t5', 'RecursionError', 'RecursionError'],
+  ['t6', 'Рекурсия тереңдігі', 'Глубина рекурсии']
+];
+const DEFS = [
+  ['A', 'Әлі аяқталмаған шақырулар сақталатын жад аймағы: соңғы енген шақыру бірінші аяқталады', 'Область памяти, где хранятся незавершённые вызовы: последний вызов завершается первым'],
+  ['B', 'Функция өзін шақырмай, жауапты бірден қайтаратын шарт', 'Условие, при котором функция сразу возвращает ответ, не вызывая себя'],
+  ['C', 'Шақырулар саны рұқсат етілген шектен асқанда Python шығаратын қате', 'Ошибка, которую Python выдаёт, когда число вызовов превышает допустимый предел'],
+  ['D', 'Объектіні немесе процесті өзінің кішірек нұсқасы арқылы анықтау тәсілі', 'Способ определения объекта или процесса через его уменьшенную версию'],
+  ['E', 'Бір мезгілде аяқталмаған шақырулардың ең көп саны', 'Наибольшее число одновременно незавершённых вызовов'],
+  ['F', 'Функцияның өзін базалық жағдайға жақындатылған аргументпен шақыруы', 'Вызов функцией самой себя с аргументом, приближенным к базовому случаю']
+];
+
+const ERRORS = [
+  { id: 'e1', expect: '120',
+    code: 'def factorial(n):\n    return n * factorial(n - 1)\n\nprint(factorial(5))',
+    opts: [
+      ['n * factorial(n - 1) орнына n + factorial(n - 1) жазылуы керек', 'Вместо n * factorial(n - 1) нужно n + factorial(n - 1)'],
+      ['Базалық жағдай жоқ: рекурсия тоқтамайды, RecursionError шығады', 'Нет базового случая: рекурсия не останавливается, возникает RecursionError'],
+      ['print функциясы функцияның ішінде тұруы керек', 'Функция print должна находиться внутри функции'],
+      ['Функцияны factorial деп атауға болмайды', 'Функцию нельзя называть factorial'] ] },
+  { id: 'e2', expect: '10',
+    code: 'def summa(n):\n    if n == 0:\n        return 0\n    return n + summa(n)\n\nprint(summa(4))',
+    opts: [
+      ['Базалық жағдай n == 1 болуы керек', 'Базовый случай должен быть n == 1'],
+      ['Функцияда return жоқ', 'В функции нет return'],
+      ['Рекурсивті шақыруда аргумент кішіреймейді: summa(n - 1) болуы керек', 'В рекурсивном вызове аргумент не уменьшается: нужно summa(n - 1)'],
+      ['n + орнына n * болуы керек', 'Вместо n + должно быть n *'] ] },
+  { id: 'e3', expect: '5  3  1  Старт!',
+    code: 'def countdown(n):\n    if n == 0:\n        print("Старт!")\n    else:\n        print(n)\n        countdown(n - 2)\n\ncountdown(5)',
+    opts: [
+      ['Аргумент 0-ге тең болмай, оның жанынан өтіп кетеді (5, 3, 1, −1, …): шарт n <= 0 болуы керек', 'Аргумент не попадает в 0, а перескакивает его (5, 3, 1, −1, …): условие должно быть n <= 0'],
+      ['print(n) жолы артық', 'Строка print(n) лишняя'],
+      ['else сөзін қолдануға болмайды', 'Нельзя использовать else'],
+      ['countdown(5) шақыруы функцияның ішінде болуы керек', 'Вызов countdown(5) должен быть внутри функции'] ] },
+  { id: 'e4', expect: '8',
+    code: 'def power(a, n):\n    if n == 0:\n        return 1\n    a * power(a, n - 1)\n\nprint(power(2, 3))',
+    opts: [
+      ['Базалық жағдай n == 1 болуы керек', 'Базовый случай должен быть n == 1'],
+      ['Рекурсивті тармақта return жоқ: функция None қайтарады да, TypeError шығады', 'В рекурсивной ветви нет return: функция возвращает None, и возникает TypeError'],
+      ['a * орнына a + болуы керек', 'Вместо a * должно быть a +'],
+      ['Функцияның параметрі біреу ғана болуы керек', 'У функции должен быть только один параметр'] ] },
+  { id: 'e5', expect: '5',
+    code: 'def fib(n):\n    if n == 1:\n        return 1\n    return fib(n - 1) + fib(n - 2)\n\nprint(fib(5))',
+    opts: [
+      ['fib(n - 1) + fib(n - 2) орнына fib(n - 1) * fib(n - 2) болуы керек', 'Вместо fib(n - 1) + fib(n - 2) должно быть fib(n - 1) * fib(n - 2)'],
+      ['Функция өзін екі рет шақыра алмайды', 'Функция не может вызывать себя дважды'],
+      ['print жолында fib(4) болуы керек', 'В строке print должно быть fib(4)'],
+      ['Базалық жағдай толық емес: fib(2) → fib(0) → теріс сандар; шарт n <= 2 болуы керек', 'Базовый случай неполный: fib(2) → fib(0) → отрицательные числа; условие должно быть n <= 2'] ] }
+];
+
+const FORM = [
+  { id: 'f1', type: 'mcq', q: ['Рекурсивті функция дегеніміз —', 'Рекурсивная функция — это'],
+    opts: [['цикл ішінде шақырылатын функция', 'функция, вызываемая внутри цикла'], ['өзін-өзі тікелей немесе жанама шақыратын функция', 'функция, которая прямо или косвенно вызывает саму себя'], ['мән қайтармайтын функция', 'функция, которая не возвращает значение'], ['параметрі жоқ функция', 'функция без параметров']] },
+  { id: 'f2', type: 'mcq', q: ['Рекурсивті функцияда базалық жағдай не үшін қажет?', 'Зачем в рекурсивной функции нужен базовый случай?'],
+    opts: [['функцияның жылдамдығын арттыру үшін', 'чтобы ускорить функцию'], ['айнымалылардың мәнін сақтау үшін', 'чтобы сохранить значения переменных'], ['рекурсияны тоқтату үшін: онда функция өзін шақырмай жауап береді', 'чтобы остановить рекурсию: в нём функция отвечает, не вызывая себя'], ['функцияны екі рет шақыру үшін', 'чтобы вызвать функцию дважды']] },
+  { id: 'f3', type: 'mcq', q: ['Қайсысы рекурсивті объектіге мысал бола алады?', 'Что из перечисленного является примером рекурсивного объекта?'],
+    opts: [['Серпинский үшбұрышы', 'Треугольник Серпинского'], ['Шеңбер', 'Окружность'], ['Тікбұрышты үшбұрыш', 'Прямоугольный треугольник'], ['Түзудің бойындағы үш нүкте', 'Три точки на прямой']] },
+  { id: 'f4', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\n\nprint(f(4))' },
+  { id: 'f5', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def f(n):\n    if n == 1:\n        return 1\n    return n * f(n - 1)\n\nprint(f(4))' },
+  { id: 'f6', type: 'out', q: ['Программа не шығарады? (сандарды бос орын арқылы жаз)', 'Что выведет программа? (числа через пробел)'], code: 'def show(n):\n    if n == 0:\n        return\n    print(n, end=" ")\n    show(n - 1)\n\nshow(3)' },
+  { id: 'f7', type: 'out', q: ['Программа не шығарады? (сандарды бос орын арқылы жаз)', 'Что выведет программа? (числа через пробел)'], code: 'def show(n):\n    if n == 0:\n        return\n    show(n - 1)\n    print(n, end=" ")\n\nshow(3)' },
+  { id: 'f8', type: 'out', q: ['5-тапсырмадағы f функциясы үшін f(5) шақырылғанда функция барлығы неше рет орындалады (алғашқы шақыруды қоса санағанда)?', 'Сколько раз всего выполнится функция f из задания 5 при вызове f(5) (считая и первый вызов)?'] },
+  { id: 'f9', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def s(n):\n    if n < 10:\n        return n\n    return n % 10 + s(n // 10)\n\nprint(s(1234))' },
+  { id: 'f10', type: 'out', q: ['Программа не шығарады?', 'Что выведет программа?'], code: 'def p(a, n):\n    if n == 0:\n        return 1\n    return a * p(a, n - 1)\n\nprint(p(3, 3))' }
+];
+
+const MOODS = [
+  ['3', '🤩', 'Бәрін түсіндім, басқаларға түсіндіре аламын', 'Всё понял(а), могу объяснить другим'],
+  ['2', '🙂', 'Көп бөлігін түсіндім, бірақ сұрақтарым бар', 'Понял(а) бо́льшую часть, но есть вопросы'],
+  ['1', '🤔', 'Әлі де қиын, қосымша түсіндіру керек', 'Пока трудно, нужно дополнительное объяснение']
+];
+const CANS = [
+  ['c1', 'Рекурсивті объектіні анықтап, мысал келтіре аламын', 'Могу дать определение рекурсивного объекта и привести пример'],
+  ['c2', 'Кодтан базалық жағдай мен рекурсивті қадамды таба аламын', 'Могу найти в коде базовый случай и рекурсивный шаг'],
+  ['c3', 'Рекурсивті функцияның нәтижесін стек арқылы болжай аламын', 'Могу предсказать результат рекурсивной функции через стек'],
+  ['c4', 'Рекурсивті кодтағы қатені тауып, түзете аламын', 'Могу найти и исправить ошибку в рекурсивном коде'],
+  ['c5', 'Қарапайым рекурсивті функцияны өзім жаза аламын', 'Могу сам(а) написать простую рекурсивную функцию']
+];
+const RTEXT = [
+  ['r1', 'Бүгін мен ... білдім.', 'Сегодня я узнал(а) ...'],
+  ['r2', 'Маған ең қиыны ... болды.', 'Самым трудным для меня было ...'],
+  ['r3', 'Келесі сабақта ... туралы көбірек білгім келеді.', 'На следующем уроке хочу больше узнать о ...']
+];
+
+
+/* ======================= Оқушылар тізімі ======================= */
+// build.py --students тізім.txt арқылы толтырылады. Бос болса, оқушы аты-жөнін өзі жазады.
+const STUDENTS = [];
+
+/* ======================= Тексеру ======================= */
+// Кілттер ашық мәтін түрінде көрінбеуі үшін base64 түрінде сақталады.
+const KEYS = JSON.parse(decodeURIComponent(escape(atob('eyJtYXRjaGluZyI6IHsidDEiOiAiRCIsICJ0MiI6ICJCIiwgInQzIjogIkYiLCAidDQiOiAiQSIsICJ0NSI6ICJDIiwgInQ2IjogIkUifSwgImVycm9ycyI6IHsiZTEiOiAxLCAiZTIiOiAyLCAiZTMiOiAwLCAiZTQiOiAxLCAiZTUiOiAzfSwgImZvcm1hdGl2ZSI6IHsiZjEiOiAxLCAiZjIiOiAyLCAiZjMiOiAwLCAiZjQiOiAiMTAiLCAiZjUiOiAiMjQiLCAiZjYiOiAiMzIxIiwgImY3IjogIjEyMyIsICJmOCI6ICI1IiwgImY5IjogIjEwIiwgImYxMCI6ICIyNyJ9fQ=='))));
+const MAX = { matching: 6, errors: 5, formative: 10, reflection: 0 };
+const SECTIONS = ['matching', 'errors', 'formative', 'reflection'];
+const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[\s,;.]+/g, '');
+
+function grade(section, answers) {
+  const detail = {};
+  answers = answers || {};
+  if (section === 'matching') {
+    Object.keys(KEYS.matching).forEach(k => { detail[k] = String(answers[k] || '') === KEYS.matching[k]; });
+  } else if (section === 'errors') {
+    Object.keys(KEYS.errors).forEach(k => { const a = answers[k] || {}; detail[k] = a.choice !== '' && a.choice != null && Number(a.choice) === KEYS.errors[k]; });
+  } else if (section === 'formative') {
+    Object.keys(KEYS.formative).forEach(k => {
+      const key = KEYS.formative[k], a = answers[k];
+      if (a === '' || a == null) { detail[k] = false; return; }
+      detail[k] = typeof key === 'number' ? String(a) === String(key) : norm(a) === norm(key);
+    });
+  }
+  const score = Object.values(detail).filter(Boolean).length;
+  return { score, max: MAX[section], detail };
+}
+/* ======================= Оқушы күйі ======================= */
+const state = { student: '', answers: { matching: {}, errors: {}, formative: {}, reflection: {} }, results: {} };
+
+// Жауаптар осы браузерде сақталады (бет жабылып қалса да жоғалмайды).
+function draftKey() { return 'rec9b:draft:' + state.student; }
+function saveDraft() { if (state.student) localStorage.setItem(draftKey(), JSON.stringify({ answers: state.answers, results: state.results })); }
+function loadDraft() {
+  const empty = { matching: {}, errors: {}, formative: {}, reflection: {} };
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(draftKey()) || '{}') || {}; } catch (e) { d = {}; }
+  state.answers = Object.assign(empty, d.answers || {});
+  state.results = d.results || {};
+}
+
+/* ======================= Оқушы беті: рендер ======================= */
+function renderExamples() {
+  $('#exList').innerHTML = EXAMPLES.map((e, i) => `
+    <div class="card">
+      <h3 style="margin-top:0"><span class="pill">${i + 1}</span> ${L(e.t[0], e.t[1])}</h3>
+      <div class="grid2">
+        <div>${codeBlock(e.code)}
+          <details><summary class="muted" style="cursor:pointer">${L('Нәтижені көрсету', 'Показать результат')}</summary><div class="out">${esc(e.out)}</div></details>
+        </div>
+        <div>
+          <p><span class="tag base">${L('базалық жағдай', 'базовый случай')}</span>${L(e.base[0], e.base[1])}</p>
+          <p><span class="tag step">${L('рекурсивті қадам', 'рекурсивный шаг')}</span>${L(e.step[0], e.step[1])}</p>
+          <p class="muted">${L(e.how[0], e.how[1])}</p>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function locked(section) { return !!state.results[section]; }
+function detailOf(section) { return (state.results[section] || {}).detail || {}; }
+
+function renderMatching() {
+  const a = state.answers.matching, lk = locked('matching'), d = detailOf('matching');
+  $('#mTerms').innerHTML = TERMS.map(([id, kk, ru]) => {
+    const cls = lk ? (d[id] ? 'right' : 'wrong') : '';
+    return `<div class="mrow ${cls}"><b>${L(kk, ru)}</b>
+      <select class="txt" data-m="${id}" ${lk ? 'disabled' : ''}>
+        <option value="">—</option>${DEFS.map(([l]) => `<option ${a[id] === l ? 'selected' : ''}>${l}</option>`).join('')}
+      </select>${lk ? `<span class="mark ${d[id] ? 'ok' : 'no'}">${d[id] ? '✔' : '✘'}</span>` : ''}</div>`;
+  }).join('');
+  $('#mDefs').innerHTML = DEFS.map(([l, kk, ru]) => `<div class="def"><span class="L">${l}</span><span>${L(kk, ru)}</span></div>`).join('');
+  $$('#mTerms select').forEach(s => s.addEventListener('change', () => { a[s.dataset.m] = s.value; saveDraft(); }));
+}
+
+function renderErrors() {
+  const a = state.answers.errors, lk = locked('errors'), d = detailOf('errors');
+  $('#eList').innerHTML = ERRORS.map((e, i) => {
+    const cur = a[e.id] || {};
+    const cls = lk ? (d[e.id] ? 'right' : 'wrong') : '';
+    return `<div class="task ${cls}">
+      <h4><span class="n">${i + 1}</span><span>${L('Код', 'Код')} ${i + 1}</span>${lk ? `<span class="mark ${d[e.id] ? 'ok' : 'no'}">${d[e.id] ? '✔ 1' : '✘ 0'}</span>` : ''}</h4>
+      ${codeBlock(e.code, true)}
+      <p class="muted" style="margin:0 0 6px">${L('Күтілген нәтиже:', 'Ожидаемый результат:')} <code>${esc(e.expect)}</code></p>
+      <b>${L('Қате неде?', 'В чём ошибка?')}</b>
+      <div class="opts">${e.opts.map((o, j) => `<label><input type="radio" name="${e.id}" value="${j}" ${String(cur.choice) === String(j) ? 'checked' : ''} ${lk ? 'disabled' : ''}><span>${L(esc(o[0]), esc(o[1]))}</span></label>`).join('')}</div>
+      <b>${L('Түзетілген код:', 'Исправленный код:')}</b>
+      <textarea class="txt" data-fix="${e.id}" spellcheck="false" ${lk ? 'disabled' : ''}>${esc(cur.fix || '')}</textarea>
+    </div>`;
+  }).join('');
+  $$('#eList input[type=radio]').forEach(r => r.addEventListener('change', () => { a[r.name] = Object.assign(a[r.name] || {}, { choice: Number(r.value) }); saveDraft(); }));
+  $$('#eList textarea').forEach(t => t.addEventListener('input', () => { const id = t.dataset.fix; a[id] = Object.assign(a[id] || {}, { fix: t.value }); saveDraft(); }));
+  // кодты көшіріп алуды жеңілдету: бос өріске бастапқы кодты қою
+  $$('#eList textarea').forEach(t => { if (!t.value && !lk) { const e = ERRORS.find(x => x.id === t.dataset.fix); t.value = e.code; a[e.id] = Object.assign(a[e.id] || {}, { fix: e.code }); } });
+}
+
+function renderFormative() {
+  const a = state.answers.formative, lk = locked('formative'), d = detailOf('formative');
+  $('#fList').innerHTML = FORM.map((f, i) => {
+    const cls = lk ? (d[f.id] ? 'right' : 'wrong') : '';
+    let body = f.code ? codeBlock(f.code) : '';
+    if (f.type === 'mcq') {
+      body += `<div class="opts">${f.opts.map((o, j) => `<label><input type="radio" name="${f.id}" value="${j}" ${String(a[f.id]) === String(j) ? 'checked' : ''} ${lk ? 'disabled' : ''}><span>${L(o[0], o[1])}</span></label>`).join('')}</div>`;
+    } else {
+      body += `<input class="txt short" data-f="${f.id}" value="${esc(a[f.id] || '')}" ${lk ? 'disabled' : ''} data-ph-kk="Жауап" data-ph-ru="Ответ" placeholder="${T('Жауап', 'Ответ')}">`;
+    }
+    return `<div class="task ${cls}"><h4><span class="n">${i + 1}</span><span>${L(f.q[0], f.q[1])}</span>${lk ? `<span class="mark ${d[f.id] ? 'ok' : 'no'}">${d[f.id] ? '✔' : '✘'}</span>` : ''}</h4>${body}</div>`;
+  }).join('');
+  $$('#fList input[type=radio]').forEach(r => r.addEventListener('change', () => { a[r.name] = Number(r.value); saveDraft(); }));
+  $$('#fList input[data-f]').forEach(t => t.addEventListener('input', () => { a[t.dataset.f] = t.value; saveDraft(); }));
+}
+
+function renderReflection() {
+  const a = state.answers.reflection, lk = locked('reflection');
+  $('#moods').innerHTML = MOODS.map(([v, e, kk, ru]) => `<label><input type="radio" name="mood" value="${v}" ${a.mood === v ? 'checked' : ''} ${lk ? 'disabled' : ''}><span><span class="e">${e}</span>${L(kk, ru)}</span></label>`).join('');
+  $('#cans').innerHTML = CANS.map(([id, kk, ru]) => `<label><input type="checkbox" data-c="${id}" ${a[id] ? 'checked' : ''} ${lk ? 'disabled' : ''}><span>${L(kk, ru)}</span></label>`).join('');
+  $('#rText').innerHTML = RTEXT.map(([id, kk, ru]) => `<p style="margin:12px 0 4px"><b>${L(kk, ru)}</b></p><textarea class="txt prose" data-r="${id}" ${lk ? 'disabled' : ''}>${esc(a[id] || '')}</textarea>`).join('');
+  $$('#moods input').forEach(r => r.addEventListener('change', () => { a.mood = r.value; saveDraft(); }));
+  $$('#cans input').forEach(c => c.addEventListener('change', () => { a[c.dataset.c] = c.checked; saveDraft(); }));
+  $$('#rText textarea').forEach(t => t.addEventListener('input', () => { a[t.dataset.r] = t.value; saveDraft(); }));
+}
+
+function renderSubmitBars() {
+  $$('.submitbar').forEach(bar => {
+    const s = bar.dataset.section, r = state.results[s];
+    if (r) {
+      const scoreTxt = r.max ? `${r.score} / ${r.max}` : '';
+      bar.innerHTML = `<span class="result" style="color:var(--ok)">✔ ${L('Тексерілді', 'Проверено')}</span>${scoreTxt ? `<span class="result">${L('Балл:', 'Балл:')} ${scoreTxt}</span>` : ''}<span class="muted">${L('Барлық бөлімді орындаған соң «8. Мұғалімге жіберу» бөліміне өт.', 'Выполнив все разделы, перейди в раздел «8. Отправить учителю».')}</span>`;
+    } else {
+      bar.innerHTML = `<button class="btn warm" data-send="${s}">${s === 'reflection' ? L('Сақтау', 'Сохранить') : L('Тексеру', 'Проверить')}</button><span class="muted">${L('Тексергеннен кейін жауапты өзгертуге болмайды.', 'После проверки ответы изменить нельзя.')}</span>`;
+    }
+  });
+  $$('[data-send]').forEach(b => b.addEventListener('click', () => send(b.dataset.send, b)));
+  $$('[data-done]').forEach(sp => { sp.textContent = state.results[sp.dataset.done] ? '✔' : ''; });
+}
+
+function renderTasks() { renderMatching(); renderErrors(); renderFormative(); renderReflection(); renderSubmitBars(); renderExport(); }
+
+function countMissing(section) {
+  const a = state.answers[section];
+  if (section === 'matching') return TERMS.filter(([id]) => !a[id]).length;
+  if (section === 'errors') return ERRORS.filter(e => !a[e.id] || a[e.id].choice == null).length;
+  if (section === 'formative') return FORM.filter(f => a[f.id] == null || a[f.id] === '').length;
+  if (section === 'reflection') return a.mood ? 0 : 1;
+  return 0;
+}
+
+function send(section) {
+  if (!state.student) { toast(T('Алдымен жоғарыдан аты-жөніңді таңда.', 'Сначала выбери своё имя вверху.')); $('#who').focus(); return; }
+  const miss = countMissing(section);
+  if (miss && !confirm(T(`${miss} сұраққа жауап берілмеген. Сонда да тексеру керек пе?`, `Нет ответа на ${miss} вопрос(ов). Всё равно проверить?`))) return;
+  if (section === 'matching') {
+    const used = Object.values(state.answers.matching).filter(Boolean);
+    if (new Set(used).size !== used.length && !confirm(T('Бір әріп бірнеше рет таңдалған. Сонда да тексеру керек пе?', 'Одна буква выбрана несколько раз. Всё равно проверить?'))) return;
+  }
+  const r = grade(section, state.answers[section]);
+  r.time = new Date().toISOString();
+  state.results[section] = r;
+  saveDraft();
+  renderTasks();
+  toast(r.max ? `${T('Балл:', 'Балл:')} ${r.score} / ${r.max}` : T('Сақталды! Рахмет!', 'Сохранено! Спасибо!'));
+}
+
+/* ======================= Мұғалімге жіберу ======================= */
+function exportPayload() {
+  return { app: 'rec9b', v: 1, student: state.student, exported: new Date().toISOString(),
+    answers: state.answers, times: Object.fromEntries(SECTIONS.map(s => [s, state.results[s] ? state.results[s].time : null])) };
+}
+function exportCode(p) { return 'REC9B:' + btoa(unescape(encodeURIComponent(JSON.stringify(p)))); }
+const TR = { а:'a',ә:'a',б:'b',в:'v',г:'g',ғ:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'i',і:'i',к:'k',қ:'q',л:'l',м:'m',н:'n',ң:'n',о:'o',ө:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ұ:'u',ү:'u',ф:'f',х:'h',һ:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sh',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya' };
+function latin(s) { return Array.from(s).map(ch => { const l = ch.toLowerCase(), t = TR[l]; if (t == null) return ch; return ch !== l && t ? t[0].toUpperCase() + t.slice(1) : t; }).join(''); }
+function fileName() { return '9B_Recursion_' + (latin(state.student).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'student') + '.json'; }
+
+function renderExport() {
+  const box = $('#exportBox');
+  if (!box) return;
+  const done = SECTIONS.filter(s => state.results[s]);
+  const rows = SECTIONS.map(s => {
+    const r = state.results[s];
+    const name = { matching: L('Сәйкестендіру', 'Сопоставление'), errors: L('Қатені тап', 'Найди ошибку'), formative: L('Қалыптастырушы бағалау', 'Формативное оценивание'), reflection: L('Рефлексия', 'Рефлексия') }[s];
+    return `<tr><td>${name}</td><td>${r ? (r.max ? `<b>${r.score} / ${r.max}</b>` : '✔') : `<span style="color:var(--bad)">${L('орындалмаған', 'не выполнено')}</span>`}</td></tr>`;
+  }).join('');
+  box.innerHTML = !state.student
+    ? `<p class="muted">${L('Алдымен жоғарыдан аты-жөніңді таңда.', 'Сначала выбери своё имя вверху.')}</p>`
+    : `<p>${L('Оқушы:', 'Ученик:')} <b>${esc(state.student)}</b></p>
+      <table class="t" style="max-width:520px">${rows}</table>
+      ${done.length < SECTIONS.length ? `<div class="note">${L('Барлық бөлім әлі орындалған жоқ. Солай да жіберуге болады, бірақ алдымен аяқтаған дұрыс.', 'Ещё не все разделы выполнены. Отправить можно и так, но лучше сначала закончить.')}</div>` : ''}
+      <h3>${L('1-тәсіл: файлды жүктеп алып, мұғалімге жіберу', 'Способ 1: скачать файл и отправить учителю')}</h3>
+      <p class="muted">${L('Файл телефонның немесе компьютердің «Жүктеулер» қалтасына сақталады. Оны мұғалімге WhatsApp, Telegram немесе Google Classroom арқылы жібер.', 'Файл сохранится в папку «Загрузки» телефона или компьютера. Отправь его учителю через WhatsApp, Telegram или Google Classroom.')}</p>
+      <button class="btn warm" id="dlBtn">⬇ ${L('Нәтиже файлын жүктеу', 'Скачать файл с результатом')}</button>
+      <h3>${L('2-тәсіл: кодты көшіріп, хабарламаға қою', 'Способ 2: скопировать код и вставить в сообщение')}</h3>
+      <p class="muted">${L('Файл жүктелмесе, осы кодты толығымен көшіріп, мұғалімге хабарлама етіп жібер.', 'Если файл не скачивается, скопируй этот код целиком и отправь учителю сообщением.')}</p>
+      <textarea class="txt" id="codeOut" readonly style="min-height:110px;font-size:.75rem"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="copyBtn">${L('Кодты көшіру', 'Скопировать код')}</button></div>`;
+  if (!state.student) return;
+  const p = exportPayload(), code = exportCode(p);
+  $('#codeOut').value = code;
+  $('#dlBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(p)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName();
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+  $('#copyBtn').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(code); } catch (e) { $('#codeOut').select(); document.execCommand('copy'); }
+    toast(T('Код көшірілді', 'Код скопирован'));
+  });
+}
+
+function chooseStudent(name) {
+  state.student = name;
+  localStorage.setItem('rec9b:who', name);
+  $('#pickBanner').classList.toggle('hidden', !!name);
+  loadDraft();
+  renderTasks();
+}
+
+/* ======================= Фрактал ======================= */
+function drawSierp(depth) {
+  const c = $('#sierp'), g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = '#2c5b8c';
+  let count = 0;
+  function tri(x, y, size, d) {          // (x, y) — сол жақ төменгі бұрыш
+    if (d === 0) {
+      const h = size * Math.sqrt(3) / 2;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + size, y); g.lineTo(x + size / 2, y - h); g.closePath(); g.fill();
+      count++;
+      return;
+    }
+    const half = size / 2;
+    tri(x, y, half, d - 1);
+    tri(x + half, y, half, d - 1);
+    tri(x + half / 2, y - half * Math.sqrt(3) / 2, half, d - 1);
+  }
+  tri(10, c.height - 10, c.width - 20, depth);
+  $('#depthVal').textContent = depth;
+  $('#triCount').textContent = '→ ' + count;
+}
+
+/* ======================= Стек визуализациясы ======================= */
+let vizSteps = [], vizI = 0;
+function buildViz(n) {
+  const s = [], stack = [];
+  (function go(k) {
+    stack.push({ n: k, txt: k === 1 ? 'factorial(1)' : `factorial(${k}) = ${k} * factorial(${k - 1})` });
+    s.push({ stack: stack.map(x => Object.assign({}, x)), kind: k === 1 ? 'base' : 'call', n: k,
+      msg: k === 1
+        ? ['factorial(1) шақырылды: <b>базалық жағдай</b>. Функция өзін шақырмай, бірден <b>1</b> қайтарады.', 'Вызвана factorial(1): <b>базовый случай</b>. Функция сразу возвращает <b>1</b>, не вызывая себя.']
+        : [`factorial(${k}) шақырылды. n = ${k} ≠ 1, сондықтан ол factorial(${k - 1}) нәтижесін <b>күтеді</b> және стекте қалады. <i>Тереңдікке түсу.</i>`, `Вызвана factorial(${k}). n = ${k} ≠ 1, поэтому она <b>ждёт</b> результат factorial(${k - 1}) и остаётся в стеке. <i>Спуск.</i>`] });
+    let val;
+    if (k === 1) val = 1;
+    else {
+      const sub = go(k - 1);
+      val = k * sub;
+      stack[stack.length - 1].txt = `factorial(${k}) = ${k} * ${sub} = ${val}`;
+      s.push({ stack: stack.map(x => Object.assign({}, x)), kind: 'ret', n: k,
+        msg: [`factorial(${k - 1}) <b>${sub}</b> қайтарды. Енді factorial(${k}) өз есебін аяқтайды: ${k} · ${sub} = <b>${val}</b>. <i>Кері қайту.</i>`, `factorial(${k - 1}) вернула <b>${sub}</b>. Теперь factorial(${k}) завершает вычисление: ${k} · ${sub} = <b>${val}</b>. <i>Возврат.</i>`] });
+    }
+    stack.pop();
+    return val;
+  })(n);
+  let f = 1; for (let i = 2; i <= n; i++) f *= i;
+  s.push({ stack: [], kind: 'end', msg: [`Стек бос. Программа <b>${f}</b> санын шығарады. Шақырулар саны: ${n}, рекурсия тереңдігі: ${n}.`, `Стек пуст. Программа выводит <b>${f}</b>. Число вызовов: ${n}, глубина рекурсии: ${n}.`] });
+  return s;
+}
+function renderViz() {
+  const st = vizSteps[vizI];
+  if (!st) return;
+  $('#vizStack').innerHTML = st.stack.map((f, i) => {
+    const top = i === st.stack.length - 1;
+    const cls = top ? (f.n === 1 ? 'frame base' : 'frame top') : 'frame';
+    return `<div class="${cls}">${esc(f.txt)}${top ? '' : `<span class="muted"> — ${T('күтуде', 'ждёт')}</span>`}</div>`;
+  }).join('') || `<div class="muted" style="text-align:center;margin:auto">${T('стек бос', 'стек пуст')}</div>`;
+  $('#vizMsg').innerHTML = `<b>${T('Қадам', 'Шаг')} ${vizI + 1}/${vizSteps.length}.</b> ` + T(st.msg[0], st.msg[1]);
+  $('#vizBack').disabled = vizI === 0;
+  $('#vizNext').disabled = vizI === vizSteps.length - 1;
+}
+function resetViz() {
+  const n = Number($('#vizN').value);
+  vizSteps = buildViz(n); vizI = 0;
+  const code = `def factorial(n):\n    if n == 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(${n}))`;
+  $('#factCode').innerHTML = highlight(code, true);
+  renderViz();
+}
+window.renderViz = renderViz;
+
+/* ======================= Оқушы бетін іске қосу ======================= */
+function showTab(name) {
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  $$('#studentApp section.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + name));
+  window.scrollTo({ top: 0 });
+}
+
+async function initStudent() {
+  $$('#tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  renderExamples();
+  paintStaticCode();
+  drawSierp(0);
+  $('#depth').addEventListener('input', e => drawSierp(Number(e.target.value)));
+  $('#vizN').addEventListener('change', resetViz);
+  $('#vizReset').addEventListener('click', resetViz);
+  $('#vizNext').addEventListener('click', () => { if (vizI < vizSteps.length - 1) { vizI++; renderViz(); } });
+  $('#vizBack').addEventListener('click', () => { if (vizI > 0) { vizI--; renderViz(); } });
+  resetViz();
+
+  const who = $('#whoBox');
+  const saved = localStorage.getItem('rec9b:who') || '';
+  if (STUDENTS.length) {
+    who.querySelector('#who').outerHTML = `<select id="who"><option value="">— ${T('аты-жөнің', 'твоё имя')} —</option>${STUDENTS.map(n => `<option>${esc(n)}</option>`).join('')}</select>`;
+    if (STUDENTS.includes(saved)) $('#who').value = saved;
+    $('#who').addEventListener('change', () => chooseStudent($('#who').value));
+  } else {
+    who.querySelector('#who').outerHTML = `<input id="who" class="txt" style="width:220px;padding:4px 8px" data-ph-kk="Тегі мен аты" data-ph-ru="Фамилия и имя" placeholder="${T('Тегі мен аты', 'Фамилия и имя')}">`;
+    $('#who').value = saved;
+    $('#who').addEventListener('change', () => chooseStudent($('#who').value.trim()));
+  }
+  chooseStudent($('#who').value.trim());
+}
+
+
+setLang(localStorage.getItem('rec9b:lang') || 'kk');
+initStudent();
+</script>
+</body>
+</html>

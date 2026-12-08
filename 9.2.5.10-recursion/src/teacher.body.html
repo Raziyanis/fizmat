@@ -1,0 +1,57 @@
+<!-- ===================== МҰҒАЛІМ БЕТІ ===================== -->
+<div id="teacherApp">
+<nav class="tabs"><div class="tabs-inner" id="ttabs">
+  <button data-ttab="results" class="on"><span class="kk">Оқушылардың жауаптары</span><span class="ru">Ответы учеников</span></button>
+  <button data-ttab="flow"><span class="kk">Сабақ барысы (80 мин)</span><span class="ru">Ход урока (80 мин)</span></button>
+  <button data-ttab="keys"><span class="kk">Жауап кілттері</span><span class="ru">Ключи ответов</span></button>
+</div></nav>
+<main>
+  <section class="page on" id="t-results">
+    <div class="card">
+      <h2 style="margin-top:0"><span class="kk">Оқушылардың нәтижелерін жүктеу</span><span class="ru">Загрузка результатов учеников</span></h2>
+      <div id="drop" class="drop">
+        <b><span class="kk">Оқушылардан келген .json файлдарды осы жерге сүйреп әкеліңіз</span><span class="ru">Перетащите сюда .json-файлы, полученные от учеников</span></b>
+        <div class="muted" style="margin:6px 0 10px"><span class="kk">бірден бірнеше файлды таңдауға болады</span><span class="ru">можно выбрать сразу несколько файлов</span></div>
+        <label class="btn"><input type="file" id="files" multiple hidden><span class="kk">Файлдарды таңдау</span><span class="ru">Выбрать файлы</span></label>
+      </div>
+      <details style="margin-top:12px"><summary style="cursor:pointer"><span class="kk">Оқушы файл орнына код жіберсе (REC9B:...)</span><span class="ru">Если ученик прислал код вместо файла (REC9B:...)</span></summary>
+        <textarea class="txt" id="paste" style="margin-top:8px" data-ph-kk="Бір немесе бірнеше кодты қойыңыз" data-ph-ru="Вставьте один или несколько кодов"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn" id="pasteBtn"><span class="kk">Кодтарды қосу</span><span class="ru">Добавить коды</span></button></div>
+      </details>
+      <div class="row" style="margin-top:14px">
+        <button class="btn ghost" id="csvBtn">⬇ <span class="kk">Нәтижелерді Excel үшін жүктеу (CSV)</span><span class="ru">Скачать результаты для Excel (CSV)</span></button>
+        <button class="btn ghost" id="clearBtn" style="border-color:var(--bad);color:var(--bad)"><span class="kk">Барлық нәтижені тазалау</span><span class="ru">Очистить все результаты</span></button>
+        <span class="muted" id="updated"></span>
+      </div>
+      <p class="muted" style="margin:10px 0 0;font-size:.88rem"><span class="kk">Жүктелген нәтижелер осы браузерде сақталады: файлды қайта ашқанда жоғалмайды. Бір оқушы жаңа файл жіберсе, ескісінің орнына жаңасы жазылады. Баллдар оқушы файлындағы жауаптар бойынша осы жерде қайта есептеледі.</span><span class="ru">Загруженные результаты сохраняются в этом браузере и не пропадают при повторном открытии файла. Если ученик пришлёт новый файл, он заменит старый. Баллы заново вычисляются здесь по ответам из файла ученика.</span></p>
+    </div>
+    <div id="resWrap">
+      <div class="kpis" id="kpis"></div>
+      <div class="card" style="padding:0"><div class="tw"><table class="res" id="resTable"></table></div></div>
+      <div class="grid2">
+        <div class="card stats"><h3 style="margin-top:0"><span class="kk">ҚБ: әр тапсырманы дұрыс орындағандар</span><span class="ru">ФО: верно выполнили каждое задание</span></h3><div id="fStats"></div></div>
+        <div class="card stats"><h3 style="margin-top:0"><span class="kk">Қатені тап / Сәйкестендіру</span><span class="ru">Найди ошибку / Сопоставление</span></h3><div id="eStats"></div></div>
+      </div>
+      <div class="card"><h3 style="margin-top:0"><span class="kk">Рефлексия: оқушылардың пікірлері</span><span class="ru">Рефлексия: отзывы учеников</span></h3><div id="rStats"></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="t-flow">
+    <div class="card">
+      <div class="row">
+        <h2 style="margin:0"><span class="kk">Сабақ барысы</span><span class="ru">Ход урока</span></h2>
+        <span class="spacer"></span>
+        <span class="timer" id="timer">00:00</span>
+        <button class="btn ghost" id="timerBtn"><span class="kk">Таймер</span><span class="ru">Таймер</span></button>
+      </div>
+      <p class="muted"><span class="kk">Кезеңнің уақытын басса, сол кезеңге таймер қосылады.</span><span class="ru">Нажмите на время этапа, чтобы запустить таймер на этот этап.</span></p>
+      <div id="stages"></div>
+    </div>
+  </section>
+
+  <section class="page" id="t-keys">
+    <div class="card"><h2><span class="kk">Жауап кілттері</span><span class="ru">Ключи ответов</span></h2><div id="keysBox"></div></div>
+  </section>
+</main>
+</div>
+
