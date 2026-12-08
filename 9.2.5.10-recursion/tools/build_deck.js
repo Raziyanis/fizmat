@@ -1,0 +1,509 @@
+// Рекурсия (9B) — сабақ презентациясы
+const pptxgen = require('pptxgenjs');
+const React = require('react');
+const ReactDOMServer = require('react-dom/server');
+const sharp = require('sharp');
+const gi = require('react-icons/gi');
+const fa = require('react-icons/fa6');
+const { applyTheme } = require('/root/.claude/skills/synced/bf03cd45-a687-47ee-abce-350e4893bd44_2f681d91-bf6f-4e12-b204-b58ae7b23a14/pptx/scripts/apply_theme.js');
+
+const OUT = process.argv[2] || 'Rekursiya_9B.pptx';
+
+const THEME = {
+  name: 'Rekursiya',
+  headFontFace: 'Cambria',
+  bodyFontFace: 'Calibri',
+  colors: {
+    dk1: '1C2230', lt1: 'FFFFFF', dk2: '2C5B8C', lt2: 'EEF3F8',
+    accent1: '2C5B8C', accent2: 'C8702A', accent3: '2D7A4C', accent4: 'B13E2D', accent5: 'E4F3EA', accent6: 'FBEFE3',
+    hlink: '2C5B8C', folHlink: '6D4C8C'
+  }
+};
+const HEX = THEME.colors;
+const CODE_BG = '1E2430';
+const TOK = { kw: 'C792EA', fn: '82AAFF', num: 'F78C6C', str: 'C3E88D', com: '8A95AB', bi: 'FFCB6B', txt: 'E6E9EF', ln: '6C7588' };
+
+const pres = new pptxgen();
+pres.layout = 'LAYOUT_WIDE';            // 13.333 × 7.5
+pres.title = 'Рекурсия — 9-сынып';
+pres.subject = '9.2.5.10, 9.2.5.11';
+pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
+const C = pres.SchemeColor;
+const W = 13.333;
+
+// ---------- Layouts ----------
+pres.defineSlideMaster({
+  title: 'DARK_TITLE',
+  background: { color: C.text1 },
+  objects: [
+    { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 2.2, w: 7.6, h: 1.6, fontSize: 60, bold: true, color: C.background1, valign: 'bottom', align: 'left', margin: 0 }, text: '' } },
+    { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 4.0, w: 7.6, h: 1.6, fontSize: 22, color: C.background2, valign: 'top', align: 'left', margin: 0 }, text: '' } }
+  ]
+});
+pres.defineSlideMaster({
+  title: 'SECTION',
+  background: { color: C.text2 },
+  objects: [
+    { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 3.0, w: 11.7, h: 1.4, fontSize: 44, bold: true, color: C.background1, valign: 'top', align: 'left', margin: 0 }, text: '' } },
+    { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 1.6, w: 4, h: 1.3, fontSize: 72, bold: true, color: C.accent6, valign: 'bottom', align: 'left', margin: 0 }, text: '' } }
+  ]
+});
+pres.defineSlideMaster({
+  title: 'CONTENT',
+  background: { color: C.background1 },
+  objects: [
+    { placeholder: { options: { name: 'title', type: 'title', x: 0.6, y: 0.35, w: 12.1, h: 0.9, fontSize: 34, bold: true, color: C.text1, valign: 'middle', align: 'left', margin: 0 }, text: '' } }
+  ],
+  slideNumber: { x: 12.2, y: 7.0, w: 0.6, h: 0.3, fontSize: 11, color: '8A8F9A', align: 'right' }
+});
+
+// ---------- Helpers ----------
+async function icon(Comp, color, size = 256) {
+  const svg = ReactDOMServer.renderToStaticMarkup(React.createElement(Comp, { color: '#' + color, size: String(size) }));
+  const buf = await sharp(Buffer.from(svg)).png().toBuffer();
+  return 'image/png;base64,' + buf.toString('base64');
+}
+
+async function sierpinski(depth, color = HEX.accent1) {
+  const S = 400, H = S * Math.sqrt(3) / 2;
+  const tris = [];
+  (function t(x, y, s, d) {
+    if (d === 0) { tris.push(`<polygon points="${x},${y} ${x + s},${y} ${x + s / 2},${y - s * Math.sqrt(3) / 2}" fill="#${color}"/>`); return; }
+    const h = s / 2;
+    t(x, y, h, d - 1); t(x + h, y, h, d - 1); t(x + h / 2, y - h * Math.sqrt(3) / 2, h, d - 1);
+  })(0, H, S, depth);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${S}" height="${Math.ceil(H)}" viewBox="0 0 ${S} ${Math.ceil(H)}">${tris.join('')}</svg>`;
+  const buf = await sharp(Buffer.from(svg)).png().toBuffer();
+  return 'image/png;base64,' + buf.toString('base64');
+}
+
+const KW = new Set('def return if elif else for while in and or not None True False import from pass'.split(' '));
+const BI = new Set('print range len int str input sum'.split(' '));
+function codeRuns(code, size, numbered) {
+  const lines = code.split('\n');
+  const runs = [];
+  lines.forEach((line, li) => {
+    const lineRuns = [];
+    if (numbered) lineRuns.push({ text: String(li + 1).padStart(2, ' ') + '  ', options: { color: TOK.ln } });
+    const re = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+\b)|([A-Za-z_]\w*)/g;
+    let last = 0, m;
+    while ((m = re.exec(line))) {
+      if (m.index > last) lineRuns.push({ text: line.slice(last, m.index), options: { color: TOK.txt } });
+      let col = TOK.txt;
+      if (m[1]) col = TOK.com; else if (m[2]) col = TOK.str; else if (m[3]) col = TOK.num;
+      else if (KW.has(m[4])) col = TOK.kw; else if (BI.has(m[4])) col = TOK.bi;
+      else if (/^\s*\(/.test(line.slice(re.lastIndex))) col = TOK.fn;
+      lineRuns.push({ text: m[0], options: { color: col } });
+      last = re.lastIndex;
+    }
+    if (last < line.length) lineRuns.push({ text: line.slice(last), options: { color: TOK.txt } });
+    if (!lineRuns.length) lineRuns.push({ text: ' ', options: { color: TOK.txt } });
+    if (li < lines.length - 1) lineRuns[lineRuns.length - 1].options.breakLine = true;
+    runs.push(...lineRuns);
+  });
+  runs.forEach(r => { r.options.fontFace = 'Courier New'; r.options.fontSize = size; });
+  return runs;
+}
+function addCode(slide, code, x, y, w, h, opts = {}) {
+  slide.addShape(pres.ShapeType.roundRect, { x, y, w, h, fill: { color: CODE_BG }, rectRadius: 0.12, line: { color: CODE_BG }, objectName: (opts.name || 'Код') + ' фоны' });
+  slide.addText(codeRuns(code, opts.size || 16, opts.numbered), { x: x + 0.2, y: y + 0.15, w: w - 0.4, h: h - 0.3, valign: 'top', margin: 0, lineSpacingMultiple: 1.05, isTextBox: true, objectName: opts.name || 'Код' });
+}
+function addOut(slide, text, x, y, w, h, opts = {}) {
+  slide.addShape(pres.ShapeType.roundRect, { x, y, w, h, fill: { color: C.background2 }, rectRadius: 0.1, line: { color: C.background2 }, objectName: 'Нәтиже фоны' });
+  slide.addText([{ text: '» ', options: { color: C.accent2, fontFace: 'Courier New', fontSize: opts.size || 16 } }, { text, options: { color: C.text1, fontFace: 'Courier New', fontSize: opts.size || 16 } }],
+    { x: x + 0.15, y, w: w - 0.3, h, valign: 'middle', margin: 0, isTextBox: true, objectName: 'Нәтиже' });
+}
+function card(slide, x, y, w, h, fill, name) {
+  slide.addShape(pres.ShapeType.roundRect, { x, y, w, h, fill: { color: fill }, rectRadius: 0.15, line: { color: fill }, objectName: name });
+}
+function circleNum(slide, n, x, y, d, fill, name) {
+  slide.addText(String(n), { shape: pres.ShapeType.ellipse, x, y, w: d, h: d, fill: { color: fill }, color: C.background1, bold: true, fontSize: Math.round(d * 30), align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: name || 'Нөмір ' + n });
+}
+function tag(slide, text, x, y, w, fill, color, name) {
+  slide.addText(text, { shape: pres.ShapeType.roundRect, rectRadius: 0.08, x, y, w, h: 0.38, fill: { color: fill }, color, bold: true, fontSize: 14, align: 'center', valign: 'middle', margin: 0, isTextBox: true, objectName: name || text });
+}
+function body(slide, text, x, y, w, h, o = {}) {
+  slide.addText(text, Object.assign({ x, y, w, h, fontSize: 18, color: C.text1, valign: 'top', margin: 0, isTextBox: true, paraSpaceAfter: 6 }, o));
+}
+
+let SEC = '';
+function S(master) { return pres.addSlide({ masterName: master, sectionTitle: SEC }); }
+function section(t) { SEC = t; pres.addSection({ title: t }); }
+
+(async () => {
+  const IC = {
+    doll: await icon(gi.GiMatrioshkaDolls || gi.GiMatryoshkaDolls, HEX.accent2),
+    dollW: await icon(gi.GiMatryoshkaDolls, HEX.accent6),
+    mirror: await icon(gi.GiMirrorMirror, HEX.accent1),
+    folder: await icon(fa.FaFolderTree, HEX.accent1),
+    tree: await icon(gi.GiTreeBranch, HEX.accent3),
+    nums: await icon(fa.FaListOl, HEX.accent1),
+    q: await icon(fa.FaCircleQuestion, HEX.accent6),
+    bug: await icon(fa.FaTriangleExclamation, HEX.accent4),
+    laptop: await icon(fa.FaLaptopCode, HEX.accent1),
+    bulb: await icon(fa.FaLightbulb, HEX.accent2),
+    flag: await icon(fa.FaFlagCheckered, HEX.accent3),
+    house: await icon(fa.FaHouse, HEX.accent1),
+    comments: await icon(fa.FaComments, HEX.accent1),
+    stack: await icon(fa.FaLayerGroup, HEX.accent1)
+  };
+  const SIER = [];
+  for (let d = 0; d <= 4; d++) SIER.push(await sierpinski(d));
+
+  // ===================== Кіріспе =====================
+  section('Кіріспе');
+  let s = S('DARK_TITLE');
+  s.addText('Рекурсия', { placeholder: 'title' });
+  s.addText('Рекурсивті объектілер мен рекурсивті функциялар\nИнформатика және ЖИ · 9-сынып', { placeholder: 'body' });
+  s.addImage({ data: IC.doll, x: 9.0, y: 1.6, w: 3.6, h: 3.6, objectName: 'Матрешка' });
+  s.addNotes('Сәлемдесу, қатысуды тексеру. Оқушылар student.html файлын ашып, жоғарыдан өз аты-жөнін таңдайды. Тақырыпты әзірге айтпаймыз: оны оқушылар келесі слайдтардан кейін өздері болжайды.');
+
+  s = S('DARK_TITLE');
+  s.addText('Матрешканың ішінде не бар?', { placeholder: 'title' });
+  s.addText('Ашқан сайын ішінен не шығады?\nБұл процесс қашан тоқтайды?', { placeholder: 'body' });
+  s.addImage({ data: IC.doll, x: 9.0, y: 1.6, w: 3.6, h: 3.6, objectName: 'Матрешка' });
+  s.addNotes('Ойландыратын сұрақ (1 мин). Күтілетін жауаптар: ішінен дәл сондай, бірақ кішірек матрешка шығады; ең кішкентайы ашылмайды, сонда тоқтаймыз. Бұл екі идеяға сабақтың ортасында қайта ораламыз: «өзіне ұқсас кішірек бөлік» және «тоқтайтын жер».');
+
+  // ===================== 01 Қайталау =====================
+  section('Қайталау: функциялар');
+  s = S('SECTION');
+  s.addText('01', { placeholder: 'body' });
+  s.addText('Өткен тақырыпты қайталау: функциялар', { placeholder: 'title' });
+  s.addNotes('Қайталау кезеңі: 10 минут. Алдымен ауызша сұрақтар (3 мин), сосын 3 кодтың нәтижесін болжау (7 мин).');
+
+  s = S('CONTENT');
+  s.addText('Ауызша сұрақтар', { placeholder: 'title' });
+  const oq = ['Функция дегеніміз не және ол не үшін қажет?', 'Параметр мен аргументтің айырмашылығы неде?', 'return операторы не істейді? return жоқ функция не қайтарады?', 'Жергілікті айнымалы деген не?'];
+  oq.forEach((q, i) => {
+    const x = 0.6 + (i % 2) * 6.15, y = 1.6 + Math.floor(i / 2) * 2.55;
+    card(s, x, y, 5.95, 2.3, C.background2, 'Сұрақ карточкасы ' + (i + 1));
+    circleNum(s, i + 1, x + 0.35, y + 0.35, 0.7, C.accent1);
+    body(s, q, x + 1.3, y + 0.35, 4.4, 1.7, { fontSize: 22, valign: 'middle' });
+  });
+  s.addNotes('Күтілетін жауаптар.\n1) Функция — атауы бар, бірнеше рет шақыруға болатын командалар блогы; кодты қайталамау және есепті бөліктерге бөлу үшін қажет.\n2) Параметр — функцияны сипаттағандағы айнымалы (def square(x) ішіндегі x); аргумент — шақырған кездегі нақты мән (square(3) ішіндегі 3).\n3) return нәтижені шақырған жерге қайтарады және функцияны тоқтатады; return жоқ функция None қайтарады.\n4) Функцияның ішінде жасалған айнымалы; ол тек сол функцияның ішінде және тек сол шақыру кезінде өмір сүреді. Бұл рекурсияда маңызды: әр шақырудың өз n мәні болады.');
+
+  const R1 = 'def square(x):\n    return x * x\n\nprint(square(3) + square(4))';
+  const R2 = 'def greet(name):\n    print("Сәлем,", name)\n\nr = greet("Айым")\nprint(r)';
+  const R3 = 'def b():\n    print("B")\n\ndef a():\n    print("A")\n    b()\n    print("A соңы")\n\na()';
+  for (const reveal of [false, true]) {
+    s = S('CONTENT');
+    s.addText(reveal ? 'Тексерейік' : 'Программа не шығарады?', { placeholder: 'title' });
+    [[R1, '25'], [R2, 'Сәлем, Айым\nNone'], [R3, 'A\nB\nA соңы']].forEach(([code, out], i) => {
+      const x = 0.6 + i * 4.1;
+      circleNum(s, i + 1, x, 1.45, 0.5, C.accent2);
+      addCode(s, code, x, 2.1, 3.9, reveal ? 3.1 : 4.0, { size: 14, name: 'Код ' + (i + 1) });
+      if (reveal) addOut(s, out, x, 5.35, 3.9, 1.3, { size: 15 });
+    });
+    if (!reveal) body(s, 'Нәтижені дәптерге жаз, көршіңмен салыстыр', 0.6, 6.35, 12, 0.5, { fontSize: 18, color: C.text2, italic: true });
+    s.addNotes(reveal
+      ? 'Талқылау. 2-код: greet ішінде return жоқ, сондықтан r = None. Бұл бүгінгі «Қатені тап» тапсырмасында қажет болады. 3-код ең маңыздысы: a() функциясы b() шақырылғанда тоқтап, b() аяқталғанша КҮТЕДІ, содан кейін сол жерден жалғасады («A соңы»). Компьютер «қай жерде тоқтағанын» есте сақтайды. Бүгін бұны шақырулар стегі деп атаймыз.'
+      : 'Әр оқушы нәтижені өз бетінше дәптерге жазады (2–3 мин), содан кейін көршісімен салыстырады. Жауаптар келесі слайдта.');
+  }
+
+  s = S('DARK_TITLE');
+  s.addText('Ал өзін-өзі шақыра ала ма?', { placeholder: 'title' });
+  s.addText('Функция басқа функцияны шақыра алады. Ал егер функция өзін-өзі шақырса, не болады?', { placeholder: 'body' });
+  s.addImage({ data: IC.q, x: 9.4, y: 1.9, w: 3.0, h: 3.0, objectName: 'Сұрақ белгісі' });
+  s.addNotes('Көпір сұрақ. Оқушылардың болжамын тыңдаймыз: «тоқтамай кетеді», «қате шығады», «матрешка сияқты». Қорытынды: иә, шақыра алады. Мұндай функция рекурсивті деп аталады. Ал ол тоқтау үшін не қажет екенін бүгін анықтаймыз. Оқушылардан тақырыпты болжатамыз.');
+
+  // ===================== Тақырып пен мақсат =====================
+  section('Тақырып пен мақсат');
+  s = S('CONTENT');
+  s.addText('Тақырып және оқу мақсаттары', { placeholder: 'title' });
+  card(s, 0.6, 1.5, 4.6, 5.3, C.text2, 'Тақырып карточкасы');
+  body(s, 'Сабақтың тақырыбы', 0.95, 1.85, 4.0, 0.5, { fontSize: 16, color: C.background2 });
+  body(s, 'Рекурсия. Рекурсивті объектілер мен рекурсивті функциялар', 0.95, 2.4, 4.0, 2.4, { fontSize: 28, bold: true, color: C.background1, fontFace: THEME.headFontFace });
+  s.addImage({ data: IC.dollW, x: 0.95, y: 5.0, w: 1.4, h: 1.4, objectName: 'Матрешка' });
+  [['9.2.5.10', 'Рекурсивті объект тұжырымдамасын түсіндіру; рекурсивті алгоритмдерге мысалдар келтіру'],
+   ['9.2.5.11', 'Бағдарламалау тілінде есептерді шешу кезінде рекурсивті функцияларды қолдану тәсілдерін меңгеру']].forEach(([c, t], i) => {
+    const y = 1.5 + i * 2.75;
+    card(s, 5.5, y, 7.2, 2.55, C.background2, 'Мақсат ' + c);
+    tag(s, c, 5.85, y + 0.35, 1.6, C.accent1, C.background1, 'Код ' + c);
+    body(s, t, 5.85, y + 0.95, 6.5, 1.4, { fontSize: 20 });
+  });
+  s.addNotes('Тақырып пен оқу мақсаттарын бірге оқимыз. Бүгін екі нәрсе: (1) рекурсивті объект деген не екенін түсіну және мысал келтіру; (2) Python-да рекурсивті функцияны оқу, нәтижесін болжау, қатесін табу және өзі жазу.');
+
+  s = S('CONTENT');
+  s.addText('Сабақ соңында мен…', { placeholder: 'title' });
+  ['рекурсивті объектінің анықтамасын айтып, кемінде үш мысал келтіремін',
+   'рекурсивті алгоритмнің екі бөлігін (базалық жағдай мен рекурсивті қадам) кодтан көрсетемін',
+   'рекурсивті функция шақыруларын стек арқылы қадамдап сипаттап, нәтижесін болжаймын',
+   'рекурсивті кодтағы типтік қателерді тауып, түзетемін',
+   'Python тілінде қарапайым рекурсивті функция жазамын'].forEach((t, i) => {
+    const y = 1.5 + i * 1.07;
+    circleNum(s, i + 1, 0.6, y + 0.12, 0.62, C.accent2);
+    body(s, t, 1.5, y, 11.2, 0.86, { fontSize: 22, valign: 'middle' });
+  });
+  s.addNotes('Күтілетін нәтижелер. Бұл тізімге сабақтың соңында рефлексия кезінде қайта ораламыз: оқушылар қайсысын істей алатынын белгілейді.');
+
+  // ===================== 02 Жаңа тақырып =====================
+  section('Жаңа тақырып');
+  s = S('SECTION');
+  s.addText('02', { placeholder: 'body' });
+  s.addText('Жаңа тақырып: рекурсия', { placeholder: 'title' });
+  s.addNotes('Жаңа сабақты түсіндіру: 22 минут. Оқушылар student.html-дің «2. Түсіндіру» бөлімін қатар ашып отыра алады: онда фрактал мен стек визуализациясы интерактивті.');
+
+  s = S('CONTENT');
+  s.addText('Матрешкадағы екі идея', { placeholder: 'title' });
+  s.addImage({ data: IC.doll, x: 0.7, y: 1.8, w: 3.4, h: 3.4, objectName: 'Матрешка' });
+  card(s, 4.6, 1.5, 8.1, 2.45, C.accent6, 'Рекурсивті қадам карточкасы');
+  tag(s, 'рекурсивті қадам', 4.95, 1.8, 2.6, C.accent2, C.background1);
+  body(s, 'Үлкен матрешканың ішінде өзіне ұқсас, бірақ кішірек матрешка бар. Есепті сол есептің кішірек нұсқасына келтіреміз.', 4.95, 2.35, 7.4, 1.45, { fontSize: 20 });
+  card(s, 4.6, 4.2, 8.1, 2.45, C.accent5, 'Базалық жағдай карточкасы');
+  tag(s, 'базалық жағдай', 4.95, 4.5, 2.6, C.accent3, C.background1);
+  body(s, 'Ең кішкентай матрешка ашылмайды: процесс сонда тоқтайды. Жауабы бірден белгілі ең қарапайым жағдай.', 4.95, 5.05, 7.4, 1.45, { fontSize: 20 });
+  s.addNotes('2 минут. Бүгінгі ең маңызды екі термин. Тақтаға жазып қоямыз: РЕКУРСИВТІ ҚАДАМ және БАЗАЛЫҚ ЖАҒДАЙ. Кез келген рекурсия осы екеуінен тұрады. Сұрақ: «Егер ең кішкентай матрешка да ашыла берсе не болар еді?» Жауап: процесс ешқашан тоқтамас еді.');
+
+  s = S('CONTENT');
+  s.addText('Рекурсивті объект дегеніміз не?', { placeholder: 'title' });
+  card(s, 0.6, 1.5, 12.1, 2.6, C.background2, 'Анықтама карточкасы');
+  body(s, [
+    { text: 'Рекурсивті объект', options: { bold: true, color: C.text2 } },
+    { text: ' — құрылымы немесе анықтамасы өзінің кішірек (қарапайым) нұсқасы арқылы берілетін объект.' }
+  ], 1.0, 1.85, 11.3, 1.9, { fontSize: 28, valign: 'middle', fontFace: THEME.headFontFace });
+  card(s, 0.6, 4.4, 5.9, 2.3, C.accent6, 'Рекурсия карточкасы');
+  body(s, [{ text: 'Рекурсия', options: { bold: true, breakLine: true } }, { text: 'объектіні немесе процесті өзі арқылы анықтау тәсілі' }], 0.95, 4.7, 5.2, 1.8, { fontSize: 20 });
+  card(s, 6.8, 4.4, 5.9, 2.3, C.accent6, 'Шығу тегі карточкасы');
+  body(s, [{ text: 'Сөздің шығу тегі', options: { bold: true, breakLine: true } }, { text: 'латынша recursio — «қайта оралу»' }], 7.15, 4.7, 5.2, 1.8, { fontSize: 20 });
+  s.addNotes('Анықтаманы оқушылар дәптерге жазады. Сөздің мағынасына назар аудартамыз: «қайта оралу» — объект өзіне, бірақ кішірек түрде қайта оралады.');
+
+  s = S('CONTENT');
+  s.addText('Рекурсивті объектілерге мысалдар', { placeholder: 'title' });
+  const ex = [
+    [IC.doll, 'Матрешка', 'Матрешка = қабық + ішіндегі матрешка. Ең кішісі — базалық жағдай'],
+    [IC.mirror, 'Қарама-қарсы екі айна', 'Бейненің ішінде тағы бейне (Дросте эффектісі)'],
+    [IC.folder, 'Компьютердегі қалталар', 'Қалтаның ішінде қалта. Бос қалта — базалық жағдай'],
+    [IC.tree, 'Ағаш', 'Ағаш = дің + кішірек «ағаштар» (бұтақтар)'],
+    [IC.nums, 'Натурал сандар', '1 — натурал сан; n натурал болса, n + 1 де натурал'],
+    [SIER[3], 'Фрактал', 'Серпинский үшбұрышы үш кішірек өзінен тұрады']
+  ];
+  ex.forEach(([img, t, d], i) => {
+    const x = 0.6 + (i % 3) * 4.1, y = 1.5 + Math.floor(i / 3) * 2.7;
+    card(s, x, y, 3.9, 2.5, C.background2, 'Мысал: ' + t);
+    s.addImage({ data: img, x: x + 0.3, y: y + 0.3, w: i === 5 ? 0.9 : 0.8, h: i === 5 ? 0.78 : 0.8, objectName: 'Иконка: ' + t });
+    body(s, t, x + 1.35, y + 0.3, 2.4, 0.8, { fontSize: 19, bold: true, valign: 'middle' });
+    body(s, d, x + 0.3, y + 1.25, 3.3, 1.1, { fontSize: 16 });
+  });
+  s.addNotes('4 минут. Әр мысалда «Мұнда кішірек көшірме қайда? Базалық жағдай қайсы?» деп сұраймыз. Содан кейін оқушылардан өз мысалдарын сұраймыз (мысалы: қырыққабат жапырағы, брокколи-романеско, ертегінің ішіндегі ертегі, отбасылық шежіре).');
+
+  s = S('CONTENT');
+  s.addText('Фрактал: рекурсияны көзбен көреміз', { placeholder: 'title' });
+  [0, 1, 2, 3].forEach(d => {
+    const x = 0.6 + d * 3.1;
+    s.addImage({ data: SIER[d], x: x + 0.1, y: 1.6, w: 2.7, h: 2.34, objectName: 'Серпинский тереңдігі ' + d });
+    body(s, [{ text: 'тереңдік ' + d, options: { bold: true, breakLine: true } }, { text: Math.pow(3, d) + ' үшбұрыш', options: { color: C.accent2 } }], x, 4.1, 2.9, 0.8, { fontSize: 18, align: 'center' });
+  });
+  card(s, 0.6, 5.2, 12.1, 1.6, C.background2, 'Ереже карточкасы');
+  tag(s, 'базалық жағдай', 0.9, 5.45, 2.4, C.accent3, C.background1);
+  body(s, 'тереңдік 0 болса — жай үшбұрыш саламыз', 3.5, 5.45, 9.0, 0.4, { fontSize: 18 });
+  tag(s, 'рекурсивті қадам', 0.9, 6.05, 2.4, C.accent2, C.background1);
+  body(s, 'әйтпесе үшбұрышты 3 кішірек үшбұрышқа бөліп, әрқайсысын сол ережемен саламыз', 3.5, 6.05, 9.0, 0.6, { fontSize: 18 });
+  s.addNotes('3 минут. Оқушылар student.html-дегі жүгірткіні жылжытады. Әр қадам алдында «Келесі тереңдікте неше үшбұрыш болады?» деп сұраймыз: 1, 3, 9, 27, 81 (3-тің дәрежелері). Қорытынды: бүкіл сурет бір ғана ережемен салынады, бірақ ереже өзін кішірек өлшеммен қайта қолданады.');
+
+  s = S('CONTENT');
+  s.addText('Математикадағы рекурсивті анықтама', { placeholder: 'title' });
+  body(s, '4! = 1 · 2 · 3 · 4 = 24. Енді осы анықтаманы рекурсивті түрде жазайық:', 0.6, 1.45, 12, 0.5, { fontSize: 20 });
+  card(s, 0.6, 2.2, 12.1, 2.4, C.background2, 'Формула карточкасы');
+  body(s, 'n! =', 1.0, 2.6, 1.6, 1.6, { fontSize: 40, valign: 'middle', fontFace: 'Cambria Math', bold: true });
+  body(s, '1,   егер n = 1', 2.8, 2.55, 5.2, 0.7, { fontSize: 28, valign: 'middle', fontFace: 'Cambria Math' });
+  body(s, 'n · (n − 1)!,   егер n > 1', 2.8, 3.5, 5.6, 0.7, { fontSize: 28, valign: 'middle', fontFace: 'Cambria Math' });
+  tag(s, 'базалық жағдай', 9.3, 2.7, 2.8, C.accent3, C.background1);
+  tag(s, 'рекурсивті қадам', 9.3, 3.65, 2.8, C.accent2, C.background1);
+  body(s, 'Есеп әр қадамда кішірейіп, базалық жағдайға жетеді:', 0.6, 4.9, 12, 0.5, { fontSize: 20 });
+  addOut(s, '4! = 4 · 3! = 4 · 3 · 2! = 4 · 3 · 2 · 1! = 4 · 3 · 2 · 1 = 24', 0.6, 5.5, 12.1, 1.0, { size: 19 });
+  s.addNotes('3 минут. Ең маңызды ой: 4!-ді есептеу үшін 3!-ді білу жеткілікті, 3! үшін — 2!, ал 1! = 1 екені бірден белгілі. Анықтама өзіне сілтейді, бірақ әрдайым кішірек санға. Математикада 0! = 1 деп те анықталады; бүгін қарапайымдылық үшін n ≥ 1 аламыз.');
+
+  s = S('CONTENT');
+  s.addText('Рекурсивті алгоритм мен функция', { placeholder: 'title' });
+  body(s, [
+    { text: 'Рекурсивті алгоритм', options: { bold: true, color: C.text2 } },
+    { text: ' — есепті өзімен бірдей, бірақ кішірек есепке келтіріп шешетін алгоритм.', options: { breakLine: true } },
+    { text: ' ', options: { breakLine: true, fontSize: 10 } },
+    { text: 'Рекурсивті функция', options: { bold: true, color: C.text2 } },
+    { text: ' — өз денесінде өзін-өзі шақыратын функция.' }
+  ], 0.6, 1.6, 5.4, 4.0, { fontSize: 22 });
+  addCode(s, 'def factorial(n):\n    if n == 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(4))', 6.4, 1.6, 6.3, 3.0, { size: 18, name: 'Факториал коды' });
+  tag(s, 'базалық жағдай: 2–3 жолдар', 6.4, 4.85, 3.6, C.accent3, C.background1);
+  tag(s, 'рекурсивті қадам: 4-жол', 6.4, 5.35, 3.6, C.accent2, C.background1);
+  addOut(s, '24', 10.3, 4.85, 2.4, 0.88, { size: 20 });
+  body(s, 'Математикалық анықтама Python-ға жолма-жол аударылды', 0.6, 6.25, 12, 0.5, { fontSize: 18, italic: true, color: C.text2 });
+  s.addNotes('3 минут. Алдыңғы слайдтағы формуланы кодпен жолма-жол салыстырамыз: «егер n = 1 болса, 1» → if n == 1: return 1; «n · (n − 1)!» → return n * factorial(n - 1). Оқушылардан кодтан базалық жағдай мен рекурсивті қадамды көрсетуді сұраймыз.');
+
+  s = S('CONTENT');
+  s.addText('Дұрыс рекурсияның үш ережесі', { placeholder: 'title' });
+  [['Базалық жағдай бар', 'Кемінде бір шарт функцияны өзін шақырмай тоқтатады', C.accent3],
+   ['Аргумент кішірейеді', 'Әр шақыруда аргумент базалық жағдайға жақындайды және оған міндетті түрде жетеді', C.accent2],
+   ['Нәтиже қолданылады', 'Рекурсивті шақырудың нәтижесі пайдаланылады: көбіне return арқылы', C.accent1]].forEach(([t, d, col], i) => {
+    const x = 0.6 + i * 4.1;
+    card(s, x, 1.6, 3.9, 4.8, C.background2, 'Ереже ' + (i + 1));
+    circleNum(s, i + 1, x + 0.35, 1.95, 0.9, col);
+    body(s, t, x + 0.35, 3.1, 3.2, 0.9, { fontSize: 24, bold: true, fontFace: THEME.headFontFace });
+    body(s, d, x + 0.35, 4.05, 3.2, 2.1, { fontSize: 18 });
+  });
+  s.addNotes('2 минут. Әр ереженің бұзылуы — бүгінгі «Қатені тап» тапсырмасындағы бір қате: 1-ереже бұзылса — базалық жағдай жоқ; 2-ереже — f(n) орнына f(n - 1) жазылмаған немесе аргумент базалық жағдайдың «жанынан өтіп кетеді»; 3-ереже — return ұмытылған.');
+
+  s = S('CONTENT');
+  s.addText('Шақырулар стегі: factorial(4)', { placeholder: 'title' });
+  const calls = [['factorial(4)', '4 * factorial(3)', '4 · 6 = 24'], ['factorial(3)', '3 * factorial(2)', '3 · 2 = 6'], ['factorial(2)', '2 * factorial(1)', '2 · 1 = 2'], ['factorial(1)', 'базалық жағдай', '1']];
+  tag(s, '① тереңдікке түсу', 0.6, 1.45, 3.0, C.accent2, C.background1);
+  tag(s, '② кері қайту', 8.8, 1.45, 3.0, C.accent3, C.background1);
+  calls.forEach(([c, w, r], i) => {
+    const y = 2.05 + i * 1.12, base = i === 3;
+    card(s, 0.6, y, 6.3, 0.9, base ? C.accent5 : C.background2, 'Шақыру ' + c);
+    body(s, [{ text: c, options: { bold: true, fontFace: 'Courier New' } }, { text: '   ' + (base ? '→ ' : 'күтеді: ') + w, options: { color: base ? C.accent3 : C.text2, fontFace: 'Courier New' } }], 0.85, y, 6.0, 0.9, { fontSize: 18, valign: 'middle' });
+    card(s, 8.8, y, 3.9, 0.9, base ? C.accent5 : C.accent6, 'Нәтиже ' + c);
+    body(s, 'қайтарады ' + r, 9.0, y, 3.6, 0.9, { fontSize: 18, valign: 'middle', bold: true, fontFace: 'Courier New' });
+    s.addShape(pres.ShapeType.line, { x: 7.05, y: y + 0.45, w: 1.6, h: 0, line: { color: '9AA3B2', width: 1.5, dashType: 'dash', beginArrowType: 'triangle' }, objectName: 'Нәтиже стрелкасы ' + (i + 1) });
+  });
+  s.addShape(pres.ShapeType.line, { x: 0.35, y: 2.15, w: 0, h: 4.1, line: { color: HEX.accent2, width: 3, endArrowType: 'triangle' }, objectName: 'Төмен стрелка' });
+  s.addShape(pres.ShapeType.line, { x: 12.95, y: 2.15, w: 0, h: 4.1, line: { color: HEX.accent3, width: 3, beginArrowType: 'triangle' }, objectName: 'Жоғары стрелка' });
+  body(s, 'Стек — табақтар үйіндісі: соңғы қойылған шақыру бірінші аяқталады', 0.6, 6.55, 12, 0.45, { fontSize: 17, italic: true, color: C.text2 });
+  s.addNotes('4 минут — ең маңызды слайд. student.html-дегі «Келесі қадам» батырмасымен де көрсетуге болады. Сол жақ: тереңдікке түсу. factorial(4) өзін-өзі аяқтай алмайды, factorial(3) нәтижесін КҮТЕДІ (қайталаудағы a() мен b() сияқты). Python әр күтіп тұрған шақыруды өз n мәнімен бірге стекке жазады. factorial(1) — базалық жағдай, ол бірден 1 қайтарады. Оң жақ: кері қайту. Нәтиже төменнен жоғары көтеріледі: 1 → 2 → 6 → 24. Сұрақ: «Неше шақыру болды?» (4) «Бір мезгілде стекте ең көбі неше шақыру тұрды?» (4 — бұл рекурсия тереңдігі).');
+
+  s = S('CONTENT');
+  s.addText('print шақырудан бұрын ба, кейін бе?', { placeholder: 'title' });
+  [['A: алдымен шығару, сосын шақыру', 'def down(n):\n    if n == 0:\n        return\n    print(n)\n    down(n - 1)\n\ndown(3)', '3 2 1', 'сандар тереңдікке түсу кезінде шығады'],
+   ['B: алдымен шақыру, сосын шығару', 'def up(n):\n    if n == 0:\n        return\n    up(n - 1)\n    print(n)\n\nup(3)', '1 2 3', 'сандар кері қайту кезінде шығады']].forEach(([t, code, out, why], i) => {
+    const x = 0.6 + i * 6.15;
+    body(s, t, x, 1.45, 5.95, 0.5, { fontSize: 20, bold: true });
+    addCode(s, code, x, 2.05, 5.95, 2.95, { size: 17, name: 'Код ' + t });
+    addOut(s, out, x, 5.2, 5.95, 0.75, { size: 20 });
+    body(s, why, x, 6.1, 5.95, 0.5, { fontSize: 17, italic: true, color: C.text2 });
+  });
+  s.addNotes('2 минут. Алдымен нәтижені жасырып, оқушыларға болжатамыз. Екі код бір ғана жолдың орнымен ерекшеленеді. B нұсқасында print(n) up(n - 1) аяқталғаннан кейін ғана орындалады, сондықтан ең бірінші ең терең шақыру (n = 1) шығарады.');
+
+  s = S('CONTENT');
+  s.addText('Базалық жағдай болмаса не болады?', { placeholder: 'title' });
+  addCode(s, 'def forever(n):\n    print(n)\n    forever(n + 1)\n\nforever(1)', 0.6, 1.5, 5.6, 2.4, { size: 18, name: 'Шексіз рекурсия коды' });
+  card(s, 0.6, 4.1, 5.6, 2.7, C.accent6, 'Қате карточкасы');
+  s.addImage({ data: IC.bug, x: 0.9, y: 4.4, w: 0.7, h: 0.7, objectName: 'Ескерту' });
+  body(s, 'RecursionError: maximum recursion depth exceeded', 1.8, 4.4, 4.2, 0.9, { fontSize: 16, bold: true, color: C.accent4, fontFace: 'Courier New' });
+  body(s, 'Python рекурсия тереңдігін шектейді: әдепкі бойынша шамамен 1000 шақыру (sys.getrecursionlimit()).', 0.9, 5.4, 5.1, 1.3, { fontSize: 17 });
+  body(s, 'Типтік қателер', 6.7, 1.5, 6.0, 0.6, { fontSize: 24, bold: true, fontFace: THEME.headFontFace });
+  ['Базалық жағдай мүлде жоқ', 'Аргумент кішіреймейді: f(n - 1) орнына f(n)', 'Аргумент базалық жағдайдан «өтіп кетеді»: n - 2 тақ саннан 0-ге жетпейді', 'Рекурсивті шақырудың алдында return ұмытылған'].forEach((t, i) => {
+    const y = 2.25 + i * 1.12;
+    circleNum(s, i + 1, 6.7, y + 0.1, 0.55, C.accent4);
+    body(s, t, 7.5, y, 5.2, 0.95, { fontSize: 19, valign: 'middle' });
+  });
+  s.addNotes('1–2 минут. Функция тоқтамайды, стекке шақырулар жинала береді; Python стектің шексіз өсуіне жол бермей, RecursionError шығарады. Төрт типтік қате — «Қатені тап» тапсырмасының кілті, бірақ оқушыларға оны айтпаймыз.');
+
+  s = S('CONTENT');
+  s.addText('Рекурсия мен цикл', { placeholder: 'title' });
+  addCode(s, 'def factorial_rec(n):\n    if n == 1:\n        return 1\n    return n * factorial_rec(n - 1)', 0.6, 1.45, 6.0, 1.9, { size: 15, name: 'Рекурсивті шешім' });
+  addCode(s, 'def factorial_loop(n):\n    result = 1\n    for i in range(2, n + 1):\n        result = result * i\n    return result', 6.75, 1.45, 5.95, 1.9, { size: 15, name: 'Циклдық шешім' });
+  const th = { bold: true, color: C.background1, fill: { color: C.text2 }, fontSize: 16 };
+  const td = { fontSize: 15, color: C.text1 };
+  s.addTable([
+    [{ text: '', options: th }, { text: 'Рекурсия', options: th }, { text: 'Цикл', options: th }],
+    [{ text: 'Идея', options: Object.assign({ bold: true }, td) }, { text: 'есепті өзінің кішірек нұсқасына келтіру', options: td }, { text: 'әрекетті шарт орындалғанша қайталау', options: td }],
+    [{ text: 'Тоқтау', options: Object.assign({ bold: true }, td) }, { text: 'базалық жағдай', options: td }, { text: 'цикл шарты', options: td }],
+    [{ text: 'Жад', options: Object.assign({ bold: true }, td) }, { text: 'әр шақыру стекте орын алады', options: td }, { text: 'қосымша жад аз', options: td }],
+    [{ text: 'Қашан ыңғайлы', options: Object.assign({ bold: true }, td) }, { text: 'ағаштар, қалталар, фракталдар', options: td }, { text: 'қарапайым қайталаулар', options: td }]
+  ], { x: 0.6, y: 3.6, w: 12.1, colW: [2.4, 4.85, 4.85], rowH: 0.55, border: { type: 'solid', pt: 1, color: 'D5DCE6' }, fill: { color: C.background1 }, objectName: 'Салыстыру кестесі' });
+  s.addNotes('1 минут, қысқаша. Екі шешім де дұрыс. Рекурсия есептің өзі рекурсивті болғанда табиғи (фрактал, қалталар); цикл үлкен мәндерде тиімдірек, себебі стек шектеулі.');
+
+  s = S('CONTENT');
+  s.addText('Рекурсивті функцияны жазудың 4 сұрағы', { placeholder: 'title' });
+  [['Ең қарапайым жағдай қандай?', 'n = 1, бос жол, бір таңбалы сан → базалық жағдай'],
+   ['Есепті қалай кішірейтемін?', 'n → n − 1, n → n // 10, жол → бір таңбасыз жол'],
+   ['Үлкен есептің жауабын қалай құрамын?', 'кішірек есептің жауабы дайын деп есепте: n! = n · (n − 1)!'],
+   ['Базалық жағдайға жете ме?', 'бірнеше мәнмен қолмен тексер']].forEach(([t, d], i) => {
+    const x = 0.6 + i * 3.1;
+    card(s, x, 1.6, 2.9, 4.9, i % 2 ? C.accent6 : C.background2, 'Қадам ' + (i + 1));
+    circleNum(s, i + 1, x + 0.3, 1.9, 0.8, i % 2 ? C.accent2 : C.accent1);
+    body(s, t, x + 0.3, 2.95, 2.35, 1.5, { fontSize: 20, bold: true });
+    body(s, d, x + 0.3, 4.5, 2.35, 1.8, { fontSize: 16 });
+  });
+  s.addNotes('Қорытынды алгоритм: кез келген рекурсивті функцияны жазарда осы 4 сұраққа жауап береміз. Келесі кезеңде оны mystery функциясы мен reverse функциясында қолданамыз.');
+
+  // ===================== 03 Түсінуді тексеру =====================
+  section('Түсінуді тексеру');
+  s = S('SECTION');
+  s.addText('03', { placeholder: 'body' });
+  s.addText('Түсінуді тексерейік: кодты бірге талдаймыз', { placeholder: 'title' });
+  s.addNotes('10 минут. «Ойлан – жұптас – бөліс»: 1 мин өз бетінше, 2 мин жұппен, 7 мин сыныппен.');
+
+  const MYS = 'def mystery(n):\n    if n <= 0:\n        return\n    print(n)\n    mystery(n - 2)\n    print(n)\n\nmystery(5)';
+  s = S('CONTENT');
+  s.addText('Программа не шығарады?', { placeholder: 'title' });
+  addCode(s, MYS, 0.6, 1.5, 5.4, 4.0, { size: 19, numbered: true, name: 'mystery коды' });
+  body(s, '1 мин — өзің · 2 мин — жұппен · сосын сыныппен', 0.6, 5.75, 5.4, 0.5, { fontSize: 16, italic: true, color: C.text2 });
+  ['Базалық жағдай қай жолда?', 'Рекурсивті қадам қайсы?', 'mystery(5) не шығарады?', 'Неге сандар екі рет және кері ретпен шығады?', 'Функция барлығы неше рет шақырылады?', 'mystery(4) не шығарады?', 'n - 2 орнына n + 2 жазса не болады?'].forEach((q, i) => {
+    const y = 1.5 + i * 0.75;
+    circleNum(s, i + 1, 6.5, y + 0.08, 0.48, C.accent2);
+    body(s, q, 7.2, y, 5.5, 0.65, { fontSize: 19, valign: 'middle' });
+  });
+  s.addNotes('Жауаптарды бірден айтпаймыз, әр түрлі жауап берген оқушылардан дәлел сұраймыз.\nЖауаптар: (1) 2–3 жолдар: n <= 0; (2) 5-жол: mystery(n - 2); (3) 5 3 1 1 3 5 (әрқайсысы жаңа жолдан); (4) бірінші print тереңдікке түсу кезінде, екінші print кері қайту кезінде орындалады; (5) 4 рет: mystery(5), mystery(3), mystery(1), mystery(-1); (6) 4 2 2 4; (7) аргумент өсе береді → RecursionError.\nҚосымша сұрақ: шарт n == 0 болса не болар еді? (5 → 3 → 1 → −1: 0-ге тең болмайды → RecursionError).');
+
+  s = S('CONTENT');
+  s.addText('Тексерейік: mystery(5)', { placeholder: 'title' });
+  const steps = [['mystery(5)', 'print(5)', 'print(5)'], ['mystery(3)', 'print(3)', 'print(3)'], ['mystery(1)', 'print(1)', 'print(1)'], ['mystery(-1)', 'return', '']];
+  tag(s, '① тереңдікке түсу', 0.6, 1.45, 3.4, C.accent2, C.background1);
+  tag(s, '② кері қайту', 9.3, 1.45, 3.4, C.accent3, C.background1);
+  s.addShape(pres.ShapeType.line, { x: 12.95, y: 2.1, w: 0, h: 2.6, line: { color: HEX.accent3, width: 3, beginArrowType: 'triangle' }, objectName: 'Жоғары стрелка' });
+  steps.forEach(([c, a, b], i) => {
+    const y = 2.05 + i * 0.95, x = 0.6 + i * 0.55;
+    card(s, x, y, 4.2, 0.75, i === 3 ? C.accent5 : C.background2, 'Шақыру ' + c);
+    body(s, [{ text: c, options: { bold: true } }, { text: '  →  ' + a, options: { color: i === 3 ? C.accent3 : C.accent2 } }], x + 0.2, y, 3.9, 0.75, { fontSize: 17, valign: 'middle', fontFace: 'Courier New' });
+    if (b) {
+      card(s, 8.6, y, 4.1, 0.75, C.accent6, 'Кері қайту ' + c);
+      body(s, [{ text: c + ' соңы', options: { bold: true } }, { text: '  →  ' + b, options: { color: C.accent3 } }], 8.8, y, 3.8, 0.75, { fontSize: 16, valign: 'middle', fontFace: 'Courier New' });
+    }
+  });
+  body(s, 'Экранға шыққан нәтиже:', 0.6, 6.0, 3.6, 0.7, { fontSize: 20, bold: true, valign: 'middle' });
+  addOut(s, '5   3   1   1   3   5', 4.3, 6.0, 8.4, 0.75, { size: 22 });
+  s.addNotes('Жауапты стек арқылы түсіндіреміз. Тереңдікке түсу кезінде әр шақыру бірінші print-ті орындайды: 5, 3, 1. mystery(-1) — базалық жағдай, ештеңе шығармайды. Кері қайту кезінде әр шақыру өзінің екінші print-ін орындайды, бірақ кері ретпен: 1, 3, 5.');
+
+  s = S('CONTENT');
+  s.addText('Бірге жазайық: жолды кері жазу', { placeholder: 'title' });
+  [['Ең қарапайым жағдай?', 'бос жол немесе бір таңба: өзгермейді'], ['Қалай кішірейтеміз?', 's[1:] — бірінші таңбасыз жол'], ['Жауапты қалай құрамыз?', 'кері жазылған қалдық + бірінші таңба'], ['Базалық жағдайға жете ме?', 'иә: жол әр қадамда 1 таңбаға қысқарады']].forEach(([q, a], i) => {
+    const y = 1.5 + i * 1.3;
+    circleNum(s, i + 1, 0.6, y + 0.1, 0.6, C.accent1);
+    body(s, [{ text: q, options: { bold: true, breakLine: true } }, { text: a, options: { color: C.text2 } }], 1.4, y, 4.9, 1.15, { fontSize: 18 });
+  });
+  addCode(s, 'def reverse(s):\n    if len(s) <= 1:\n        return s\n    return reverse(s[1:]) + s[0]\n\nprint(reverse("сабақ"))', 6.6, 1.5, 6.1, 3.2, { size: 18, name: 'reverse коды' });
+  addOut(s, 'қабас', 6.6, 4.95, 6.1, 0.8, { size: 22 });
+  s.addNotes('Уақыт қалса (3–4 мин). Кодты бірден көрсетпей, 4 сұрақ бойынша оқушылармен бірге тақтада құрастырамыз. Тексеру: reverse("сабақ") = reverse("абақ") + "с" = ... = "қабас".');
+
+  // ===================== 04 Өз бетіңше =====================
+  section('Өз бетіңше');
+  s = S('CONTENT');
+  s.addText('Енді өз бетіңше: student.html', { placeholder: 'title' });
+  [['4', 'Сәйкестендіру', '6 термин — 6 анықтама', '5 мин'], ['5', 'Қатені тап', '5 код: себебін таңда және түзет', '10 мин'], ['6', 'ҚБ', 'қалыптастырушы бағалау: 10 тапсырма', '13 мин'], ['7', 'Рефлексия', 'не үйрендім, не қиын болды', '5 мин']].forEach(([n, t, d, m], i) => {
+    const x = 0.6 + i * 3.1;
+    card(s, x, 1.6, 2.9, 3.8, C.background2, 'Тапсырма ' + n);
+    tag(s, 'бөлім ' + n, x + 0.3, 1.9, 1.4, C.accent1, C.background1);
+    body(s, t, x + 0.3, 2.55, 2.45, 1.0, { fontSize: 18, bold: true, fontFace: THEME.headFontFace });
+    body(s, d, x + 0.3, 3.6, 2.4, 1.0, { fontSize: 16 });
+    body(s, m, x + 0.3, 4.65, 2.4, 0.5, { fontSize: 20, bold: true, color: C.accent2 });
+  });
+  s.addImage({ data: IC.laptop, x: 0.6, y: 5.75, w: 0.7, h: 0.7, objectName: 'Ноутбук' });
+  body(s, 'Әр бөлімнің соңында «Тексеру» батырмасын бас: баллың бірден шығады, жауабың мұғалімге жетеді', 1.5, 5.7, 11.2, 0.8, { fontSize: 18, valign: 'middle' });
+  s.addNotes('Оқушылар жеке жұмыс істейді. Мұғалім teacher.html-ді ашып, «Тікелей байланыс» арқылы жауаптарды бақылайды (немесе соңында файлдарды жинайды). ҚБ-ның соңғы 2–3 минутында статистикадағы ең төмен пайызды тапсырманы талдаймыз.');
+
+  s = S('CONTENT');
+  s.addText('Рефлексия және үй тапсырмасы', { placeholder: 'title' });
+  card(s, 0.6, 1.5, 5.9, 5.2, C.background2, 'Рефлексия карточкасы');
+  s.addImage({ data: IC.comments, x: 0.95, y: 1.85, w: 0.7, h: 0.7, objectName: 'Рефлексия иконкасы' });
+  body(s, 'Сөйлемді аяқта', 1.85, 1.85, 4.4, 0.7, { fontSize: 22, bold: true, valign: 'middle', fontFace: THEME.headFontFace });
+  body(s, [{ text: 'Бүгін мен ... білдім.', options: { bullet: true, breakLine: true } }, { text: 'Маған ең қиыны ... болды.', options: { bullet: true, breakLine: true } }, { text: 'Келесі сабақта ... туралы көбірек білгім келеді.', options: { bullet: true } }], 0.95, 2.85, 5.3, 3.5, { fontSize: 20, paraSpaceAfter: 14 });
+  card(s, 6.8, 1.5, 5.9, 5.2, C.accent6, 'Үй тапсырмасы карточкасы');
+  s.addImage({ data: IC.house, x: 7.15, y: 1.85, w: 0.7, h: 0.7, objectName: 'Үй иконкасы' });
+  body(s, 'Үй тапсырмасы', 8.05, 1.85, 4.4, 0.7, { fontSize: 22, bold: true, valign: 'middle', fontFace: THEME.headFontFace });
+  body(s, [
+    { text: 'Санның цифрларының санын табатын рекурсивті функция: count_digits(2026) → 4', options: { bullet: { type: 'number' }, breakLine: true } },
+    { text: '1-ден n-ге дейінгі жұп сандардың қосындысы (рекурсия арқылы)', options: { bullet: { type: 'number' }, breakLine: true } },
+    { text: '* Ондық санды екілік жүйеге ауыстыру: to_bin(13) → 1101', options: { bullet: { type: 'number' } } }
+  ], 7.15, 2.85, 5.3, 3.6, { fontSize: 18, paraSpaceAfter: 12 });
+  s.addNotes('Оқушылар student.html-дегі 7-бөлімді толтырады, сосын 8-бөлімде жіберуді тексереді. Үш сөйлемді 2–3 оқушыдан ауызша сұраймыз. Үй тапсырмасының 3-есебі қабілетті оқушыларға арналған.');
+
+  s = S('DARK_TITLE');
+  s.addText('Рахмет!', { placeholder: 'title' });
+  s.addText('«Рекурсияны түсіну үшін алдымен рекурсияны түсіну керек»\nЕнді сен базалық жағдайды білесің', { placeholder: 'body' });
+  s.addImage({ data: IC.doll, x: 9.0, y: 1.6, w: 3.6, h: 3.6, objectName: 'Матрешка' });
+  s.addNotes('Әзіл-қорытынды: бұл сөйлемде базалық жағдай жоқ, сондықтан ол шексіз рекурсия. Ал біз бүгін рекурсияның тоқтау шартын — базалық жағдайды — білдік.');
+
+  await pres.writeFile({ fileName: OUT });
+  await applyTheme(OUT, THEME);
+  console.log('written', OUT);
+})();

@@ -58,6 +58,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--students', help='оқушылар тізімі бар .txt файл (бір жолға бір оқушы)')
     ap.add_argument('--out', default=str(HERE), help='дайын файлдар сақталатын қалта')
+    ap.add_argument('--server', default='', help='Apps Script веб-қосымшасының сілтемесі (.../exec): тікелей байланыс үшін')
     args = ap.parse_args()
 
     students = []
@@ -66,6 +67,7 @@ def main():
 
     common = read('common.js')
     common = common.replace('/*STUDENTS*/[]', json.dumps(students, ensure_ascii=False))
+    common = common.replace("/*SERVER*/''", json.dumps(args.server.strip()))
     keys_b64 = base64.b64encode(json.dumps(KEYS, ensure_ascii=False).encode('utf-8')).decode('ascii')
     common = common.replace('/*KEYS*/', keys_b64)
 

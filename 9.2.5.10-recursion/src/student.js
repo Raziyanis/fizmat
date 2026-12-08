@@ -98,12 +98,16 @@ function renderSubmitBars() {
     const s = bar.dataset.section, r = state.results[s];
     if (r) {
       const scoreTxt = r.max ? `${r.score} / ${r.max}` : '';
-      bar.innerHTML = `<span class="result" style="color:var(--ok)">✔ ${L('Тексерілді', 'Проверено')}</span>${scoreTxt ? `<span class="result">${L('Балл:', 'Балл:')} ${scoreTxt}</span>` : ''}<span class="muted">${L('Барлық бөлімді орындаған соң «8. Мұғалімге жіберу» бөліміне өт.', 'Выполнив все разделы, перейди в раздел «8. Отправить учителю».')}</span>`;
+      const live = !SERVER_URL ? `<span class="muted">${L('Барлық бөлімді орындаған соң «8. Мұғалімге жіберу» бөліміне өт.', 'Выполнив все разделы, перейди в раздел «8. Отправить учителю».')}</span>`
+        : r.sent ? `<span class="result" style="color:var(--ok)">📨 ${L('Мұғалімге жетті', 'Учитель получил')}</span>`
+        : `<span style="color:var(--bad)">⚠ ${L('Мұғалімге әлі жіберілмеді (интернетті тексер)', 'Учителю ещё не отправлено (проверь интернет)')}</span><button class="btn ghost" data-retry>${L('Қайта жіберу', 'Отправить снова')}</button>`;
+      bar.innerHTML = `<span class="result" style="color:var(--ok)">✔ ${L('Тексерілді', 'Проверено')}</span>${scoreTxt ? `<span class="result">${L('Балл:', 'Балл:')} ${scoreTxt}</span>` : ''}${live}`;
     } else {
       bar.innerHTML = `<button class="btn warm" data-send="${s}">${s === 'reflection' ? L('Сақтау', 'Сохранить') : L('Тексеру', 'Проверить')}</button><span class="muted">${L('Тексергеннен кейін жауапты өзгертуге болмайды.', 'После проверки ответы изменить нельзя.')}</span>`;
     }
   });
   $$('[data-send]').forEach(b => b.addEventListener('click', () => send(b.dataset.send, b)));
+  $$('[data-retry]').forEach(b => b.addEventListener('click', pushLive));
   $$('[data-done]').forEach(sp => { sp.textContent = state.results[sp.dataset.done] ? '✔' : ''; });
 }
 
@@ -128,11 +132,45 @@ function send(section) {
   }
   const r = grade(section, state.answers[section]);
   r.time = new Date().toISOString();
+  r.sent = false;
   state.results[section] = r;
   saveDraft();
   renderTasks();
   toast(r.max ? `${T('Балл:', 'Балл:')} ${r.score} / ${r.max}` : T('Сақталды! Рахмет!', 'Сохранено! Спасибо!'));
+  pushLive();
 }
+
+/* ======================= Тікелей байланыс (Apps Script) ======================= */
+// Тексерілген, бірақ әлі жіберілмеген бөлімдерді мұғалімнің Google Кестесіне жібереді.
+let pushing = false;
+async function pushLive() {
+  if (!SERVER_URL || !state.student || pushing) return;
+  pushing = true;
+  const who = state.student;
+  try {
+    for (const s of SECTIONS) {
+      const r = state.results[s];
+      if (!r || r.sent) continue;
+      try {
+        await fetch(SERVER_URL, {
+          method: 'POST', mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ app: 'rec9b', student: who, section: s, time: r.time, answers: state.answers[s] })
+        });
+        if (state.student !== who) return;
+        r.sent = true;
+        saveDraft();
+      } catch (e) {
+        break;   // интернет жоқ: кейін қайта жіберіледі
+      }
+    }
+  } finally {
+    pushing = false;
+    renderSubmitBars();
+  }
+}
+window.addEventListener('online', pushLive);
+setInterval(pushLive, 30000);
 
 /* ======================= Мұғалімге жіберу ======================= */
 function exportPayload() {
@@ -185,6 +223,7 @@ function chooseStudent(name) {
   $('#pickBanner').classList.toggle('hidden', !!name);
   loadDraft();
   renderTasks();
+  pushLive();
 }
 
 /* ======================= Фрактал ======================= */

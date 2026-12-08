@@ -37,18 +37,53 @@ function hasAnswers(sec, a) {
   return Object.values(a).some(v => v !== '' && v != null && !(typeof v === 'object' && v.choice == null));
 }
 function buildData() {
-  const imp = getImports(), results = {};
-  Object.keys(imp).forEach(name => {
-    const p = imp[name]; results[name] = {};
+  const imp = getImports(), live = tstate.live || {}, results = {};
+  const names = new Set(Object.keys(imp).concat(Object.keys(live)));
+  names.forEach(name => {
+    results[name] = {};
     SECTIONS.forEach(sec => {
-      const a = (p.answers || {})[sec];
-      const time = (p.times || {})[sec];
-      if (!time && !hasAnswers(sec, a)) return;
-      const g = grade(sec, a);
-      results[name][sec] = { score: g.score, max: g.max, detail: g.detail, answers: a || {}, time: time || p.exported, unchecked: !time };
+      // файлмен және тікелей келген жауаптардың ішінен ең соңғысы алынады
+      const cand = [];
+      [[imp[name], false], [live[name], true]].forEach(([p, isLive]) => {
+        if (!p) return;
+        const a = (p.answers || {})[sec], time = (p.times || {})[sec];
+        if (!time && !hasAnswers(sec, a)) return;
+        cand.push({ a, time: time || p.exported || '', unchecked: !time, isLive });
+      });
+      if (!cand.length) return;
+      cand.sort((x, y) => String(x.time).localeCompare(String(y.time)));
+      const c = cand[cand.length - 1];
+      const g = grade(sec, c.a);
+      results[name][sec] = { score: g.score, max: g.max, detail: g.detail, answers: c.a || {}, time: c.time, unchecked: c.unchecked, live: c.isLive };
     });
   });
   tstate.data = { students: STUDENTS.slice(), results, max: MAX };
+}
+
+/* Тікелей байланыс: Apps Script-тен жауаптарды оқу */
+function liveStatus(on, kk, ru) {
+  const dot = $('#liveDot');
+  dot.style.background = on === true ? 'var(--ok-soft)' : on === false ? 'var(--bad-soft)' : '#eee';
+  dot.style.color = on === true ? 'var(--ok)' : on === false ? 'var(--bad)' : '#777';
+  dot.innerHTML = on === true ? L('қосулы', 'подключено') : on === false ? L('қате', 'ошибка') : L('өшірулі', 'выключено');
+  $('#liveMsg').innerHTML = kk ? L(kk, ru) : '';
+}
+async function pollLive() {
+  const url = localStorage.getItem('rec9b:liveUrl'), pin = sessionStorage.getItem('rec9b:livePin');
+  if (!url || !pin || tstate.liveBusy) return;
+  tstate.liveBusy = true;
+  try {
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'action=results&pin=' + encodeURIComponent(pin), { cache: 'no-store' });
+    const d = await res.json();
+    if (!d.ok) { liveStatus(false, d.error === 'pin' ? 'PIN қате.' : 'Сервер қатесі: ' + esc(d.error), d.error === 'pin' ? 'Неверный PIN.' : 'Ошибка сервера: ' + esc(d.error)); return; }
+    tstate.live = d.students || {};
+    const t = new Date().toLocaleTimeString();
+    liveStatus(true, `Соңғы жаңарту: ${t}. Тікелей жауап берген оқушылар: ${Object.keys(tstate.live).length}. <a href="${esc(d.sheetUrl || '#')}" target="_blank" rel="noopener">Google Кесте</a>`,
+      `Последнее обновление: ${t}. Ответили напрямую: ${Object.keys(tstate.live).length}. <a href="${esc(d.sheetUrl || '#')}" target="_blank" rel="noopener">Google Таблица</a>`);
+    buildData(); renderTeacher();
+  } catch (e) {
+    liveStatus(false, 'Серверге қосылу мүмкін болмады: сілтемені және интернетті тексеріңіз.', 'Не удалось подключиться к серверу: проверьте ссылку и интернет.');
+  } finally { tstate.liveBusy = false; }
 }
 function addPayloads(list) {
   const imp = getImports(); let ok = 0, bad = 0;
@@ -247,6 +282,18 @@ function initTeacher() {
     addPayloads(list); $('#paste').value = '';
   });
   $('#csvBtn').addEventListener('click', downloadCsv);
+  $('#liveUrl').value = localStorage.getItem('rec9b:liveUrl') || SERVER_URL || '';
+  $('#livePin').value = sessionStorage.getItem('rec9b:livePin') || '';
+  $('#liveBtn').addEventListener('click', () => {
+    const url = $('#liveUrl').value.trim(), pin = $('#livePin').value.trim();
+    if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { liveStatus(false, 'Сілтеме https://script.google.com/... деп басталуы керек.', 'Ссылка должна начинаться с https://script.google.com/...'); return; }
+    localStorage.setItem('rec9b:liveUrl', url); sessionStorage.setItem('rec9b:livePin', pin);
+    pollLive();
+  });
+  $('#liveOff').addEventListener('click', () => { sessionStorage.removeItem('rec9b:livePin'); tstate.live = {}; liveStatus(null); buildData(); renderTeacher(); });
+  $('#livePin').addEventListener('keydown', e => { if (e.key === 'Enter') $('#liveBtn').click(); });
+  setInterval(() => { if (!document.hidden) pollLive(); }, 10000);
+  pollLive();
   $('#clearBtn').addEventListener('click', () => {
     if (!confirm(T('Барлық жүктелген нәтижелерді өшіру керек пе?', 'Удалить все загруженные результаты?'))) return;
     setImports({}); buildData(); renderTeacher();

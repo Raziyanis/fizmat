@@ -189,6 +189,9 @@ const RTEXT = [
 // build.py --students тізім.txt арқылы толтырылады. Бос болса, оқушы аты-жөнін өзі жазады.
 const STUDENTS = /*STUDENTS*/[];
 
+// Google Apps Script веб-қосымшасының сілтемесі (build.py --server арқылы). Бос болса, тікелей байланыс өшірулі.
+const SERVER_URL = /*SERVER*/'';
+
 /* ======================= Тексеру ======================= */
 // Кілттер ашық мәтін түрінде көрінбеуі үшін base64 түрінде сақталады.
 const KEYS = JSON.parse(decodeURIComponent(escape(atob('/*KEYS*/'))));
