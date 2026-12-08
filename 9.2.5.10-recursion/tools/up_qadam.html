@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>up(3) — қадаммен орындау</title>
+<style>
+  * { box-sizing: border-box; font-variant-ligatures: none; }
+  body { margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif; background: #f6f5f1; color: #1d2330; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 18px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { color: #6b7280; margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { background: #fff; border: 1px solid #e3e0d8; border-radius: 14px; padding: 14px 16px; }
+  .card h2 { font-size: .95rem; margin: 0 0 10px; color: #6b7280; text-transform: uppercase; letter-spacing: .04em; }
+  .code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 1.15rem; line-height: 1.9; }
+  .code div { padding: 0 10px; border-radius: 8px; white-space: pre; border: 2px solid transparent; }
+  .code .no { display: inline-block; width: 1.6em; color: #a3a3a3; }
+  .code div.on { background: #fff4c2; border-color: #e0b100; }
+  .code div.wait { background: #eef2ff; }
+  .stack { display: flex; flex-direction: column-reverse; gap: 8px; min-height: 250px; justify-content: flex-start; }
+  .frame { border: 2px solid #cbd5e1; border-radius: 12px; padding: 8px 12px; background: #f8fafc; transition: all .2s; }
+  .frame b { font-family: Consolas, monospace; font-size: 1.15rem; }
+  .frame small { display: block; color: #475569; margin-top: 2px; font-size: .9rem; }
+  .frame.active { border-color: #e0b100; background: #fff8d6; }
+  .frame.done { border-style: dashed; opacity: .45; }
+  .floor { text-align: center; color: #94a3b8; font-size: .8rem; border-top: 2px solid #cbd5e1; padding-top: 4px; }
+  .say { font-size: 1.25rem; line-height: 1.5; background: #fff; border: 2px solid #1d4e89; border-radius: 14px; padding: 14px 18px; margin: 16px 0; min-height: 90px; }
+  .say .q { display: inline-block; background: #1d4e89; color: #fff; border-radius: 8px; padding: 0 8px; margin-right: 8px; font-size: 1rem; }
+  .screen { background: #111827; color: #a7f3d0; font-family: Consolas, monospace; font-size: 1.25rem; border-radius: 12px; padding: 12px 16px; min-height: 120px; white-space: pre; }
+  .screen .new { color: #fde047; }
+  .ctl { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  button { font: inherit; font-size: 1.05rem; padding: 10px 22px; border-radius: 10px; border: 2px solid #1d4e89; background: #1d4e89; color: #fff; cursor: pointer; }
+  button.ghost { background: #fff; color: #1d4e89; }
+  button:disabled { opacity: .35; cursor: default; }
+  .cnt { color: #6b7280; }
+  .bar { height: 8px; background: #e5e7eb; border-radius: 4px; flex: 1; min-width: 120px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #1d4e89; transition: width .2s; }
+  .legend { font-size: .85rem; color: #6b7280; margin-top: 8px; }
+  .legend span { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 4px 0 10px; }
+  table.tr { width: 100%; border-collapse: collapse; font-size: 1rem; }
+  table.tr th, table.tr td { border: 1px solid #d6d3cb; padding: 5px 8px; text-align: center; }
+  table.tr th { background: #f1efe9; font-size: .85rem; }
+  table.tr td:nth-child(2), table.tr td:nth-child(7) { font-family: Consolas, monospace; font-weight: 700; }
+  table.tr td:nth-child(6) { text-align: left; }
+  table.tr tr.hide td { color: transparent; }
+  table.tr tr.base td { background: #fde7e3; }
+  table.tr tr.pr td { background: #e7f6ec; }
+  table.tr tr.cur td { outline: 2px solid #e0b100; background: #fff4c2; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>up(3) қалай орындалады? — қадаммен көреміз</h1>
+  <p class="sub">«Келесі» батырмасын бас (немесе → пернесі). Сары — қазір орындалып жатқан жол мен шақыру.</p>
+
+  <div class="say" id="say"></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Код</h2>
+      <div class="code" id="code"></div>
+      <div class="legend"><span style="background:#fff4c2;border:1px solid #e0b100"></span>қазір орындалып жатыр <span style="background:#eef2ff"></span>осы жолда тоқтап, күтіп тұр</div>
+    </div>
+    <div class="card">
+      <h2>Ашық шақырулар (стек)</h2>
+      <div class="stack" id="stack"></div>
+      <div class="floor">негізгі программа: up(3)</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Трассировка кестесі</h2>
+    <table class="tr"><thead><tr><th>Қадам</th><th>Шақыру</th><th>n</th><th>Жол</th><th>n == 0?</th><th>Не істейді</th><th>Экранға шығады</th></tr></thead><tbody id="trace"></tbody></table>
+    <p class="legend" style="margin:6px 0 0">Кесте қадам сайын толады. Қараңыз: 1–9 қадамда «Экранға шығады» бағаны бос — бәрі әлі күтіп тұр.</p>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>Экран (print нәтижесі)</h2>
+    <div class="screen" id="screen"></div>
+  </div>
+
+  <div class="ctl">
+    <button class="ghost" id="prev">← Артқа</button>
+    <button id="next">Келесі →</button>
+    <button class="ghost" id="reset">Басынан</button>
+    <div class="bar"><i id="bar"></i></div>
+    <span class="cnt" id="cnt"></span>
+  </div>
+</div>
+
+<script>
+const CODE = [
+  'def up(n):',
+  '    if n == 0:',
+  '        return',
+  '    up(n - 1)',
+  '    print("ййй", n)',
+  '',
+  'up(3)'
+];
+
+// Әр қадам: line — сары жол (1-ден), frames — стек [n, күй], out — экрандағы жолдар, say — түсіндірме
+// күй: 'active' — қазір жұмыс істеп тұр, 'wait' — 4-жолда күтіп тұр, 'done' — бітті
+const S = [];
+const add = (line, frames, out, say) => S.push({ line, frames, out, say });
+add(7, [], [], 'Программа <b>up(3)</b> деген жолдан басталады. Функцияның ішіне кіреміз, онда <b>n = 3</b>.');
+add(2, [[3, 'active']], [], '<b>up(3)</b>: «n == 0 ме?» деп тексереді. 3 нөлге тең емес → <b>жоқ</b>. Сондықтан return орындалмайды, төмен түсеміз.');
+add(4, [[3, 'active']], [], '<b>up(3)</b> 4-жолға жетті: <b>up(2)</b> шақыру керек.<br>⚠ Маңызды: up(3) <b>осы жерде тоқтап тұрады</b>. Оның print-і әлі орындалмайды!');
+add(2, [[3, 'wait'], [2, 'active']], [], 'Енді <b>up(2)</b> жұмыс істейді (n = 2). «2 == 0 ме?» → <b>жоқ</b>. Төмен түсеміз.<br>up(3) әлі күтіп тұр.');
+add(4, [[3, 'wait'], [2, 'active']], [], '<b>up(2)</b> 4-жолда <b>up(1)</b>-ді шақырады және өзі де <b>тоқтап тұрады</b>.');
+add(2, [[3, 'wait'], [2, 'wait'], [1, 'active']], [], 'Енді <b>up(1)</b> жұмыс істейді (n = 1). «1 == 0 ме?» → <b>жоқ</b>.<br>Қараңыз: экран әлі бос! Ешкім print-ке жеткен жоқ.');
+add(4, [[3, 'wait'], [2, 'wait'], [1, 'active']], [], '<b>up(1)</b> 4-жолда <b>up(0)</b>-ді шақырады және <b>тоқтап тұрады</b>.<br>Енді үш шақыру күтіп тұр: up(3), up(2), up(1).');
+add(2, [[3, 'wait'], [2, 'wait'], [1, 'wait'], [0, 'active']], [], '<b>up(0)</b>: «0 == 0 ме?» → <b>ИӘ!</b> Бұл — базалық жағдай. Енді тоқтаймыз.');
+add(3, [[3, 'wait'], [2, 'wait'], [1, 'wait'], [0, 'active']], [], '<b>up(0)</b> return орындайды: ештеңе баспай, бірден бітеді.<br>Енді <b>кері қайтамыз</b> — күтіп тұрғандар жалғаса бастайды.');
+add(5, [[3, 'wait'], [2, 'wait'], [1, 'active'], [0, 'done']], ['ййй 1'], 'up(0) бітті → <b>up(1)</b> тоқтаған жерінен жалғасады. Келесі жол — print.<br>Экранға <b>ййй 1</b> шығады. Сондықтан 1 бірінші шықты: up(1) ең соңғы күтуші еді, ол бірінші оянды.');
+add(5, [[3, 'wait'], [2, 'active'], [1, 'done']], ['ййй 1', 'ййй 2'], 'up(1) бітті → <b>up(2)</b> оянып, өзінің print-ін орындайды: <b>ййй 2</b>.');
+add(5, [[3, 'active'], [2, 'done']], ['ййй 1', 'ййй 2', 'ййй 3'], 'up(2) бітті → <b>up(3)</b> оянып, өзінің print-ін орындайды: <b>ййй 3</b>.');
+add(0, [[3, 'done']], ['ййй 1', 'ййй 2', 'ййй 3'], '<b>up(3)</b> бітті. Программа аяқталды.<br>Қорытынды: <b>алдымен бәрі төмен түсіп күтті</b> (экран бос), <b>содан кейін кері қайтқанда</b> 1, 2, 3 деп басты.');
+
+const ROWS = [["up(3)", "3", "7", "—", "up(3) шақырылды", ""], ["up(3)", "3", "2", "жоқ", "төмен түседі", ""], ["up(3)", "3", "4", "—", "up(2) шақырады, өзі күтеді", ""], ["up(2)", "2", "2", "жоқ", "төмен түседі", ""], ["up(2)", "2", "4", "—", "up(1) шақырады, өзі күтеді", ""], ["up(1)", "1", "2", "жоқ", "төмен түседі", ""], ["up(1)", "1", "4", "—", "up(0) шақырады, өзі күтеді", ""], ["up(0)", "0", "2", "иә", "базалық жағдай", ""], ["up(0)", "0", "3", "—", "return: up(0) бітті", ""], ["up(1)", "1", "5", "—", "print", "ййй 1"], ["up(2)", "2", "5", "—", "print", "ййй 2"], ["up(3)", "3", "5", "—", "print", "ййй 3"], ["—", "", "", "", "программа бітті", ""]];
+let i = 0;
+function render() {
+  const s = S[i];
+  document.getElementById('trace').innerHTML = ROWS.map((r, k) => k > i ? `<tr class="hide"><td>${k + 1}</td>${r.map(() => '<td></td>').join('')}</tr>` :
+    `<tr class="${k === i ? 'cur' : ''} ${r[5] ? 'pr' : ''} ${r[3] === 'иә' ? 'base' : ''}"><td>${k + 1}</td>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('');
+  const waitLine = s.frames.some(f => f[1] === 'wait') ? 4 : 0;
+  document.getElementById('code').innerHTML = CODE.map((c, k) => {
+    const n = k + 1, cls = n === s.line ? 'on' : (n === waitLine ? 'wait' : '');
+    return `<div class="${cls}"><span class="no">${c ? n : ''}</span>${c.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`;
+  }).join('');
+  document.getElementById('stack').innerHTML = s.frames.map(([n, st]) => {
+    const txt = st === 'active' ? 'қазір жұмыс істеп тұр' : st === 'wait' ? `⏸ 4-жолда тұр: up(${n - 1}) бітуін күтеді, print — кейін` : '✔ бітті';
+    return `<div class="frame ${st}"><b>up(${n})</b>  n = ${n}<small>${txt}</small></div>`;
+  }).join('');
+  const prevOut = i > 0 ? S[i - 1].out.length : 0;
+  document.getElementById('screen').innerHTML = s.out.length ? s.out.map((o, k) => k >= prevOut ? `<span class="new">${o}  ← жаңа</span>` : o).join('\n') : '<span style="color:#6b7280">(әзірге бос)</span>';
+  document.getElementById('say').innerHTML = `<span class="q">${i + 1}-қадам</span>${s.say}`;
+  document.getElementById('cnt').textContent = `${i + 1} / ${S.length}`;
+  document.getElementById('bar').style.width = ((i + 1) / S.length * 100) + '%';
+  document.getElementById('prev').disabled = i === 0;
+  document.getElementById('next').disabled = i === S.length - 1;
+}
+document.getElementById('next').onclick = () => { if (i < S.length - 1) { i++; render(); } };
+document.getElementById('prev').onclick = () => { if (i > 0) { i--; render(); } };
+document.getElementById('reset').onclick = () => { i = 0; render(); };
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') document.getElementById('next').click(); if (e.key === 'ArrowLeft') document.getElementById('prev').click(); });
+render();
+</script>
+</body>
+</html>
