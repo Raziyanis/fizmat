@@ -167,6 +167,7 @@ details summary{cursor:pointer;font-weight:700}
       head:['№','A: Оқушы','B: Бойы, см','C: Жасы','D: Нәтиже'],lbl:{max:'Ең биік',min:'Ең аласа',avg:'Орташа бой'},
       tabs:{task:'Тапсырма',pairs:'Жұптар',res:'Нәтижелер',list:'Әр оқушы',groups:'Әр топ',key:'Кілт',att:'Қатысу'},
       sheet:'📊 Нәтижелер Google Таблицада',
+      hw:{t:'Үй тапсырмасы: менің 7 күнім',lead:'Бір апта бойы өз өміріңнен бір дерек жина: ұйқы уақыты, қадам саны, экран уақыты немесе ауа температурасы.',items:['Деректі Excel-ге енгіз: A — күн, B — мән. Өлшей алмаған күннің ұяшығын бос қалдыр, 0 жазба.','Ең үлкен, ең кіші және орташа мәнді формуламен тап.','Өлшенбеген күнге 0 жазсаң, орташа мән қалай өзгерер еді? Неге?','Ең үлкен және ең кіші мәннің айырмасын бір формуламен тап. Ол не көрсетеді?','Қорытынды: «Менің әдеттегі күнім — ___, себебі ___». Ең ерекше күнің қай күн және неге?'],bring:'Excel файлды және «Үй тапсырмасы» парағын келесі сабаққа әкел.'},
       me:{t:'Өзін-өзі бағалау (бағдаршам)',lv:['🔴 Көмек керек','🟡 Жартылай','🟢 Түсіндім'],none:'белгі қоймағандар',help:'Көмек керек'},
       rnd:'🎲 Кездейсоқ оқушы',rndT:'Түсіндіріп береді:',
       fb:{on:'«Келесі қадам» кері байланысын оқушыларға ашу',off:'Кері байланысты жабу',st:'Оқушылар өз балына сай «Келесі қадамды» көріп тұр.',
@@ -244,6 +245,7 @@ details summary{cursor:pointer;font-weight:700}
       head:['№','A: Ученик','B: Рост, см','C: Возраст','D: Результат'],lbl:{max:'Самый высокий',min:'Самый низкий',avg:'Средний рост'},
       tabs:{task:'Задание',pairs:'Пары',res:'Результаты',list:'Каждый ученик',groups:'Каждая группа',key:'Ключ',att:'Посещаемость'},
       sheet:'📊 Результаты в Google Таблице',
+      hw:{t:'Домашнее задание: мои 7 дней',lead:'В течение недели собери одни данные из своей жизни: время сна, число шагов, время за экраном или температуру воздуха.',items:['Введи данные в Excel: A — день, B — значение. Если день не измерен, оставь ячейку пустой, не пиши 0.','Найди формулой наибольшее, наименьшее и среднее значение.','Как изменилось бы среднее, если бы в неизмеренный день ты записал 0? Почему?','Найди одной формулой разницу между наибольшим и наименьшим значением. Что она показывает?','Вывод: «Мой обычный день — ___, потому что ___». Какой день был самым необычным и почему?'],bring:'Принеси файл Excel и лист «Домашнее задание» на следующий урок.'},
       me:{t:'Самооценка (светофор)',lv:['🔴 Нужна помощь','🟡 Частично','🟢 Понял'],none:'не отметились',help:'Нужна помощь'},
       rnd:'🎲 Случайный ученик',rndT:'Объясняет:',
       fb:{on:'Открыть ученикам обратную связь «Следующий шаг»',off:'Закрыть обратную связь',st:'Ученики видят «Следующий шаг» по своему баллу.',
@@ -507,6 +509,7 @@ details summary{cursor:pointer;font-weight:700}
 
   function cal8(p){var d=p.d;if(!d||d.k.some(function(v){return v==null;}))return null;
     var self=(d.k[0]+d.k[1]+d.k[2])*10/6;if(p.sc==null)return {self:self,c:3};var df=self-p.sc;return {self:self,c:Math.abs(df)<=3?0:df>0?1:2};}
+  function hwCard(){var h=T[lang].hw;return '<div class="card" style="margin-top:18px;border-color:#B4501A"><h2 style="margin-top:0;color:#B4501A">🏠 '+h.t+'</h2><p>'+h.lead+'</p><ol>'+h.items.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol><p class="hint">'+h.bring+'</p></div>';}
   function fbPanel(s){
     var f=T[lang].fb,n=[0,0,0];s.people.forEach(function(p){if(p.sc!=null)n[p.sc<=4?0:p.sc<=7?1:2]++;});
     return '<div class="card" style="margin-bottom:14px"><h2 style="margin-top:0">'+f.t+'</h2><div class="scroll"><table class="dt" style="font-size:16px">'+
@@ -523,7 +526,7 @@ details summary{cursor:pointer;font-weight:700}
       var r=cal8(p),cl=r?['ok2','miss','part','muted'][r.c]:'muted';
       return '<tr><td>'+(k+1)+'</td><td>'+esc(p.name)+'</td>'+d.k.map(function(v){return '<td>'+lvTxt(v)+'</td>';}).join('')+'<td><b>'+(r?String(Math.round(r.self*10)/10).replace('.',','):'—')+'</b></td><td><b>'+(p.sc==null?'—':p.sc)+'</b></td><td class="'+cl+'">'+(r?x.calL[r.c]:'—')+'</td><td>'+esc(d.why)+'</td></tr>';});
     var wr=ans.filter(function(p){return p.d.why;}).map(function(p){return '<span>'+esc(p.d.why)+'</span>';}).join('');
-    return {task:'<div class="task"><p class="rule">'+x.lead+'</p><div class="crit">'+crit.map(function(c){return '<div>'+c+'</div>';}).join('')+'</div><p class="rule"><b>'+x.q+'</b></p></div>',
+    return {task:'<div class="task"><p class="rule">'+x.lead+'</p><div class="crit">'+crit.map(function(c){return '<div>'+c+'</div>';}).join('')+'</div><p class="rule"><b>'+x.q+'</b></p></div>'+hwCard(),
       res:fbPanel(s)+'<div class="grid"><div><h2>'+x.dist+'</h2>'+dist+'</div><div>'+head(s)+'<h2>'+x.cal+'</h2><div class="stat">'+x.calL.slice(0,3).map(function(l,i){return '<div>'+l+'<b>'+cc[i]+'</b></div>';}).join('')+'</div><p class="hint" style="font-size:15px">'+x.calNote+'</p>'+controls(s,false)+'</div></div>'+
         (wr?'<h2>'+x.wrong+'</h2><div class="chips">'+wr+'</div>':''),
       list:table(x.cols,rows)};
