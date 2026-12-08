@@ -114,9 +114,9 @@ function renderTrace(i) {
 }
 function traceHtml(i) {
   return `<div class="trace" id="trace-${i}">
-    <div class="row" style="justify-content:space-between">
+    <div>
       <b>${L('Трассировка', 'Трассировка')}</b>
-      <div class="row">
+      <div class="row trbtns">
         <button class="btn ghost" data-tr="${i}">${L('Басынан', 'Сначала')}</button>
         <button class="btn ghost" data-tb="${i}">◀</button>
         <button class="btn" data-tn="${i}">${L('Келесі қадам ▶', 'Следующий шаг ▶')}</button>
@@ -145,17 +145,17 @@ function renderExamples() {
   $('#exList').innerHTML = EXAMPLES.map((e, i) => `
     <div class="card">
       <h3 style="margin-top:0"><span class="pill">${i + 1}</span> ${L(e.t[0], e.t[1])}</h3>
-      <div class="grid2">
-        <div>${codeBlock(e.code)}
-          <details><summary class="muted" style="cursor:pointer">${L('Нәтижені көрсету', 'Показать результат')}</summary><div class="out">${esc(e.out)}</div></details>
+      <div class="ex2">
+        <div class="exL">
+          <div class="exsticky">${codeBlock(e.code)}
+            <details><summary class="muted" style="cursor:pointer">${L('Нәтижені көрсету', 'Показать результат')}</summary><div class="out">${esc(e.out)}</div></details>
+            <p><span class="tag base">${L('базалық жағдай', 'базовый случай')}</span>${L(e.base[0], e.base[1])}</p>
+            <p><span class="tag step">${L('рекурсивті қадам', 'рекурсивный шаг')}</span>${L(e.step[0], e.step[1])}</p>
+          </div>
         </div>
-        <div>
-          <p><span class="tag base">${L('базалық жағдай', 'базовый случай')}</span>${L(e.base[0], e.base[1])}</p>
-          <p><span class="tag step">${L('рекурсивті қадам', 'рекурсивный шаг')}</span>${L(e.step[0], e.step[1])}</p>
-          <p class="muted">${L(e.how[0], e.how[1])}</p>
-        </div>
+        <div class="exR">${traceHtml(i)}</div>
       </div>
-      ${traceHtml(i)}
+      <p class="muted" style="margin-bottom:0">${L(e.how[0], e.how[1])}</p>
     </div>`).join('');
   bindTraces();
 }
