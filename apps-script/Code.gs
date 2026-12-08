@@ -14,7 +14,9 @@ const CORRECT = 3;
 const STAGES = 8;
 const PAIR_STAGE = 6;
 // Сервер нұсқасы: мұғалім беті ескі Code.gs-ті осы арқылы таниды.
-const VERSION = 10;
+const VERSION = 11;
+// Әр кезеңнен кейінгі өзін-өзі бағалау (бағдаршам): 2 — түсіндім, 1 — жартылай, 0 — көмек керек.
+const SELF_STAGES = [1, 2, 4, 5, 6, 7];
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
@@ -37,6 +39,8 @@ const API_ = {
   studentPing: function (a) { return studentPing(a[0]); },
   studentState: function (a) { return studentState(a[0], a[1]); },
   submit: function (a) { return submit(a[0], a[1], a[2], a[3]); },
+  selfCheck: function (a) { return selfCheck(a[0], a[1], a[2], a[3]); },
+  setFeedback: function (a) { return setFeedback(a[0], a[1], a[2]); },
   teacherState: function (a) { return teacherState(a[0], a[1]); },
   setStage: function (a) { return setStage(a[0], a[1], a[2]); },
   setOpen: function (a) { return setOpen(a[0], a[1], a[2]); },
@@ -90,7 +94,7 @@ function cache_() { try { return CacheService.getScriptCache(); } catch (e) { re
 function quick_(cls, all) {
   all = all || props_().getProperties();
   const s = stageOf_(all, cls), pr = pairsOf_(all, cls);
-  const st = { stage: s, open: isOpen_(all, cls, s), pv: pr ? pr.v : 0 };
+  const st = { stage: s, open: isOpen_(all, cls, s), pv: pr ? pr.v : 0, fb: all['fb_' + cls] === 'true' };
   const c = cache_(); if (c) c.put('c_' + cls, JSON.stringify(st), 600);
   return st;
 }
@@ -116,7 +120,9 @@ function hello(cls, name) {
 function studentState(cls, name) {
   const list = roster_(cls), i = list.indexOf(name);
   const all = props_().getProperties(), s = stageOf_(all, cls), pr = pairsOf_(all, cls);
-  const out = { stage: s, open: isOpen_(all, cls, s), pv: pr ? pr.v : 0, mine: null, group: null };
+  const out = { stage: s, open: isOpen_(all, cls, s), pv: pr ? pr.v : 0, mine: null, group: null,
+    fb: all['fb_' + cls] === 'true', self: selfOf_(all, cls, s, i), sc: null };
+  const r7 = all['a_' + cls + '_7_' + i]; if (r7) out.sc = JSON.parse(r7).d.score;
   if (s === PAIR_STAGE) {
     const k = groupIndex_(pr, i);
     if (k >= 0) {
@@ -200,14 +206,14 @@ function teacherState(key, cls) {
     const raw = all['a_' + cls + '_' + s + '_' + i];
     const r = raw ? JSON.parse(raw) : null;
     const r7 = all['a_' + cls + '_7_' + i];
-    return { name: n, d: r ? r.d : null, time: r ? r.t : '', present: present_(all, cls, i), logged: !!all['in_' + cls + '_' + i], sc: r7 ? JSON.parse(r7).d.score : null };
+    return { name: n, d: r ? r.d : null, time: r ? r.t : '', present: present_(all, cls, i), logged: !!all['in_' + cls + '_' + i], sc: r7 ? JSON.parse(r7).d.score : null, self: selfOf_(all, cls, s, i) };
   });
   const groups = pr ? pr.g.map(function (g, k) {
     const raw = all['a_' + cls + '_' + PAIR_STAGE + '_g' + gid_(g)], r = raw ? JSON.parse(raw) : null;
     return { names: g.map(function (x) { return list[x]; }), lead: pr.lead[k], d: r ? r.d : null, time: r ? r.t : '' };
   }) : [];
   const loose = list.filter(function (n, i) { return present_(all, cls, i) && groupIndex_(pr, i) < 0; });
-  return { cls: cls, stage: s, open: isOpen_(all, cls, s), size: list.length, people: people, correct: CORRECT, groups: groups, loose: loose, pv: pr ? pr.v : 0, ver: VERSION, sheet: sheetUrl_() };
+  return { cls: cls, stage: s, open: isOpen_(all, cls, s), size: list.length, people: people, correct: CORRECT, groups: groups, loose: loose, pv: pr ? pr.v : 0, ver: VERSION, sheet: sheetUrl_(), fb: all['fb_' + cls] === 'true', selfOn: SELF_STAGES.indexOf(s) >= 0 };
 }
 
 function setStage(key, cls, stage) {
@@ -232,7 +238,7 @@ function resetStage(key, cls) {
   const list = roster_(cls), p = props_(), all = p.getProperties(), s = stageOf_(all, cls);
   const pre = 'a_' + cls + '_' + s + '_';
   Object.keys(all).forEach(function (k) { if (k.indexOf(pre) === 0) p.deleteProperty(k); });
-  list.forEach(function (n, i) { p.deleteProperty(pre + i); });
+  list.forEach(function (n, i) { p.deleteProperty(pre + i); p.deleteProperty('m_' + cls + '_' + s + '_' + i); });
   p.deleteProperty('o_' + cls + '_' + s);
   quick_(cls);
   return teacherState(key, cls);
@@ -300,11 +306,44 @@ function swapRoles(key, cls) {
 function newLesson(key, cls) {
   teacher_(key); roster_(cls);
   const p = props_(), all = p.getProperties();
-  ['in_', 'pr_', 'a_', 'o_'].forEach(function (pre) {
+  p.deleteProperty('fb_' + cls);
+  ['in_', 'pr_', 'a_', 'o_', 'm_'].forEach(function (pre) {
     Object.keys(all).forEach(function (k) { if (k.indexOf(pre + cls + '_') === 0) p.deleteProperty(k); });
   });
   p.deleteProperty('pairs_' + cls); p.deleteProperty('cur_' + cls);
   sheetArchive_(cls);
+  quick_(cls);
+  return teacherState(key, cls);
+}
+
+function selfOf_(all, cls, s, i) {
+  const v = all['m_' + cls + '_' + s + '_' + i];
+  return v === '0' || v === '1' || v === '2' ? Number(v) : null;
+}
+
+/**
+ * Өзін-өзі бағалау (бағдаршам). Кезеңнің қабылдауы тоқтаса да жіберуге болады:
+ * бұл жауап емес, оқушының өз түсінігі туралы белгісі.
+ */
+function selfCheck(cls, name, stage, v) {
+  const list = roster_(cls), i = list.indexOf(name);
+  if (i < 0) throw new Error('name');
+  stage = Number(stage); v = Number(v);
+  if (SELF_STAGES.indexOf(stage) < 0 || !(v === 0 || v === 1 || v === 2)) throw new Error('self');
+  const p = props_(), all = p.getProperties();
+  if (stageOf_(all, cls) !== stage) return { moved: true, stage: stageOf_(all, cls) };
+  p.setProperty('m_' + cls + '_' + stage + '_' + i, String(v));
+  all['m_' + cls + '_' + stage + '_' + i] = String(v);
+  const txt = SELF_STAGES.map(function (st) { const x = selfOf_(all, cls, st, i); return x == null ? '' : st + ': ' + SELF_TXT_[x]; })
+    .filter(String).join(', ');
+  sheetWrite_(cls, [i], SHEET_SELF_COL_, txt, true);
+  return { ok: true, v: v };
+}
+
+/** 8-кезең: мұғалім оқушыларға «Келесі қадам» кері байланысын ашады / жабады. */
+function setFeedback(key, cls, on) {
+  teacher_(key); roster_(cls);
+  if (on) props_().setProperty('fb_' + cls, 'true'); else props_().deleteProperty('fb_' + cls);
   quick_(cls);
   return teacherState(key, cls);
 }
@@ -331,8 +370,11 @@ function setup() {
 // Таблицаға жазу сәтсіз болса да, жауап сайтта сақталып қалады.
 const SHEET_NAME_ = 'Сабақ нәтижелері';
 const SHEET_HEAD_ = ['№', 'Оқушы', 'Қатысу', '1. Өткенді қайталау', '2. Кері жобалау', '4. Жаңа тақырып',
-  '5. Зерттеу', '6. Жұптық жұмыс', '7. Балл (0–10)', '8. Рефлексия', 'Соңғы жауап'];
+  '5. Зерттеу', '6. Жұптық жұмыс', '7. Балл (0–10)', '8. Рефлексия', 'Соңғы жауап', 'Өзін-өзі бағалау (кезеңдер)'];
 const SHEET_COL_ = { 1: 4, 2: 5, 4: 6, 5: 7, 6: 8, 7: 9, 8: 10 };
+// Уақыт бағаны (11) өзгермейді; өзін-өзі бағалау 12-бағанға жазылады.
+const SHEET_TIME_COL_ = 11, SHEET_SELF_COL_ = 12;
+const SELF_TXT_ = ['🔴 көмек керек', '🟡 жартылай', '🟢 түсіндім'];
 // 6-кезеңдегі жүгірушілер (Student.html-дегі RUN кестесімен бірдей реттілікте).
 const RUNNERS_ = ['Айбек', 'Мадина', 'Тимур', 'Аружан', 'Данияр', 'Жансая', 'Ерасыл', 'Камила'];
 
@@ -351,7 +393,11 @@ function book_() {
 
 function tab_(ss, cls) {
   let sh = ss.getSheetByName(cls);
-  if (sh) return sh;
+  if (sh) {
+    const h = sh.getRange(1, SHEET_SELF_COL_);
+    if (!h.getValue()) h.setValue(SHEET_HEAD_[SHEET_SELF_COL_ - 1]).setFontWeight('bold').setBackground('#F6E3D3').setWrap(true);
+    return sh;
+  }
   sh = ss.insertSheet(cls);
   const list = roster_(cls), w = SHEET_HEAD_.length;
   const rows = list.map(function (n, i) { const r = [i + 1, n, 'иә']; while (r.length < w) r.push(''); return r; });
@@ -360,8 +406,8 @@ function tab_(ss, cls) {
   sh.setFrozenRows(1); sh.setFrozenColumns(2);
   sh.setColumnWidth(1, 36); sh.setColumnWidth(2, 200); sh.setColumnWidth(3, 70);
   [4, 5, 6, 7, 8, 10].forEach(function (c) { sh.setColumnWidth(c, 240); });
-  sh.setColumnWidth(9, 90); sh.setColumnWidth(11, 140);
-  if (rows.length) sh.getRange(2, 4, rows.length, 8).setWrap(true);
+  sh.setColumnWidth(9, 90); sh.setColumnWidth(11, 140); sh.setColumnWidth(12, 260);
+  if (rows.length) sh.getRange(2, 4, rows.length, 9).setWrap(true);
   ss.getSheets().forEach(function (x) { if (/^(Sheet|Лист|Парақ)\s?1$/.test(x.getName()) && ss.getSheets().length > 1) ss.deleteSheet(x); });
   return sh;
 }
@@ -374,7 +420,7 @@ function sheetWrite_(cls, rows, col, val, noTime) {
     if (typeof val === 'string' && /^[=+\-@]/.test(val)) val = "'" + val;
     rows.forEach(function (i) {
       sh.getRange(i + 2, col).setValue(val);
-      if (!noTime) sh.getRange(i + 2, SHEET_HEAD_.length).setValue(new Date());
+      if (!noTime) sh.getRange(i + 2, SHEET_TIME_COL_).setValue(new Date());
     });
   } catch (e) { Logger.log('sheet: ' + e); }
 }
