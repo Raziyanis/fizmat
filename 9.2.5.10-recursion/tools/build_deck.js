@@ -35,7 +35,7 @@ const W = 13.333;
 // ---------- Layouts ----------
 pres.defineSlideMaster({
   title: 'DARK_TITLE',
-  background: { color: C.background1 },
+  background: { color: 'FFFFFF' },
   objects: [
     { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 2.2, w: 7.6, h: 1.6, fontSize: 54, bold: true, color: C.text1, valign: 'bottom', align: 'left', margin: 0 }, text: '' } },
     { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 4.0, w: 7.8, h: 2.0, fontSize: 22, color: C.text2, valign: 'top', align: 'left', margin: 0 }, text: '' } }
@@ -43,7 +43,7 @@ pres.defineSlideMaster({
 });
 pres.defineSlideMaster({
   title: 'SECTION',
-  background: { color: C.background1 },
+  background: { color: 'FFFFFF' },
   objects: [
     { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 3.0, w: 11.7, h: 1.4, fontSize: 44, bold: true, color: C.text1, valign: 'top', align: 'left', margin: 0 }, text: '' } },
     { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 1.6, w: 4, h: 1.3, fontSize: 72, bold: true, color: C.accent2, valign: 'bottom', align: 'left', margin: 0 }, text: '' } }
@@ -51,7 +51,7 @@ pres.defineSlideMaster({
 });
 pres.defineSlideMaster({
   title: 'CONTENT',
-  background: { color: C.background1 },
+  background: { color: 'FFFFFF' },
   objects: [
     { placeholder: { options: { name: 'title', type: 'title', x: 0.6, y: 0.35, w: 12.1, h: 0.9, fontSize: 34, bold: true, color: C.text1, valign: 'middle', align: 'left', margin: 0 }, text: '' } }
   ],
@@ -200,11 +200,27 @@ function section(t) { SEC = t; pres.addSection({ title: t }); }
     }
   }
 
-  s = S('DARK_TITLE');
-  s.addText('Ал өзін-өзі шақыра ала ма?', { placeholder: 'title' });
-  s.addText('Функция басқа функцияны шақыра алады. Ал егер функция өзін-өзі шақырса, не болады?', { placeholder: 'body' });
-  s.addImage({ data: IC.q, x: 9.4, y: 1.9, w: 3.0, h: 3.0, objectName: 'Сұрақ белгісі' });
-  s.addNotes('Көпір сұрақ. Оқушылардың болжамын тыңдаймыз: «тоқтамай кетеді», «қате шығады», «жеті атаны санағандай». Қорытынды: иә, шақыра алады. Мұндай функция рекурсивті деп аталады. Ал ол тоқтау үшін не қажет екенін бүгін анықтаймыз. Оқушылардан тақырыпты болжатамыз.');
+  const HK_KNOWN = 'def line():\n    print("-----")\n\ndef box(word):\n    line()\n    print(word)\n    line()';
+  const HK_NEW = 'def hello():\n    print("Сәлем")\n    hello()\n\nhello()';
+  for (const reveal of [false, true]) {
+    s = S('CONTENT');
+    s.addText(reveal ? 'Функция өзін-өзі шақырса не болды?' : 'Функция өзін-өзі шақыра ала ма?', { placeholder: 'title' });
+    tag(s, 'Білеміз', 0.6, 1.45, 2.2, C.accent1, C.background1);
+    body(s, 'box() функциясы басқа функцияны — line() шақырады', 0.6, 1.95, 5.6, 0.8, { fontSize: 18, color: C.text2 });
+    addCode(s, HK_KNOWN, 0.6, 2.75, 5.6, 2.6, { size: 17, name: 'Таныс код' });
+    tag(s, 'Жаңа сұрақ', 6.9, 1.45, 2.2, C.accent2, C.background1);
+    body(s, 'hello() функциясы ӨЗІН-ӨЗІ шақырады', 6.9, 1.95, 5.8, 0.8, { fontSize: 18, color: C.text2, bold: true });
+    addCode(s, HK_NEW, 6.9, 2.75, 5.8, 2.6, { size: 20, name: 'Жаңа код' });
+    if (!reveal) {
+      body(s, 'Бұл код не шығарады? Ол қашан тоқтайды?', 0.6, 5.75, 12.1, 0.7, { fontSize: 24, bold: true, color: C.accent2 });
+    } else {
+      addOut(s, 'Сәлем\nСәлем\n… (шамамен 1000 рет)\nRecursionError: maximum recursion depth exceeded', 0.6, 5.55, 7.2, 1.55, { size: 15 });
+      body(s, 'Иә, шақыра алады — бұл РЕКУРСИЯ.\nБірақ тоқтау шарты болмаса, ол тоқтамайды.', 8.1, 5.55, 4.6, 1.55, { fontSize: 18, bold: true, color: C.text1, valign: 'middle' });
+    }
+    s.addNotes(reveal
+      ? 'Қорытынды (1 мин). Python hello() шақыруын қайта-қайта орындайды, «Сәлем» шамамен 1000 рет шығады, сосын Python тоқтатып, RecursionError қатесін береді. Демек: (1) функция өзін-өзі шақыра алады — мұны РЕКУРСИЯ дейміз (бүгінгі тақырып); (2) рекурсия дұрыс жұмыс істеуі үшін оған тоқтау шарты керек — оны бүгін базалық жағдай деп атаймыз. Жеті ата мысалында тоқтау шарты — 7-ата.'
+      : 'Көпір сұрақ (1–2 мин). Сол жақта — қайталаудағы 6-код: функция басқа функцияны шақырады, мұны білеміз. Оң жақта — жаңа жағдай: функция өзін-өзі шақырады. Оқушылардың болжамын тыңдаймыз: «Сәлем шексіз шығады», «қате шығады», «тоқтамайды». Жауапты әзірге айтпаймыз, келесі слайдта тексереміз.');
+  }
 
   // ===================== Тақырып пен мақсат =====================
   section('Тақырып пен мақсат');
