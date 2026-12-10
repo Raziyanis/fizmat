@@ -36,7 +36,8 @@ button.mine{min-height:38px;font-size:15px;padding:0 12px;border-color:#B4501A;c
 ol.steps li{margin:6px 0}
 .lay{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:22px;align-items:start}
 @media(max-width:980px){.lay{grid-template-columns:minmax(0,1fr)}}
-.sticky{position:sticky;top:84px}
+.sticky{position:sticky;top:var(--hd,84px);max-height:calc(100vh - var(--hd,84px) - 8px);overflow:auto}
+@media(max-width:980px){.sticky{position:static;max-height:none;overflow:visible}}
 table{border-collapse:collapse;width:100%}
 .xl td,.xl th{border:1px solid #C9CDD1;padding:7px 10px;font-size:19px}
 .xl th{background:#F4F5F6;font-size:15px;color:#5B6166;font-weight:700}
@@ -533,7 +534,7 @@ function stage2(){
   var guess=BOARD?boardGuess(k):r?(g2.trim()?'<div class="card" style="margin-top:16px"><b>'+k.gyou+':</b> <span style="font-size:20px">«'+esc(g2)+'»</span></div>':''):
     '<div class="card refl" style="margin-top:16px"><p style="margin-top:0;font-weight:700;font-size:20px">✍ '+k.gq+'</p><textarea data-g2="1" maxlength="120" style="min-height:70px" placeholder="'+k.gph+'">'+esc(g2)+'</textarea></div>';
   var ans=r?'<div class="goal" style="margin-top:16px"><p style="margin:0 0 6px"><b>'+k.topic+':</b> <span style="font-size:24px;font-weight:700;color:#B4501A">'+k.topicT+'</span></p><p style="margin:0 0 8px"><b>'+k.goal+':</b> '+k.goalT+'</p><p style="margin:0"><b>'+k.res+':</b></p><ul style="margin:4px 0 0;padding-left:22px">'+k.resL.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>':'';
-  return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay"><div>'+xl()+'<h2>'+k.nums+'</h2>'+cards+'</div><div><h2 style="margin-top:0">'+k.qT+'</h2><ol class="qs">'+k.q.map(function(q){return '<li>'+q+'</li>';}).join('')+'</ol>'+guess+ans+
+  return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay"><div class="sticky">'+xl()+'<h2>'+k.nums+'</h2>'+cards+'</div><div><h2 style="margin-top:0">'+k.qT+'</h2><ol class="qs">'+k.q.map(function(q){return '<li>'+q+'</li>';}).join('')+'</ol>'+guess+ans+
     (r?'<div class="card refl"><p style="margin-top:0;font-weight:700;font-size:21px">'+k.rq+'</p><div class="opts col">'+k.rl.map(function(l,j){return '<button data-lv2="'+j+'" class="'+(S.refl2===j?'on':'')+'">'+l+'</button>';}).join('')+'</div></div>':'')+
     '<div class="row">'+(r?'<button class="go" data-act="next2"'+(S.refl2==null?' disabled':'')+'>'+k.next+'</button>'+(S.refl2==null?'<span class="hint">'+k.rneed+'</span>':''):'<button class="go" data-act="rev2"'+(okG?'':' disabled')+'>'+k.reveal+'</button><span class="hint" id="g2h">'+(okG?k.need:k.gneed)+'</span>')+'</div></div></div>';
 }
@@ -563,7 +564,7 @@ function stage3(){
   }
   var ok=seen3();
   if(ok)info+='<div class="card"><h2 style="margin-top:0">'+k.sumT+'</h2><table class="q"><tr>'+k.sumH.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+F3.map(function(x,j){return '<tr><td><b>'+x.fn+'</b></td><td>'+k.sumD[j]+'</td><td><code>='+x.fn+'('+rg+')</code></td><td><b>'+nf(res(j))+'</b></td></tr>';}).join('')+'</table></div>';
-  return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay"><div>'+tb+'</div><div><h2 style="margin-top:0">'+k.pick+'</h2><div class="fns">'+F3.map(function(x,j){return '<button data-f3="'+j+'" class="'+(c===j?'on':'')+'">'+(sn.indexOf(j)>=0&&c!==j?'✓ ':'')+x.fn+'</button>';}).join('')+'</div>'+info+
+  return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay"><div class="sticky">'+tb+'</div><div><h2 style="margin-top:0">'+k.pick+'</h2><div class="fns">'+F3.map(function(x,j){return '<button data-f3="'+j+'" class="'+(c===j?'on':'')+'">'+(sn.indexOf(j)>=0&&c!==j?'✓ ':'')+x.fn+'</button>';}).join('')+'</div>'+info+
     (ok?'<div class="card refl"><p style="margin-top:0;font-weight:700;font-size:21px">'+k.rq+'</p><div class="opts col">'+k.rl.map(function(l,j){return '<button data-lv3="'+j+'" class="'+(S.refl3===j?'on':'')+'">'+l+'</button>';}).join('')+'</div></div>':'')+
     '<div class="row">'+(ok?'<button class="go" data-act="next3"'+(S.refl3==null?' disabled':'')+'>'+k.next+'</button>'+(S.refl3==null?'<span class="hint">'+k.rneed+'</span>':''):'<span class="hint">'+k.need+'</span>')+'</div></div></div>';
 }
@@ -797,10 +798,12 @@ function render(){
   paintHead();
   if(needLogin()){$('app').innerHTML=login();return;}
   var v=S.stage===2?stage2():S.stage===3?stage3():S.stage===4?stage4():S.stage===5?stage5():S.stage===6?stage6():S.stage===7?stage7():S.stage>7?soon():S.step==='intro'?intro():task();
-  $('app').innerHTML=v;
+  $('app').innerHTML=v;hdVar();
   if(S.stage===5&&s5().open)paint5();
   if(BOARD&&boardLinked)try{parent.postMessage({boardAt:S.stage},'*');}catch(e){}
 }
+function hdVar(){var h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hd',(h.offsetHeight+10)+'px');}
+window.addEventListener('resize',hdVar);
 function rerender(){var y=window.scrollY;render();window.scrollTo(0,y);}
 function place(f,i,from){if(S.checked)return;if(from!==undefined&&from!==null)S.slots[+from]=null;S.slots[i]=f;sel=null;save();rerender();}
 function unplace(i){if(S.checked)return;S.slots[i]=null;save();rerender();}
@@ -823,7 +826,7 @@ function showMine(on){var o=$('ov');if(o)o.remove();if(on)document.body.insertAd
 function boardFresh(k){var lg=S.lang;S=fresh();S.lang=lg;S.stage=k;}
 function goStage(k){if(BOARD&&k!==S.stage)boardFresh(k);S.stage=k;if(S.stage===1)S.step=S.t0?'task':'intro';if(S.stage===2&&!S.t2)S.t2=Date.now();save();render();window.scrollTo(0,0);}
 var boardLinked=false;/* тақта сыртқы беттен бірінші хабар алғаннан кейін ғана өз кезеңін хабарлайды */
-if(BOARD)window.addEventListener('message',function(e){var d=e.data||{};if(e.source!==window.parent)return;var first=!boardLinked;boardLinked=true;if(d.reset){boardFresh(S.stage);save();render();}if(d.board>=1&&d.board<=7)goStage(+d.board);else if(first)render();if(d.zoom)document.body.style.zoom=d.zoom;if(d.guesses!==undefined){var was=JSON.stringify(BG);BG=d.guesses;if(S.stage===2&&was!==JSON.stringify(BG)){var el=$('bg2');if(el)el.outerHTML=boardGuess(L().s2);}}});
+if(BOARD)window.addEventListener('message',function(e){var d=e.data||{};if(e.source!==window.parent)return;var first=!boardLinked;boardLinked=true;if(d.reset){boardFresh(S.stage);save();render();}if(d.board>=1&&d.board<=7)goStage(+d.board);else if(first)render();if(d.zoom){document.body.style.zoom=d.zoom;hdVar();}if(d.guesses!==undefined){var was=JSON.stringify(BG);BG=d.guesses;if(S.stage===2&&was!==JSON.stringify(BG)){var el=$('bg2');if(el)el.outerHTML=boardGuess(L().s2);}}});
 document.addEventListener('click',function(e){
   audio();
   var b=e.target.closest('[data-lang]');if(b){S.lang=b.dataset.lang;save();rerender();return;}
