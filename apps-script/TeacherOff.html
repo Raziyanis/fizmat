@@ -54,6 +54,9 @@ table{border-collapse:collapse;width:100%}
 .pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
 .pairs>div{border:1px solid #DADDE0;border-radius:12px;padding:10px 14px;font-size:20px;line-height:1.35}
 .pairs .pn{display:block;font-size:14px;font-weight:700;color:#B4501A}
+.att{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.att button{font-size:15px;min-height:40px;padding:0 12px}
+.att button.abs{border-color:#DADDE0;background:#F4F5F6;color:#8A8F94;text-decoration:line-through}
 #pov{position:fixed;inset:0;background:#FFFFFF;z-index:30;overflow:auto;padding:18px 28px 40px}
 #pov[hidden]{display:none}
 #pov h1{font-size:34px}
@@ -108,6 +111,17 @@ table{border-collapse:collapse;width:100%}
   function paintCls(){$('cls').innerHTML=CLASSES.map(function(c){return '<button data-c="'+esc(c)+'" class="'+(c===cls?'on':'')+'">'+esc(c)+'</button>';}).join('');}
   function qa(d){var q=d&&d.s7&&d.s7.q;return Array.isArray(q)?q:[];}
   function ans(d,i){var v=qa(d)[i];return typeof v==='number'&&FN[v]?v:null;}
+  /* Қатысу: келмеген оқушы кестелерден, есептерден, жұпқа бөлуден алынады (тек осы компьютерде, offTab_<сынып>).
+     Белгіленгеннен кейін бетке кірсе (сервердегі уақыты кейін), «кешігіп келді» деп тізімге өзі қайтады. */
+  function absM(){return cls?(ls('offTab_'+cls)||{}):{};}
+  function isAbs(s,a){a=a||absM();var m=a[s.name];return !!m&&!(s.d&&s.d.t&&s.d.t>m);}
+  function lst(){if(!st||!st.list)return [];var a=absM();return st.list.filter(function(s){return !isAbs(s,a);});}
+  function attCard(){var L=st.list,a=absM(),ab=L.filter(function(s){return isAbs(s,a);}),late=L.filter(function(s){return a[s.name]&&!isAbs(s,a);});
+    return '<div class="card acc"><h2>📋 Қатысу: сабаққа келмеген оқушыны басыңыз</h2><div class="att">'+L.map(function(s,i){var x=isAbs(s,a);
+      return '<button data-ab="'+i+'" class="'+(x?'abs':'')+'" title="'+(x?'Сыныпқа қайтару':'Келмеді деп белгілеу')+'">'+(x?'✗ ':'')+esc(s.name)+'</button>';}).join('')+'</div>'+
+      '<p class="hint">Сыныпта: <b>'+(L.length-ab.length)+' / '+L.length+'</b>'+(ab.length?' · Келмегендер: '+ab.map(function(s){return esc(s.name);}).join(', '):'')+
+      (late.length?' · Кешігіп келді: '+late.map(function(s){return esc(s.name);}).join(', '):'')+
+      '. Келмеген оқушы кестелерден, есептерден және жұпқа бөлуден алынады. Қате басылса, қайта басыңыз. Кейін келіп бетке кірсе, тізімге өзі қайтады.</p></div>';}
   /* Дұрыс жауап тақтада (проекторда) алдын ала көрінбейді: оқушылар көшіріп алмасын.
      Ашық: «Аяқтау» басылса, сұрақ өтіп кетсе (оқушылар өз нәтижесін көреді) немесе мұғалім «👁» басса. */
   function qNow(){var pq=pend();return pq?pq.n:((st&&st.q)||0);}
@@ -115,7 +129,7 @@ table{border-collapse:collapse;width:100%}
   function shownQ(j){var n=qNow(),r=rv();return n===6||r==='all'||(n>=1&&n<=5&&j+1<n)||r===j+1;}
   function qsc(d){var ok=0,n=0,h=0;QKEY.forEach(function(k,j){var v=ans(d,j);if(v===null)return;if(!shownQ(j)){h++;return;}n++;if(v===k)ok++;});return {ok:ok,n:n,h:h};}
   function questions(){
-    var pq=pend(),n=qNow(),list=st.list,cur=n>=1&&n<=5?n-1:-1;
+    var pq=pend(),n=qNow(),list=lst(),cur=n>=1&&n<=5?n-1:-1;
     var btns=Q.map(function(_,i){return '<button data-ask="'+(i+1)+'" class="'+(n===i+1?'on':'')+'">'+(i+1)+'-сұрақ</button>';}).join('')+
       '<button data-ask="6" class="'+(n===6?'on':'')+'">Аяқтау: жауаптарды көрсету</button><button data-ask="0"'+(n===0?' disabled':'')+'>Жабу</button>';
     var offNote=net===false?'<p style="font-weight:700;color:#B4501A">Интернет жоқ: оқушылар сұрақтарға өз қарқынымен жауап береді (жауап бергенде келесісі ашылады). Сұрақты ауызша талқылап, дұрыс жауапты «👁» батырмасымен көресіз.'+(pq?' Таңдаған сұрағыңыз интернет қосылғанда оқушыларға жіберіледі.':'')+'</p>':'';
@@ -141,13 +155,13 @@ table{border-collapse:collapse;width:100%}
     return '<div class="card acc"><h2>💬 Ортақ сұрақтар: қай жағдайда қай функция?</h2><div class="ctl">'+btns+'</div>'+body+'</div>';
   }
   function overview(){
-    var rows=Q.map(function(q,i){var c=[0,0,0],t=0;st.list.forEach(function(s){var v=ans(s.d,i);if(v!==null){c[v]++;t++;}});
+    var rows=Q.map(function(q,i){var c=[0,0,0],t=0;lst().forEach(function(s){var v=ans(s.d,i);if(v!==null){c[v]++;t++;}});
       return '<tr><td class="c">'+(i+1)+'</td><td>'+esc(q)+'</td><td class="c"><b>'+FN[QKEY[i]]+'</b></td>'+FN.map(function(_,j){return '<td class="c'+(j===QKEY[i]?' ok':'')+'">'+c[j]+'</td>';}).join('')+'<td class="c">'+t+'</td></tr>';}).join('');
     return '<div class="scroll"><table class="dt"><tr><th>№</th><th>Жағдай</th><th>Дұрыс</th><th>МАКС</th><th>МИН</th><th>СРЗНАЧ</th><th>Жауап берді</th></tr>'+rows+'</table></div>';
   }
   function cell(x){return x==null||x===''?'–':esc(x);}
   function students(){
-    var L=st.list,done=0,started=0,em={};
+    var L=lst(),done=0,started=0,em={};
     L.forEach(function(s){if(s.d){started++;if(s.d.fin)done++;}});
     var rows=L.map(function(s,i){var d=s.d;if(!d)return '<tr class="none"><td class="c">'+(i+1)+'</td><td>'+esc(s.name)+'</td><td colspan="10">кірмеген</td></tr>';
       var s1=d.s1||{},s4=d.s4||{},s5=d.s5||{},s6=d.s6||{},s7=d.s7||{};
@@ -164,14 +178,14 @@ table{border-collapse:collapse;width:100%}
       '<p class="hint">'+(net===false?'<b style="color:#B4501A">Кесте интернет болған соңғы сәттегі күйде тұр.</b> Оқушының қазіргі жұмысын оның бетіндегі «📋 Нәтижем» батырмасынан көресіз. ':'')+'Интернет жоқ компьютерлердің нәтижесі байланыс қалпына келгенде өзі жіберіледі. 🟢🟡🔴 – кезеңдегі рефлексия.</p></div>';
   }
   function remo(k,e){var o=(RL[k]||[]).filter(function(x){return e&&x.split(' ')[0]===e;})[0];return o||e||'';}
-  function reflCard(k){var L=st.list,opts=RL[k],none=[],out=0;
+  function reflCard(k){var L=lst(),opts=RL[k],none=[],out=0;
     var by=opts.map(function(){return [];});
     L.forEach(function(s){var d=s.d;if(!d){out++;return;}var e=(d['s'+k]||{}).e,j=-1;opts.forEach(function(o,i){if(e&&o.split(' ')[0]===e)j=i;});if(j<0)none.push(s.name);else by[j].push(s.name);});
     var tot=L.length-out-none.length;
     return '<div class="card acc"><h2>Рефлексия</h2><div class="rl">'+opts.map(function(o,i){var c=by[i].length,pc=tot?Math.round(100*c/tot):0;
       return '<div><div style="font-weight:700">'+esc(o)+'</div><div class="n">'+c+'</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="who">'+by[i].map(esc).join(', ')+'</div></div>';}).join('')+'</div>'+
       '<p class="hint">Белгіледі: '+tot+' / '+L.length+(none.length?' · Әлі белгілемегендер: '+none.map(esc).join(', '):'')+(out?' · Кірмегендер: '+out:'')+'</p></div>';}
-  function lvlCard(){var L=st.list;
+  function lvlCard(){var L=lst();
     var rows=K6.map(function(k,i){var by=[[],[],[]],no=0;L.forEach(function(s){var lv=s.d&&s.d.s6&&(s.d.s6.lv||[])[i],j=LV.indexOf(lv);if(j<0)no++;else by[j].push(s.name);});
       return '<tr><td class="c"><b>'+k[0]+'</b></td>'+by.map(function(b){return '<td><b>'+b.length+'</b> <span class="hint">'+b.map(esc).join(', ')+'</span></td>';}).join('')+'<td class="c">'+no+'</td></tr>';}).join('');
     return '<div class="card acc"><h2>Күтілетін нәтижелер бойынша деңгей</h2><div class="scroll"><table class="dt"><tr><th>Критерий</th><th>Жоғары</th><th>Орта</th><th>Төмен</th><th>Әлі жоқ</th></tr>'+rows+'</table></div></div>';}
@@ -185,23 +199,23 @@ table{border-collapse:collapse;width:100%}
     5:[['Жұбы',function(d,s){return mateOf(s.name);}],['Формулалар',function(d){return num(d.s5&&d.s5.f,33);}],['A',function(d){return num(d.s5&&d.s5.a,4);}],['B',function(d){return num(d.s5&&d.s5.b,3);}],['C шешімі',function(d){return esc((d.s5||{}).c);}],['Рефлексия',function(d){return remo(5,(d.s5||{}).e);}]],
     6:K6.map(function(k,i){return [k[0],function(d){var s6=d.s6||{},p=(s6.p||[])[i],lv=(s6.lv||[])[i];return p==null||p===''?'':num(p,k[1])+(lv?' · '+esc(lv):'');}];}).concat([['Қосымша',function(d){var p=((d.s6||{}).p||[])[3];return p?num(p,3):'';}],['Барлығы',function(d){return num((d.s6||{}).sum,10);}]]),
     7:[['Рефлексия',function(d){return remo(7,(d.s7||{}).e);}],['Қайталау керек',function(d){return esc(((d.s7||{}).rp||[]).join(', '));}],['Ортақ сұрақтар',qtxt],['Аяқтады',function(d){return d.fin?'<span class="ok">✓</span>':'';}]]};
-  function stageTable(k){var L=st.list,C=COLS[k];
+  function stageTable(k){var L=lst(),C=COLS[k];
     var rows=L.map(function(s,i){var d=s.d;if(!d)return '<tr class="none"><td class="c">'+(i+1)+'</td><td>'+esc(s.name)+'</td><td colspan="'+(C.length+1)+'">кірмеген</td></tr>';
       var at=d.fin?'✓':d.st;return '<tr'+(!d.fin&&d.st<k?' class="none"':'')+'><td class="c">'+(i+1)+'</td><td>'+esc(s.name)+'</td><td class="c"><b>'+at+'</b></td>'+C.map(function(c){var v=c[1](d,s);return '<td>'+(v===''||v==null?'–':v)+'</td>';}).join('')+'</tr>';}).join('');
     return '<div class="card"><h2>Оқушылар: '+esc(ST[k-1])+'</h2><div class="scroll"><table class="dt"><tr><th>№</th><th>Оқушы</th><th>Қазір</th>'+C.map(function(c){return '<th>'+c[0]+'</th>';}).join('')+'</tr>'+rows+'</table></div>'+
       '<p class="hint">«Қазір» – оқушы тұрған кезең. Бұл кезеңге әлі жетпегендер сұр түспен көрсетілген.'+(net===false?' <b style="color:#B4501A">Интернет жоқ: кесте соңғы алынған күйде тұр.</b>':'')+'</p></div>';}
-  function guessGroups(){var L=st.list,m={},order=[],none=[];
+  function guessGroups(){var L=lst(),m={},order=[],none=[];
     L.forEach(function(s){var g=s.d&&s.d.s2&&s.d.s2.g?String(s.d.s2.g).trim():'';if(!g){none.push(s.name);return;}var key=g.toLowerCase().replace(/\s+/g,' ');if(!m[key]){m[key]={t:g,who:[]};order.push(key);}m[key].who.push(s.name);});
     order.sort(function(a,b){return m[b].who.length-m[a].who.length;});return {m:m,order:order,none:none};}
   /* Тақтаға: болжамдар аттарсыз */
-  function pushBoard(){if(!frame)return;var g=null;if(cls&&st&&st.list){var G=guessGroups();g={cls:cls,total:st.list.length,wrote:st.list.length-G.none.length,off:net===false,items:G.order.map(function(k){return {t:G.m[k].t,n:G.m[k].who.length};})};}toBoard({guesses:g});}
-  function guessCard(){var L=st.list,G=guessGroups(),m=G.m,order=G.order,none=G.none;
+  function pushBoard(){if(!frame)return;var g=null;if(cls&&st&&st.list){var G=guessGroups(),LL=lst();g={cls:cls,total:LL.length,wrote:LL.length-G.none.length,off:net===false,items:G.order.map(function(k){return {t:G.m[k].t,n:G.m[k].who.length};})};}toBoard({guesses:g});}
+  function guessCard(){var L=lst(),G=guessGroups(),m=G.m,order=G.order,none=G.none;
     return '<div class="card acc"><h2>✍ Оқушылардың болжамы: бүгінгі сабақтың тақырыбы қандай?</h2>'+(order.length?'<ol style="font-size:24px;line-height:1.45;margin:8px 0">'+order.map(function(k){var x=m[k];return '<li><b>«'+esc(x.t)+'»</b>'+(x.who.length>1?' <span style="color:#B4501A">× '+x.who.length+'</span>':'')+' <span class="hint">'+x.who.map(esc).join(', ')+'</span></li>';}).join('')+'</ol>':'<p class="hint">Әлі ешкім жазған жоқ.</p>')+
       '<p class="hint">Жазды: '+(L.length-none.length)+' / '+L.length+'. Дұрыс тақырып: <b>Статистикалық функциялар</b>.</p></div>';}
   /* 5-кезең: жұпқа бөлу. Жұптар осы компьютерде сақталады (offTp_<сынып>), серверге жіберілмейді. */
   function pairs(){return cls?ls('offTp_'+cls):null;}
   function psrc(){return localStorage.getItem('offTps')||'in';}
-  function pool(src){var L=(st&&st.list)||[];return src==='all'?L.slice():L.filter(function(s){return s.d;});}
+  function pool(src){var L=lst();return src==='all'?L.slice():L.filter(function(s){return s.d;});}
   function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
   /* 4-кезеңдегі дәл болжам саны (0-9) – аралас деңгейлі жұп үшін */
   function sc4(s){var g=s.d&&s.d.s4&&s.d.s4.g;return typeof g==='number'?g:null;}
@@ -222,7 +236,7 @@ table{border-collapse:collapse;width:100%}
     return ctl+body;}
   function pairCard(){return '<div class="card acc"><h2>👥 Жұпқа бөлу</h2>'+pairsHtml(false)+'</div>';}
   function paintPov(){var o=$('pov');if(o.hidden)return;o.innerHTML=!cls||!st?'<h1>Жұптар</h1><p>Алдымен «📊 Оқушылар» бетінен сыныпты таңдаңыз.</p><button data-px="1">✕ Жабу</button>':'<h1>👥 Жұптар · '+esc(cls)+'</h1>'+pairsHtml(true);}
-  function stageView(k){return (k===5?pairCard():'')+(k===7?questions():'')+(k===2?guessCard():'')+(RL[k]?reflCard(k):'')+(k===6?lvlCard():'')+stageTable(k);}
+  function stageView(k){return (k===1?attCard():'')+(k===5?pairCard():'')+(k===7?questions():'')+(k===2?guessCard():'')+(RL[k]?reflCard(k):'')+(k===6?lvlCard():'')+stageTable(k);}
   function paintNav(){
     var h='<button data-v="all" class="'+(view==='all'?'on':'')+'">Жалпы</button>'+ST.map(function(n,i){return '<button data-v="'+(i+1)+'" class="'+(view===String(i+1)?'on':'')+'">'+esc(n)+'</button>';}).join('');
     $('nav').innerHTML=h;}
@@ -242,7 +256,7 @@ table{border-collapse:collapse;width:100%}
     if(!st){$('app').innerHTML='<div class="card"><p>'+(net===false?'Интернет жоқ, бұл сыныптың деректері әлі алынбаған.':'Жүктелуде…')+'</p></div>';return;}
     var y=window.scrollY;
     if(view!=='all'){$('app').innerHTML=stageView(+view);window.scrollTo(0,y);return;}
-    $('app').innerHTML=students()+'<div class="ctl" style="margin-top:16px">'+(st.sheet?'<a class="btn" href="'+esc(st.sheet)+'" target="_blank" rel="noopener">Нәтижелер кестесін ашу</a>':'')+'<button data-reset="1">Сыныптың нәтижесін тазалау</button></div>';
+    $('app').innerHTML=attCard()+students()+'<div class="ctl" style="margin-top:16px">'+(st.sheet?'<a class="btn" href="'+esc(st.sheet)+'" target="_blank" rel="noopener">Нәтижелер кестесін ашу</a>':'')+'<button data-reset="1">Сыныптың нәтижесін тазалау</button></div>';
     window.scrollTo(0,y);
   }
   function head(){if(mode==='board'&&BOARD_HTML)paintFab();pushBoard();paintPov();var u=$('upd');if(!cls){u.textContent='Сынып таңдаңыз';return;}
@@ -267,6 +281,7 @@ table{border-collapse:collapse;width:100%}
     if(e.target.closest('[data-pc]')&&cls){if(confirm('Жұптар өшіріледі. Жалғастырамыз ба?')){ls('offTp_'+cls,null);paint();}return;}
     if(e.target.closest('[data-rs]')){toBoard({reset:1});return;}
     if(e.target.closest('[data-fs]')){var de=document.documentElement;if(document.fullscreenElement){document.exitFullscreen();}else{var f=de.requestFullscreen||de.webkitRequestFullscreen;if(f)f.call(de);}return;}
+    var ab=e.target.closest('[data-ab]');if(ab&&cls&&st&&st.list){var s0=st.list[+ab.dataset.ab];if(s0){var a=absM();if(isAbs(s0,a))delete a[s0.name];else a[s0.name]=Date.now();ls('offTab_'+cls,a);paint();pushBoard();paintPov();}return;}
     var r7=e.target.closest('[data-rv]');if(r7&&cls){var x=r7.dataset.rv;ls('offTrv_'+cls,x==='0'?null:x==='all'?'all':+x);paint();return;}
     var a=e.target.closest('[data-ask]');if(a&&cls){ls('offTrv_'+cls,null);ls('offTq_'+cls,{n:+a.dataset.ask});paint();if(!busy)call('offAsk',[+a.dataset.ask]);return;}
     if(e.target.closest('[data-reset]')&&cls){if(net!==true){alert('Тазалау үшін интернет керек.');return;}if(confirm(cls+' сыныбының интернетсіз сабақ нәтижесі тазаланады. Кестедегі ескі парақ сақталады (атауына күн қосылады). Жалғастырамыз ба?'))call('offReset');}
