@@ -574,7 +574,7 @@ function s4(){if(!S.s4)S.s4={tab:0,cell:'G2',pass:['','',''],g:[['','',''],['','
 function heights(ex){return H4.map(function(r,i){return i===4&&ex!=null?EX4[ex]:r[1];});}
 function stats(h){var a=h.filter(function(v){return typeof v==='number';});var sm=a.reduce(function(x,y){return x+y;},0);return a.length?[Math.max.apply(null,a),Math.min.apply(null,a),sm/a.length]:[0,0,null];}
 function cur4(){var o=s4();if(!o.h)o.h=H4.map(function(r){return r[1];});return o.h;}
-function ready4(e){return s4().g[e].every(function(v){return num(v)!==null;});}
+function ready4(e){if(BOARD)return true;return s4().g[e].every(function(v){return num(v)!==null;});}
 function edit4(){var o=s4(),tb=o.tab;return !(tb>=1&&tb<=3&&!o.done[tb-1]&&!ready4(tb-1));}
 function fmt(n){return String(Math.round(n*100)/100).replace('.',',');}
 function num(v){v=String(v).trim().replace(',','.');return v===''||isNaN(+v)?null:+v;}
@@ -601,12 +601,12 @@ function sheet4(ex){
 }
 function stage4(){
   var t=L(),k=t.s4,o=s4(),tb=o.tab,ex=(tb>=1&&tb<=3&&o.done[tb-1])?tb-1:null;
-  var tabs='<div class="tabs">'+k.tabs.map(function(n,j){var lk=(j>0&&!passAll())||(j===4&&!expAll());return '<button data-t4="'+j+'" class="'+(tb===j?'on':'')+(lk?' lk':'')+'"'+(lk?' disabled':'')+'>'+(lk?'🔒 ':'')+n+'</button>';}).join('')+'</div>';
+  var tabs='<div class="tabs">'+k.tabs.map(function(n,j){var lk=!BOARD&&((j>0&&!passAll())||(j===4&&!expAll()));return '<button data-t4="'+j+'" class="'+(tb===j?'on':'')+(lk?' lk':'')+'"'+(lk?' disabled':'')+'>'+(lk?'🔒 ':'')+n+'</button>';}).join('')+'</div>';
   var body='';
   if(tb===0){
     body='<h2 style="margin-top:0">'+k.pass+'</h2><p class="hint">'+k.passH+'</p><table class="pp"><tr><th style="text-align:left">'+k.cell+'</th><th style="text-align:left">'+k.pname+'</th><th></th></tr>'+
       [0,1,2].map(function(i){return '<tr><td><b>G'+(i+2)+'</b><br><span class="hint">'+k.F[i]+'</span></td><td><input data-pp="'+i+'" value="'+esc(o.pass[i])+'" placeholder="'+k.pph+'" autocomplete="off"></td><td><span class="mark ok" id="pk'+i+'">'+(passOk(i)?'✓':'')+'</span></td></tr>';}).join('')+'</table>'+
-      '<div class="row"><button class="go" data-t4="1" id="p4next"'+(passAll()?'':' disabled')+'>'+k.next+'</button><span class="hint" id="p4h">'+(passAll()?'':k.passNeed)+'</span></div>';
+      '<div class="row"><button class="go" data-t4="1" id="p4next"'+(passAll()||BOARD?'':' disabled')+'>'+k.next+'</button><span class="hint" id="p4h">'+(passAll()||BOARD?'':k.passNeed)+'</span></div>';
   }else if(tb<=3){
     var e=tb-1,d=o.done[e],g=o.g[e],act=stats(heights(e));
     var ready=g.every(function(v){return num(v)!==null;});
@@ -615,7 +615,7 @@ function stage4(){
         return '<div><label>'+k.F[i]+'<input data-gs="'+e+':'+i+'" value="'+esc(g[i])+'" placeholder="'+k.guess+'" inputmode="decimal"'+(d?' disabled':'')+'></label>'+
         (d?'<div class="cmp">'+k.fact+'<b style="color:#B4501A">'+fmt(act[i])+'</b><br>'+(hit?'<span class="ok">'+k.hit+'</span>':'<span class="no-">'+k.was+esc(g[i])+'</span>')+'</div>':'')+'</div>';}).join('')+'</div>'+
       (d?'':'<div class="goal" style="margin-top:12px" id="do4">'+(ready?'👉 '+k.doIt[e]:k.runNeed)+'</div><p class="msg" id="m4"></p>')+
-      '<div class="row" style="justify-content:space-between"><button data-t4="'+(tb-1)+'">'+k.back+'</button>'+(d?'<button class="go" data-t4="'+(tb+1)+'"'+(tb===3&&!expAll()?' disabled':'')+'>'+k.next+'</button>':'')+'</div>';
+      '<div class="row" style="justify-content:space-between"><button data-t4="'+(tb-1)+'">'+k.back+'</button>'+(d||BOARD?'<button class="go" data-t4="'+(tb+1)+'"'+(tb===3&&!expAll()&&!BOARD?' disabled':'')+'>'+k.next+'</button>':'')+'</div>';
   }else{
     var ok=o.why.trim().length>=15;
     body='<h2 style="margin-top:0">'+k.tabs[4]+'</h2><p style="font-weight:700">'+k.why+'</p><textarea data-why="1" maxlength="500"'+(o.sent?' disabled':'')+'>'+esc(o.why)+'</textarea>'+
