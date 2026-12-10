@@ -556,7 +556,7 @@ function offRow_(d) {
   return [
     d.fin ? '✓ 7' : d.st,
     j([s1.e, s1.sc != null ? s1.sc + '/8' : '']),
-    e(s2.e),
+    j([s2.e, s2.g ? '«' + s2.g + '»' : '']),
     e(s3.e),
     j([s4.e, s4.g != null ? 'болжам ' + s4.g + '/9' : '', s4.why ? '| ' + s4.why : '']),
     j([s5.e, s5.f != null ? 'формула ' + s5.f + '/33' : '', s5.a != null ? 'A ' + s5.a + '/4' : '', s5.b != null ? 'B ' + s5.b + '/3' : '', s5.c ? 'C: ' + s5.c : '']),

@@ -272,7 +272,7 @@ cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және не
    q:['Бұл сандар кестенің қай бағанынан алынған?','Әр сан нені білдіреді?','1-кезеңдегі функциялармен (ЕСЛИ, И, ИЛИ, НЕ) бұл сандарды таба аламыз ба?','Онда бүгін не үйренеміз? Сабақтың тақырыбы қандай болуы мүмкін?'],
    qT:'Сұрақтар',reveal:'Жауапты ашу',lbl:['ең көп ұпай','ең аз ұпай','орташа ұпай'],avg:'(8 + 5 + 9 + 6 + 7) ÷ 5 = 35 ÷ 5 = 7',
    topic:'Сабақ тақырыбы',topicT:'Статистикалық функциялар',goal:'Оқу мақсаты',res:'Күтілетін нәтижелер: сабақ соңында мен',resL:['ең үлкен, ең кіші және орташа мәнді табатын функцияларды (МАКС, МИН, СРЗНАЧ) тауып, дұрыс жазамын;','диапазонды саналы таңдаймын: бос ұяшық пен 0-дің нәтижеге әсерін түсіндіремін;','нәтижеге сүйеніп, қорытынды жасаймын.'],goalT:'<b>8.2.2.3</b> электрондық кестелерде статистикалық функцияларды (СРЗНАЧ(), МАКС(), МИН()) қолдану',
-   next:'Келесі кезеңге өту →',need:'Талқылаудан кейін «Жауапты ашу» батырмасын бас.',
+   next:'Келесі кезеңге өту →',need:'Талқылаудан кейін «Жауапты ашу» батырмасын бас.',gq:'Сенің болжамың: бүгінгі сабақтың тақырыбы қандай болуы мүмкін?',gph:'Тақырыпты өз сөзіңмен жаз…',gneed:'Алдымен тақырып болжамыңды жаз, сосын «Жауапты ашу» батырмасын бас.',gyou:'Сенің болжамың',
    rq:'Рефлексия: сабақтың тақырыбы мен мақсаты саған түсінікті ме?',rl:['🟢 Иә, толық түсінікті','🟡 Жартылай түсінікті','🔴 Түсініксіз, сұрағым бар'],rneed:'Рефлексияны таңда, сосын келесі кезеңге өт.'},
   sum:{title:'1-кезең аяқталды',score:'Тапсырма',light:'Рефлексия'}},
  ru:{st:['1. Повторение','2. Новая тема','3. Объяснение','4. Индивидуально','5. В парах','6. Оценивание','7. Рефлексия'],sec:'На этап 2 минуты',sec2:'На этап 1 минута',stop2:'Ответ открыт, время остановлено',end:'Время вышло',stop:'Ответ дан, время остановлено',
@@ -368,7 +368,7 @@ cSend:'Закрепить решение',cNeed:'Выберите двоих и�
    q:['Из какого столбца таблицы взяты эти числа?','Что означает каждое число?','Можно ли найти эти числа функциями этапа 1 (ЕСЛИ, И, ИЛИ, НЕ)?','Что мы сегодня изучим? Какой может быть тема урока?'],
    qT:'Вопросы',reveal:'Открыть ответ',lbl:['наибольший балл','наименьший балл','средний балл'],avg:'(8 + 5 + 9 + 6 + 7) ÷ 5 = 35 ÷ 5 = 7',
    topic:'Тема урока',topicT:'Статистические функции',goal:'Цель обучения',res:'Ожидаемые результаты: к концу урока я',resL:['нахожу и правильно записываю функции, которые находят наибольшее, наименьшее и среднее значение (МАКС, МИН, СРЗНАЧ);','осознанно выбираю диапазон: объясняю, как пустая ячейка и 0 влияют на результат;','делаю вывод на основе результата.'],goalT:'<b>8.2.2.3</b> использовать статистические функции (СРЗНАЧ(), МАКС(), МИН()) в электронных таблицах',
-   next:'Перейти к следующему этапу →',need:'После обсуждения нажми «Открыть ответ».',
+   next:'Перейти к следующему этапу →',need:'После обсуждения нажми «Открыть ответ».',gq:'Твоя догадка: какой может быть тема сегодняшнего урока?',gph:'Напиши тему своими словами…',gneed:'Сначала напиши свою догадку о теме, затем нажми «Открыть ответ».',gyou:'Твоя догадка',
    rq:'Рефлексия: понятны ли тебе тема и цель урока?',rl:['🟢 Да, полностью понятно','🟡 Понятно частично','🔴 Непонятно, есть вопрос'],rneed:'Выбери рефлексию, затем переходи к следующему этапу.'},
   sum:{title:'Этап 1 завершён',score:'Задание',light:'Рефлексия'}}
 };
@@ -387,7 +387,7 @@ function scoreB5(){var o=S.s5;if(!o||!o.b||!o.b.done)return null;var b=o.b,fixed
 function hits4(){var o=S.s4;if(!o)return null;var n=0;for(var e=0;e<3;e++){if(!o.done[e])continue;var a=stats(heights(e));for(var i=0;i<3;i++){var v=num(o.g[e][i]);if(v!==null&&a[i]!==null&&Math.abs(v-a[i])<0.01)n++;}}return n;}
 function summary(){var K=T.kk,o5=S.s5;
   return {st:S.stage,fin:!!S.fin,
-    s1:{sc:S.checked?score():null,e:emo(K.r.lv,S.refl.lv)},s2:{e:emo(K.s2.rl,S.refl2)},s3:{e:emo(K.s3.rl,S.refl3)},
+    s1:{sc:S.checked?score():null,e:emo(K.r.lv,S.refl.lv)},s2:{e:emo(K.s2.rl,S.refl2),g:S.g2||''},s3:{e:emo(K.s3.rl,S.refl3)},
     s4:{g:hits4(),why:S.s4?S.s4.why:'',e:emo(K.s4.rl,S.r4)},
     s5:{f:o5&&o5.open?nOk5():null,a:scoreA5(),b:scoreB5(),c:o5&&o5.c&&o5.c.sent?o5.c.pick.map(function(i){return RUN[i][0];}).join(' + ')+' ('+['МИН','СРЗНАЧ'][o5.c.by]+')':'',e:emo(K.s5.rl,S.r5)},
     s6:{p:S.p6||[],lv:[0,1,2].map(function(i){var l=lvl6(i);return l===null?'':K.s6.lvO[l];}),sum:S.r6!=null?S.r6:null},
@@ -505,10 +505,13 @@ function refl(){
 function stage2(){
   var t=L(),k=t.s2,r=S.rev2,V=[9,5,7],F=['МАКС','МИН','СРЗНАЧ'];
   var cards='<div class="nums">'+V.map(function(v,i){return '<div class="numc'+(r?' open':'')+'"><b>'+v+'</b>'+(r?'<span>'+k.lbl[i]+'</span><em>'+F[i]+'</em>':'')+'</div>';}).join('')+'</div>'+(r?'<p class="hint" style="margin-top:6px">'+k.lbl[2]+': '+k.avg+'</p>':'');
+  var g2=S.g2||'',okG=BOARD||g2.trim().length>=3;
+  var guess=r?(g2.trim()?'<div class="card" style="margin-top:16px"><b>'+k.gyou+':</b> <span style="font-size:20px">«'+esc(g2)+'»</span></div>':''):
+    '<div class="card refl" style="margin-top:16px"><p style="margin-top:0;font-weight:700;font-size:20px">✍ '+k.gq+'</p><textarea data-g2="1" maxlength="120" style="min-height:70px" placeholder="'+k.gph+'">'+esc(g2)+'</textarea></div>';
   var ans=r?'<div class="goal" style="margin-top:16px"><p style="margin:0 0 6px"><b>'+k.topic+':</b> <span style="font-size:24px;font-weight:700;color:#B4501A">'+k.topicT+'</span></p><p style="margin:0 0 8px"><b>'+k.goal+':</b> '+k.goalT+'</p><p style="margin:0"><b>'+k.res+':</b></p><ul style="margin:4px 0 0;padding-left:22px">'+k.resL.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>':'';
-  return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay"><div>'+xl()+'<h2>'+k.nums+'</h2>'+cards+'</div><div><h2 style="margin-top:0">'+k.qT+'</h2><ol class="qs">'+k.q.map(function(q){return '<li>'+q+'</li>';}).join('')+'</ol>'+ans+
+  return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay"><div>'+xl()+'<h2>'+k.nums+'</h2>'+cards+'</div><div><h2 style="margin-top:0">'+k.qT+'</h2><ol class="qs">'+k.q.map(function(q){return '<li>'+q+'</li>';}).join('')+'</ol>'+guess+ans+
     (r?'<div class="card refl"><p style="margin-top:0;font-weight:700;font-size:21px">'+k.rq+'</p><div class="opts col">'+k.rl.map(function(l,j){return '<button data-lv2="'+j+'" class="'+(S.refl2===j?'on':'')+'">'+l+'</button>';}).join('')+'</div></div>':'')+
-    '<div class="row">'+(r?'<button class="go" data-act="next2"'+(S.refl2==null?' disabled':'')+'>'+k.next+'</button>'+(S.refl2==null?'<span class="hint">'+k.rneed+'</span>':''):'<button class="go" data-act="rev2">'+k.reveal+'</button><span class="hint">'+k.need+'</span>')+'</div></div></div>';
+    '<div class="row">'+(r?'<button class="go" data-act="next2"'+(S.refl2==null?' disabled':'')+'>'+k.next+'</button>'+(S.refl2==null?'<span class="hint">'+k.rneed+'</span>':''):'<button class="go" data-act="rev2"'+(okG?'':' disabled')+'>'+k.reveal+'</button><span class="hint" id="g2h">'+(okG?k.need:k.gneed)+'</span>')+'</div></div></div>';
 }
 var F3=[{fn:'МАКС',v:9},{fn:'МИН',v:5},{fn:'СРЗНАЧ',v:7}];
 function seen3(){return (S.seen3||[]).length===3;}
@@ -769,7 +772,7 @@ function mineHtml(){var t=L(),m=t.mine,d=summary(),j=function(a){a=a.filter(func
   var p=d.s6.p||[],k6=t.s6;
   var rows=[
     [t.st[0],j([d.s1.e,d.s1.sc!=null?d.s1.sc+' / 8':''])],
-    [t.st[1],j([d.s2.e])],[t.st[2],j([d.s3.e])],
+    [t.st[1],j([d.s2.e,d.s2.g?'«'+esc(d.s2.g)+'»':''])],[t.st[2],j([d.s3.e])],
     [t.st[3],j([d.s4.e,d.s4.g!=null?m.pr+' '+d.s4.g+' / 9':''])],
     [t.st[4],j([d.s5.e,d.s5.f!=null?m.fm+' '+d.s5.f+' / 33':'',d.s5.a!=null?'A '+d.s5.a+' / 4':'',d.s5.b!=null?'B '+d.s5.b+' / 3':'',d.s5.c?'C: '+d.s5.c:''])],
     [t.st[5],j([d.s6.sum!=null?m.sum+' '+d.s6.sum+' / 10':''].concat([0,1,2].map(function(i){var l=lvl6(i);return l===null?'':'К'+(i+1)+' '+p6(i)+' / '+MX6[i]+' ('+k6.lvO[l]+')';}),[p[3]?m.ex+' '+p[3]+' / 3':'']))],
@@ -795,6 +798,7 @@ document.addEventListener('click',function(e){
     if(act==='check'&&filled()){S.checked=true;S.tEnd=Date.now();save();rerender();return;}
     if(act==='refl')S.step='refl';
     if(act==='next'&&reflOk()){S.reflDone=true;S.stage=2;if(!S.t2)S.t2=Date.now();}
+    if(act==='rev2'&&!BOARD&&(S.g2||'').trim().length<3)return;
     if(act==='rev2'){S.rev2=true;if(!S.t2End)S.t2End=Date.now();}
     if(act==='next2'&&S.rev2&&S.refl2!=null)S.stage=3;
     if(act==='next3'&&S.refl3!=null)S.stage=4;
@@ -847,6 +851,7 @@ document.addEventListener('input',function(e){
     if(pa){[].forEach.call(document.querySelectorAll('[data-t4]'),function(b){var j=+b.dataset.t4;if(j>0&&j<4){b.disabled=false;b.classList.remove('lk');b.textContent=L().s4.tabs[j];}});}}
   if(t.dataset.gs){var q=t.dataset.gs.split(':');s4().g[+q[0]][+q[1]]=t.value;save();var rd=ready4(+q[0]);$('do4').innerHTML=rd?'👉 '+L().s4.doIt[+q[0]]:L().s4.runNeed;
     [].forEach.call(document.querySelectorAll('[data-h4]'),function(x){x.disabled=!rd;});$('sh4').textContent=rd?L().s4.sh:'🔒 '+L().s4.lockH;}
+  if(t.dataset.g2&&!S.rev2){S.g2=t.value.slice(0,120);save();var okg=BOARD||S.g2.trim().length>=3,bg=document.querySelector('[data-act="rev2"]');if(bg)bg.disabled=!okg;var hg=$('g2h');if(hg)hg.textContent=okg?L().s2.need:L().s2.gneed;}
   if(t.dataset.why){s4().why=t.value;save();var ok4=t.value.trim().length>=15;$('send4').disabled=!ok4;$('s4h').textContent=ok4?'':L().s4.sendNeed;}
   if(t.dataset.c5){var fx5=$('fx5');if(fx5)fx5.innerHTML='<i>fx</i>'+esc(t.value);}
   if(t.dataset.af!==undefined&&!s5().a.done){s5().a.f[+t.dataset.af]=t.value;save();}

@@ -156,7 +156,7 @@ table{border-collapse:collapse;width:100%}
   function num(v,m){return v==null||v===''?'':'<b>'+v+'</b> / '+m;}
   var COLS={
     1:[['Балл',function(d){return num(d.s1&&d.s1.sc,8);}],['Рефлексия',function(d){return remo(1,(d.s1||{}).e);}]],
-    2:[['Рефлексия',function(d){return remo(2,(d.s2||{}).e);}]],
+    2:[['Тақырып болжамы',function(d){return esc((d.s2||{}).g);}],['Рефлексия',function(d){return remo(2,(d.s2||{}).e);}]],
     3:[['Рефлексия',function(d){return remo(3,(d.s3||{}).e);}]],
     4:[['Болжам',function(d){return num(d.s4&&d.s4.g,9);}],['Неге өзгерді? (оқушының жауабы)',function(d){return esc((d.s4||{}).why);}],['Рефлексия',function(d){return remo(4,(d.s4||{}).e);}]],
     5:[['Формулалар',function(d){return num(d.s5&&d.s5.f,33);}],['A',function(d){return num(d.s5&&d.s5.a,4);}],['B',function(d){return num(d.s5&&d.s5.b,3);}],['C шешімі',function(d){return esc((d.s5||{}).c);}],['Рефлексия',function(d){return remo(5,(d.s5||{}).e);}]],
@@ -167,7 +167,12 @@ table{border-collapse:collapse;width:100%}
       var at=d.fin?'✓':d.st;return '<tr'+(!d.fin&&d.st<k?' class="none"':'')+'><td class="c">'+(i+1)+'</td><td>'+esc(s.name)+'</td><td class="c"><b>'+at+'</b></td>'+C.map(function(c){var v=c[1](d);return '<td>'+(v===''||v==null?'–':v)+'</td>';}).join('')+'</tr>';}).join('');
     return '<div class="card"><h2>Оқушылар: '+esc(ST[k-1])+'</h2><div class="scroll"><table class="dt"><tr><th>№</th><th>Оқушы</th><th>Қазір</th>'+C.map(function(c){return '<th>'+c[0]+'</th>';}).join('')+'</tr>'+rows+'</table></div>'+
       '<p class="hint">«Қазір» – оқушы тұрған кезең. Бұл кезеңге әлі жетпегендер сұр түспен көрсетілген.'+(net===false?' <b style="color:#B4501A">Интернет жоқ: кесте соңғы алынған күйде тұр.</b>':'')+'</p></div>';}
-  function stageView(k){return (k===7?questions():'')+(RL[k]?reflCard(k):'')+(k===6?lvlCard():'')+stageTable(k);}
+  function guessCard(){var L=st.list,m={},order=[],none=[];
+    L.forEach(function(s){var g=s.d&&s.d.s2&&s.d.s2.g?String(s.d.s2.g).trim():'';if(!g){none.push(s.name);return;}var key=g.toLowerCase().replace(/\s+/g,' ');if(!m[key]){m[key]={t:g,who:[]};order.push(key);}m[key].who.push(s.name);});
+    order.sort(function(a,b){return m[b].who.length-m[a].who.length;});
+    return '<div class="card acc"><h2>✍ Оқушылардың болжамы: бүгінгі сабақтың тақырыбы қандай?</h2>'+(order.length?'<ol style="font-size:24px;line-height:1.45;margin:8px 0">'+order.map(function(k){var x=m[k];return '<li><b>«'+esc(x.t)+'»</b>'+(x.who.length>1?' <span style="color:#B4501A">× '+x.who.length+'</span>':'')+' <span class="hint">'+x.who.map(esc).join(', ')+'</span></li>';}).join('')+'</ol>':'<p class="hint">Әлі ешкім жазған жоқ.</p>')+
+      '<p class="hint">Жазды: '+(L.length-none.length)+' / '+L.length+'. Дұрыс тақырып: <b>Статистикалық функциялар</b>.</p></div>';}
+  function stageView(k){return (k===7?questions():'')+(k===2?guessCard():'')+(RL[k]?reflCard(k):'')+(k===6?lvlCard():'')+stageTable(k);}
   function paintNav(){
     var h='<button data-v="all" class="'+(view==='all'?'on':'')+'">Жалпы</button>'+ST.map(function(n,i){return '<button data-v="'+(i+1)+'" class="'+(view===String(i+1)?'on':'')+'">'+esc(n)+'</button>';}).join('');
     $('nav').innerHTML=h;}
