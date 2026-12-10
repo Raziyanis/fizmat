@@ -108,6 +108,9 @@ footer button{min-height:30px;font-size:13px;padding:0 10px;color:#9AA0A6;border
 .ss td.trap{background:#FCE4D2}
 .ss .fbx{flex:1;font:700 16px "Courier New",monospace;border:1px solid #C9CDD1;border-radius:8px;background:#FFFFFF;padding:8px 10px;min-height:38px;overflow-x:auto;white-space:nowrap}
 .ss .fbx i{font:italic 700 15px Arial;color:#B4501A;margin-right:8px}
+.ss .fbx{display:flex;align-items:center}
+.ss .fbx:focus-within{border-color:#B4501A;box-shadow:0 0 0 2px #FDF1E7}
+.ss .fbx input{flex:1;min-width:0;border:0;outline:0;padding:0;background:transparent;font:700 16px "Courier New",monospace;color:#2F3437}
 .fill{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .fill button{min-height:40px;font-size:15px;padding:0 12px}
 .roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -695,14 +698,14 @@ function sheet5(){
       if(o.tab===1&&(id==='C9'||id==='C6'))cl+=' trap';
       h+='<td class="'+cl+'" data-td="'+id+'"><input data-c5="'+id+'" value="'+esc(show5(id))+'" spellcheck="false" autocomplete="off"></td>';});
     h+='</tr>';}
-  return '<div class="ss"><div class="bar"><span class="nb" id="nb5">'+o.sel+'</span><span class="fbx" id="fx5"><i>fx</i>'+esc(raw5(o.sel))+'</span></div><table>'+h+'</table>'+
+  return '<div class="ss"><div class="bar"><span class="nb" id="nb5">'+o.sel+'</span><span class="fbx"><i>fx</i><input id="fx5" value="'+esc(raw5(o.sel))+'" spellcheck="false" autocomplete="off" title="Формула жолы: осында да жазуға болады"></span></div><table>'+h+'</table>'+
     '<div class="fill"><button data-act="fillD">'+k.fillD+'</button><button data-act="fillR">'+k.fillR+'</button><button data-act="chk5">'+k.chk+'</button></div><p class="prog" id="prog5"></p></div>';
 }
 function paint5(){var k=L().s5,o=s5(),n=nOk5();
   [].forEach.call(document.querySelectorAll('[data-c5]'),function(inp){var id=inp.dataset.c5;if(inp!==document.activeElement)inp.value=show5(id);
     if(isTg(id)){var td=inp.parentNode;td.classList.toggle('ok5',ok5(id));td.classList.toggle('bad',!!o.shown&&!ok5(id));}});
   var pg=$('prog5');if(pg)pg.innerHTML=n===TG.length?'<span class="ok">'+k.all+'</span>':k.prog(n,TG.length)+(o.shown?'<br><span class="hint">'+k.badH+'</span>':'');
-  var fx=$('fx5');if(fx)fx.innerHTML='<i>fx</i>'+esc(raw5(o.sel));var nb=$('nb5');if(nb)nb.textContent=o.sel;
+  setFx5(raw5(o.sel));var nb=$('nb5');if(nb)nb.textContent=o.sel;
   var fs=$('fix5');if(fs)fs.innerHTML=String(raw5('C9')).trim()===''?'<span class="ok">'+k.fixOk+'</span>':'<span class="no-">'+k.fixNo+'</span>';}
 function mk5(i,w,ok,o){return o.chk?'<span class="cmp">'+(ok?'<span class="ok">'+w.ok+'</span>':'<span class="no-">'+w.again+'</span>')+'</span>':'';}
 var LIM5={a:120,b:120,c:120},BKEY=1;
@@ -914,7 +917,8 @@ document.addEventListener('input',function(e){
   if(t.dataset.gs){var q=t.dataset.gs.split(':');s4().g[+q[0]][+q[1]]=t.value;save();$('do4').innerHTML=cmpHint4(+q[0]);var cb=$('cmp4');if(cb)cb.disabled=!canCmp4(+q[0]);}
   if(t.dataset.g2&&!S.rev2){S.g2=t.value.slice(0,120);save();var okg=BOARD||S.g2.trim().length>=3,bg=document.querySelector('[data-act="rev2"]');if(bg)bg.disabled=!okg;var hg=$('g2h');if(hg)hg.textContent=okg?L().s2.need:L().s2.gneed;}
   if(t.dataset.why){s4().why=t.value;save();var ok4=t.value.trim().length>=15;$('send4').disabled=!ok4;$('s4h').textContent=ok4?'':L().s4.sendNeed;}
-  if(t.dataset.c5){var fx5=$('fx5');if(fx5)fx5.innerHTML='<i>fx</i>'+esc(t.value);}
+  if(t.dataset.c5)setFx5(t.value);
+  if(t.id==='fx5')mirror5(t.value);
   if(t.dataset.af!==undefined&&!s5().a.done){s5().a.f[+t.dataset.af]=t.value;save();}
   if(t.dataset.bf!==undefined&&!s5().b.done){s5().b.f[+t.dataset.bf]=t.value;save();}
   if(t.dataset.bw&&!s5().b.done){s5().b.why=t.value;save();}
@@ -942,21 +946,30 @@ function rng5(a,b){if(!b||a===b)return a;var c1=a.charCodeAt(0),c2=b.charCodeAt(
 function mark5(ref){[].forEach.call(document.querySelectorAll('.ss td.refsel'),function(x){x.classList.remove('refsel');});if(!ref)return;
   var q=ref.split(':'),a=q[0],b=q[1]||q[0];for(var c=a.charCodeAt(0);c<=b.charCodeAt(0);c++)for(var r=+a.slice(1);r<=+b.slice(1);r++){var td=document.querySelector('[data-td="'+String.fromCharCode(c)+r+'"]');if(td)td.classList.add('refsel');}}
 function put5(ref){var inp=pt5.inp,v=inp.value;inp.value=v.slice(0,pt5.start)+ref+v.slice(pt5.start+pt5.len);pt5.len=ref.length;var cp=pt5.start+ref.length;try{inp.setSelectionRange(cp,cp);}catch(x){}
-  var fx=$('fx5');if(fx)fx.innerHTML='<i>fx</i>'+esc(inp.value);mark5(ref);}
+  if(inp.id==='fx5')mirror5(inp.value);else setFx5(inp.value);mark5(ref);}
 document.addEventListener('mousedown',function(e){var td=e.target.closest&&e.target.closest('.ss [data-td]');if(!td)return;var a=document.activeElement;
-  if(!(a&&a.dataset&&a.dataset.c5)||td.dataset.td===a.dataset.c5||!canPt5(a))return;e.preventDefault();
+  var own=a&&a.id==='fx5'?s5().sel:a&&a.dataset&&a.dataset.c5;if(!own||td.dataset.td===own||!canPt5(a))return;e.preventDefault();
   if(!pt5||pt5.inp!==a){var p=a.selectionStart,q=a.selectionEnd;a.value=a.value.slice(0,p)+a.value.slice(q);pt5={inp:a,start:p,len:0};}
   pt5.anchor=td.dataset.td;pt5.drag=true;put5(pt5.anchor);});
 document.addEventListener('mousemove',function(e){if(!pt5||!pt5.drag)return;var td=e.target.closest&&e.target.closest('.ss [data-td]');if(td)put5(rng5(pt5.anchor,td.dataset.td));});
 document.addEventListener('mouseup',function(){if(pt5)pt5.drag=false;});
 document.addEventListener('input',function(e){if(pt5&&e.target===pt5.inp){pt5=null;mark5(null);}},true);
 document.addEventListener('focusout',function(e){if(pt5&&e.target===pt5.inp){pt5=null;mark5(null);}},true);
-document.addEventListener('focusin',function(e){var t=e.target;if(t.dataset&&t.dataset.c5){var o=s5();o.sel=t.dataset.c5;t.value=raw5(o.sel);var fx=$('fx5');if(fx)fx.innerHTML='<i>fx</i>'+esc(t.value);var nb=$('nb5');if(nb)nb.textContent=o.sel;try{t.select();}catch(x){}jf5=t;}});
+document.addEventListener('focusin',function(e){var t=e.target;if(t.dataset&&t.dataset.c5){var o=s5();o.sel=t.dataset.c5;t.value=raw5(o.sel);setFx5(t.value);var nb=$('nb5');if(nb)nb.textContent=o.sel;try{t.select();}catch(x){}jf5=t;}});
 var jf5=null;document.addEventListener('mouseup',function(e){if(jf5&&e.target===jf5)e.preventDefault();jf5=null;});
 document.addEventListener('focusout',function(e){var t=e.target;if(t.dataset&&t.dataset.c5){commit5(t.dataset.c5,t.value);}});
 document.addEventListener('keydown',function(e){var t=e.target;if(!(t.dataset&&t.dataset.c5))return;var id=t.dataset.c5,c=id[0],r=+id.slice(1);
   if(e.key==='Enter'||e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();var nr=r+(e.key==='ArrowUp'?-1:1),nx=document.querySelector('[data-c5="'+c+nr+'"]');if(nx)nx.focus();else{t.blur();}}
   if(e.key==='Escape'){t.value=raw5(id);t.blur();}});
+/* Формула жолы (fx): таңдалған ұяшықтың формуласын осында да жазуға болады. Enter – сақтап, төменгі ұяшыққа өту, Esc – болдырмау. */
+var fxEsc=false;
+function setFx5(v){var f=$('fx5');if(f&&f!==document.activeElement)f.value=v;}
+function mirror5(v){var c=document.querySelector('[data-c5="'+s5().sel+'"]');if(c&&c!==document.activeElement)c.value=v;}
+document.addEventListener('focusin',function(e){if(e.target.id!=='fx5')return;var o=s5();if(!editable(o.sel)){e.target.blur();return;}fxEsc=false;e.target.value=raw5(o.sel);mirror5(e.target.value);});
+document.addEventListener('focusout',function(e){var t=e.target;if(t.id!=='fx5')return;var o=s5();if(fxEsc){fxEsc=false;paint5();return;}if(t.value!==raw5(o.sel))commit5(o.sel,t.value);else paint5();});
+document.addEventListener('keydown',function(e){var t=e.target;if(t.id!=='fx5')return;var o=s5();
+  if(e.key==='Enter'){e.preventDefault();var id=o.sel,nx=document.querySelector('[data-c5="'+id[0]+(+id.slice(1)+1)+'"]');commit5(id,t.value);if(nx)nx.focus();else t.blur();}
+  if(e.key==='Escape'){e.preventDefault();fxEsc=true;t.value=raw5(o.sel);t.blur();}});
 /* Сүйреп апару */
 var drag=null;
 document.addEventListener('dragstart',function(e){var c=e.target.closest&&e.target.closest('[data-chip]');if(!c||S.checked)return;drag={f:c.dataset.chip,from:c.dataset.back};try{e.dataTransfer.setData('text/plain',drag.f);}catch(x){}});
