@@ -24,7 +24,7 @@ function doGet(e) {
   if (p.view === 'off' && p.key === TEACHER_KEY) {
     const o = HtmlService.createTemplateFromFile('TeacherOff');
     o.key = p.key; o.classes = Object.keys(CLASSES).sort();
-    return o.evaluate().setTitle('Мұғалім беті').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    return o.evaluate().setTitle('Оқушылардың нәтижесі').addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   const t = HtmlService.createTemplateFromFile(isTeacher ? 'Teacher' : 'Student');
   t.key = isTeacher ? p.key : '';

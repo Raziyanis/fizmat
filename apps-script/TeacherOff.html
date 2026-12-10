@@ -45,19 +45,25 @@ table{border-collapse:collapse;width:100%}
 .rl>div{border:1px solid #DADDE0;border-radius:12px;padding:10px 14px}
 .rl .n{font-size:30px;font-weight:700;line-height:1.1}
 .rl .who{font-size:14px;color:#5B6166}
-#board iframe{display:block;width:100%;height:calc(100vh - 200px);min-height:520px;border:1px solid #DADDE0;border-radius:12px;background:#FFFFFF;margin-top:12px}
+#board{position:fixed;inset:0;background:#FFFFFF;z-index:10}
+#board[hidden],#fab[hidden],main[hidden]{display:none}
+#board iframe{display:block;width:100%;height:100%;border:0;background:#FFFFFF}
+#fab{position:fixed;right:14px;bottom:14px;z-index:20;display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.94);border:1px solid #DADDE0;border-radius:14px;padding:6px;box-shadow:0 2px 10px rgba(47,52,55,.12)}
+#fab button{min-height:40px;font-size:15px;padding:0 12px}
+#fab .dot{font-size:12px}
 @media(max-width:800px){.dist{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<main>
+<div id="board" hidden></div>
+<div id="fab" hidden></div>
+<main id="mon">
   <div class="top">
-    <div><h1>Статистикалық функциялар: мұғалім беті</h1><div class="hint" id="upd">Сынып таңдаңыз</div></div>
-    <div class="ctl" id="cls"></div>
+    <div><h1>Оқушылардың нәтижесі</h1><div class="hint" id="upd">Сынып таңдаңыз</div></div>
+    <div class="ctl"><span class="ctl" id="cls"></span><button class="go" data-m="board" id="back" hidden>← Сабаққа қайту</button></div>
   </div>
   <div class="nav" id="nav"></div>
   <div id="app"></div>
-  <div id="board" hidden></div>
 </main>
 <script>
 (function(){
@@ -78,8 +84,9 @@ table{border-collapse:collapse;width:100%}
   var LV=['Жоғары','Орта','Төмен'],K6=[['К1',5],['К2',3],['К3',2]];
   var cls=localStorage.getItem('offTcls')||'',st=null,busy=false,net=null,lastOk=0;
   if(CLASSES.indexOf(cls)<0)cls='';
-  var view=localStorage.getItem('offTview')||'all',mode=localStorage.getItem('offTmode')||'tbl',zoom=+(localStorage.getItem('offTzoom')||1),frame=null;
-  if(!/^(all|[1-7])$/.test(view))view='all';if(!BOARD_HTML)mode='tbl';
+  /* Негізгі көрініс – сабақтың өзі (толық бет). «📊 Оқушылар» нәтижелерді ашады. */
+  var view=localStorage.getItem('offTview')||'all',mode=BOARD_HTML?'board':'tbl',zoom=+(localStorage.getItem('offTzoom')||1),frame=null,boardAt=0;
+  if(!/^(all|[1-7])$/.test(view))view='all';
   function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
   function cached(c){var x=ls('offTst_'+c);if(x&&x.st)return x;if(ROSTER[c])return {st:{list:ROSTER[c].map(function(n){return {name:n,d:null};}),q:0,sheet:''},t:0};return null;}
   function pend(){return ls('offTq_'+cls);}
@@ -163,16 +170,19 @@ table{border-collapse:collapse;width:100%}
   function stageView(k){return (k===7?questions():'')+(RL[k]?reflCard(k):'')+(k===6?lvlCard():'')+stageTable(k);}
   function paintNav(){
     var h='<button data-v="all" class="'+(view==='all'?'on':'')+'">Жалпы</button>'+ST.map(function(n,i){return '<button data-v="'+(i+1)+'" class="'+(view===String(i+1)?'on':'')+'">'+esc(n)+'</button>';}).join('');
-    if(view!=='all'&&BOARD_HTML)h+='<div class="sub" style="width:100%"><button data-m="tbl" class="'+(mode==='tbl'?'on':'')+'">📊 Оқушылар кестесі</button><button data-m="board" class="'+(mode==='board'?'on':'')+'">🖥 Тақтаға көрсету</button>'+
-      (mode==='board'?'<span style="width:14px"></span><button data-z="-1">A−</button><button data-z="1">A+</button><button data-fs="1">⛶ Толық экран</button><span class="hint">Тақтадағы жазулар оқушылардың нәтижесіне әсер етпейді.</span>':'')+'</div>';
     $('nav').innerHTML=h;}
-  function ensureBoard(){if(frame||!BOARD_HTML)return;frame=document.createElement('iframe');frame.title='Тақта';frame.onload=sendBoard;$('board').appendChild(frame);frame.srcdoc=BOARD_HTML;}
-  function sendBoard(){if(frame&&frame.contentWindow&&view!=='all')frame.contentWindow.postMessage({board:+view,zoom:zoom},'*');}
-  window.addEventListener('message',function(e){var d=e.data||{};if(!frame||e.source!==frame.contentWindow||!d.boardAt)return;if(mode==='board'&&view!=='all'&&view!==String(d.boardAt)){view=String(d.boardAt);localStorage.setItem('offTview',view);paintNav();}});
+  function paintFab(){var dot=!cls?'':net===true?'🟢':net===false?'🔴':'⚪';
+    $('fab').innerHTML='<button data-m="tbl" title="Оқушылардың нәтижесі, ортақ сұрақтар">📊 Оқушылар'+(cls?' · '+esc(cls)+' <span class="dot">'+dot+'</span>':'')+'</button>'+
+      '<button data-z="-1" title="Кішірейту">A−</button><button data-z="1" title="Үлкейту">A+</button><button data-rs="1" title="Кезеңді басынан бастау (таймер де)">↺</button><button data-fs="1" title="Толық экран">⛶</button>';}
+  function ensureBoard(){if(frame||!BOARD_HTML)return;frame=document.createElement('iframe');frame.title='Сабақ';frame.onload=function(){toBoard({link:1});};$('board').appendChild(frame);frame.srcdoc=BOARD_HTML;}
+  function toBoard(m){if(frame&&frame.contentWindow){m.zoom=zoom;frame.contentWindow.postMessage(m,'*');}}
+  window.addEventListener('message',function(e){var d=e.data||{};if(!frame||e.source!==frame.contentWindow)return;if(d.boardAt)boardAt=d.boardAt;if(d.boardKey==='tbl'&&cls!==undefined){openMon();}});
+  function openMon(){mode='tbl';if(boardAt)view=String(boardAt);localStorage.setItem('offTview',view);paint();window.scrollTo(0,0);}
   function paint(){
+    var board=mode==='board'&&!!BOARD_HTML;
+    $('board').hidden=!board;$('fab').hidden=!board;$('mon').hidden=board;$('back').hidden=!BOARD_HTML;
+    if(board){ensureBoard();paintFab();return;}
     paintNav();
-    var board=view!=='all'&&mode==='board'&&!!BOARD_HTML;$('board').hidden=!board;
-    if(board){ensureBoard();$('app').innerHTML='';return;}
     if(!cls){$('app').innerHTML='<div class="card"><p>Жоғарыдан сыныпты таңдаңыз.</p></div>';return;}
     if(!st){$('app').innerHTML='<div class="card"><p>'+(net===false?'Интернет жоқ, бұл сыныптың деректері әлі алынбаған.':'Жүктелуде…')+'</p></div>';return;}
     var y=window.scrollY;
@@ -180,7 +190,7 @@ table{border-collapse:collapse;width:100%}
     $('app').innerHTML=students()+'<div class="ctl" style="margin-top:16px">'+(st.sheet?'<a class="btn" href="'+esc(st.sheet)+'" target="_blank" rel="noopener">Нәтижелер кестесін ашу</a>':'')+'<button data-reset="1">Сыныптың нәтижесін тазалау</button></div>';
     window.scrollTo(0,y);
   }
-  function head(){var u=$('upd');if(!cls){u.textContent='Сынып таңдаңыз';return;}
+  function head(){if(mode==='board'&&BOARD_HTML)paintFab();var u=$('upd');if(!cls){u.textContent='Сынып таңдаңыз';return;}
     if(net===true)u.innerHTML='🟢 Интернет бар · '+esc(cls)+' · жаңартылды '+hm(lastOk,1);
     else if(net===false){var c=ls('offTst_'+cls);u.innerHTML='<span style="color:#B4501A;font-weight:700">🔴 Интернет жоқ</span> · '+esc(cls)+' · '+(c&&c.t?'соңғы дерек '+hm(c.t)+' кезінде алынды':'дерек әлі алынбаған')+'. Интернет қосылғанда өзі жаңарады.';}
     else u.textContent=cls+' · байланыс тексерілуде…';}
@@ -192,10 +202,11 @@ table{border-collapse:collapse;width:100%}
   function call(fn,a){busy=true;var r=google.script.run.withSuccessHandler(apply(cls)).withFailureHandler(fail);r[fn].apply(r,[KEY,cls].concat(a||[]));}
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-c]');if(b){cls=b.dataset.c;localStorage.setItem('offTcls',cls);var c=cached(cls);st=c?c.st:null;paintCls();head();paint();busy=false;poll();return;}
-    var v=e.target.closest('[data-v]');if(v){view=v.dataset.v;localStorage.setItem('offTview',view);paint();if(mode==='board')sendBoard();window.scrollTo(0,0);return;}
-    var m=e.target.closest('[data-m]');if(m){mode=m.dataset.m;localStorage.setItem('offTmode',mode);paint();if(mode==='board')sendBoard();return;}
-    var z=e.target.closest('[data-z]');if(z){zoom=Math.max(0.7,Math.min(1.8,Math.round((zoom+0.1*z.dataset.z)*10)/10));localStorage.setItem('offTzoom',zoom);sendBoard();return;}
-    if(e.target.closest('[data-fs]')&&frame){var f=frame.requestFullscreen||frame.webkitRequestFullscreen;if(f)f.call(frame);return;}
+    var v=e.target.closest('[data-v]');if(v){view=v.dataset.v;localStorage.setItem('offTview',view);paint();window.scrollTo(0,0);return;}
+    var m=e.target.closest('[data-m]');if(m){if(m.dataset.m==='tbl')openMon();else{mode='board';paint();}return;}
+    var z=e.target.closest('[data-z]');if(z){zoom=Math.max(0.7,Math.min(1.8,Math.round((zoom+0.1*z.dataset.z)*10)/10));localStorage.setItem('offTzoom',zoom);toBoard({});return;}
+    if(e.target.closest('[data-rs]')){toBoard({reset:1});return;}
+    if(e.target.closest('[data-fs]')){var de=document.documentElement;if(document.fullscreenElement){document.exitFullscreen();}else{var f=de.requestFullscreen||de.webkitRequestFullscreen;if(f)f.call(de);}return;}
     var a=e.target.closest('[data-ask]');if(a&&cls){ls('offTq_'+cls,{n:+a.dataset.ask});paint();if(!busy)call('offAsk',[+a.dataset.ask]);return;}
     if(e.target.closest('[data-reset]')&&cls){if(net!==true){alert('Тазалау үшін интернет керек.');return;}if(confirm(cls+' сыныбының интернетсіз сабақ нәтижесі тазаланады. Кестедегі ескі парақ сақталады (атауына күн қосылады). Жалғастырамыз ба?'))call('offReset');}
   });

@@ -86,6 +86,8 @@ ol.qs li{margin:10px 0;font-size:21px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
 footer{max-width:1180px;margin:0 auto;padding:0 20px 30px;color:#9AA0A6;font-size:13px}
 footer button{min-height:30px;font-size:13px;padding:0 10px;color:#9AA0A6;border-color:#E6E8EA}
+.board #who,.board #sync,.board #mine,.board footer button{display:none!important}
+.board main{padding-bottom:90px}
 .hide{display:none!important}
 .ss{border:1px solid #C9CDD1;border-radius:12px;padding:10px;background:#FAFAFA}
 .ss .bar{display:flex;gap:8px;margin-bottom:8px}
@@ -374,6 +376,7 @@ var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 function fresh(){return {lang:'kk',stage:1,step:'intro',slots:[null,null,null,null],res:[null,null,null,null],checked:false,refl:{lv:null,a:'',b:''},reflDone:false,t0:null};}
 var S=fresh();try{var x=JSON.parse(localStorage.getItem(SKEY)||'null');if(x&&x.slots)S=x;}catch(e){}
+if(BOARD){var b0=S;S=fresh();S.lang=b0.lang||'kk';S.stage=b0.stage||1;document.documentElement.className+=' board';}/* тақта: әр ашқанда таймер мен жауаптар басынан */
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}queue();}
 /* ===== Кіру және таблицаға жіберу ===== */
 function hasRoster(){return Object.keys(ROSTER).length>0;}
@@ -774,9 +777,10 @@ function mineHtml(){var t=L(),m=t.mine,d=summary(),j=function(a){a=a.filter(func
   return '<div class="ov" id="ov" data-act="mineX"><div class="ovb"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0">'+m.t+(me?': '+esc(me):'')+'</h2><button data-act="mineX">'+m.close+'</button></div>'+
     '<p class="hint" style="font-weight:700">'+sy+' '+(S.fin?m.done:m.now+': '+t.st[S.stage-1])+'</p><table>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div></div>';}
 function showMine(on){var o=$('ov');if(o)o.remove();if(on)document.body.insertAdjacentHTML('beforeend',mineHtml());}
-function goStage(k){S.stage=k;if(S.stage===1)S.step=S.t0?'task':'intro';if(S.stage===2&&!S.t2)S.t2=Date.now();save();render();window.scrollTo(0,0);}
-var boardLinked=false;/* тақта мұғалім бетінен бірінші бұйрық алғаннан кейін ғана өз кезеңін хабарлайды */
-if(BOARD)window.addEventListener('message',function(e){var d=e.data||{};if(d.board>=1&&d.board<=7){boardLinked=true;goStage(+d.board);}if(d.zoom)document.body.style.zoom=d.zoom;});
+function boardFresh(k){var lg=S.lang;S=fresh();S.lang=lg;S.stage=k;}
+function goStage(k){if(BOARD&&k!==S.stage)boardFresh(k);S.stage=k;if(S.stage===1)S.step=S.t0?'task':'intro';if(S.stage===2&&!S.t2)S.t2=Date.now();save();render();window.scrollTo(0,0);}
+var boardLinked=false;/* тақта сыртқы беттен бірінші хабар алғаннан кейін ғана өз кезеңін хабарлайды */
+if(BOARD)window.addEventListener('message',function(e){var d=e.data||{};if(e.source!==window.parent)return;var first=!boardLinked;boardLinked=true;if(d.reset){boardFresh(S.stage);save();render();}if(d.board>=1&&d.board<=7)goStage(+d.board);else if(first)render();if(d.zoom)document.body.style.zoom=d.zoom;});
 document.addEventListener('click',function(e){
   audio();
   var b=e.target.closest('[data-lang]');if(b){S.lang=b.dataset.lang;save();rerender();return;}
