@@ -26,6 +26,11 @@ button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
 button.on{border-color:#B4501A;background:#FDF1E7;color:#B4501A}
 button:disabled{opacity:.45;cursor:default}
 .lang button{min-height:38px;font-size:15px;padding:0 12px}
+button.mine{min-height:38px;font-size:15px;padding:0 12px;border-color:#B4501A;color:#B4501A}
+.ov{position:fixed;inset:0;background:rgba(47,52,55,.35);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:70px 16px 30px;overflow:auto}
+.ovb{background:#FFFFFF;border:2px solid #B4501A;border-radius:16px;max-width:820px;width:100%;padding:18px 24px 22px}
+.ovb td{border-bottom:1px solid #DADDE0;padding:8px;vertical-align:top}
+.ovb td:first-child{font-weight:700;white-space:nowrap;width:1%}
 .card{border:1px solid #DADDE0;border-radius:14px;padding:18px 20px;margin-top:14px}
 .goal{background:#FDF1E7;border:1px solid #EBC3A3;border-radius:14px;padding:14px 18px}
 ol.steps li{margin:6px 0}
@@ -152,7 +157,7 @@ footer button{min-height:30px;font-size:13px;padding:0 10px;color:#9AA0A6;border
 <body>
 <header><div class="hd">
   <div class="stages" id="stages"></div>
-  <div class="right"><span id="who" class="hint"></span><span id="sync" class="hint"></span><div class="lang"><button data-lang="kk">ҚАЗ</button> <button data-lang="ru">РУС</button></div><div class="timer" id="timer"></div></div>
+  <div class="right"><span id="who" class="hint"></span><span id="sync" class="hint"></span><button id="mine" data-act="mine" class="mine"></button><div class="lang"><button data-lang="kk">ҚАЗ</button> <button data-lang="ru">РУС</button></div><div class="timer" id="timer"></div></div>
 </div></header>
 <main id="app"></main>
 <footer><span id="note"></span> <button id="wipe"></button></footer>
@@ -172,6 +177,7 @@ var STAGE_SEC=120;
 var T={
  kk:{st:['1. Өткенді қайталау','2. Жаңа тақырып','3. Түсіндіру','4. Жеке жұмыс','5. Жұптық жұмыс','6. Бағалау','7. Рефлексия'],sec:'Кезеңге 2 минут',sec2:'Кезеңге 1 минут',stop2:'Жауап ашылды, уақыт тоқтады',end:'Уақыт бітті',stop:'Жауап берілді, уақыт тоқтады',
   login:{title:'Сабаққа кіру',cls:'Сыныбыңды таңда',name:'Аты-жөніңді таңда',pick:'– таңда –',go:'Бастау',note:'Нәтижең осы компьютерде сақталады. Интернет болса, мұғалімнің таблицасына өздігінен жіберіледі; интернет жоқ болса, қосылған кезде жіберіледі.'},
+  mine:{btn:'📋 Нәтижем',t:'Менің нәтижем',close:'Жабу',sent:'☁ Нәтиже мұғалімге жіберілді.',wait:'⏳ Нәтиже осы компьютерде сақталды. Интернет қосылғанда өзі жіберіледі – бетті жаппа.',local:'Нәтиже осы компьютерде сақталды.',now:'Қазір',done:'Сабақ аяқталды',pr:'болжам',fm:'формула',q:'ортақ сұрақтар',sum:'барлығы',ex:'қосымша',no:'әлі орындалған жоқ'},
   sync:{ok:'☁ жіберілді',send:'⏳ жіберілуде…',wait:'⏳ интернет күтілуде, нәтиже сақталды'},
   wipe:'Келесі оқушы үшін тазалау',wipeQ:'Барлық жауап өшеді. Жалғастырасыз ба?',note:'Деректер оқу мақсатында құрастырылған.',
   head:['','A: Оқушы','B: Жасы','C: Ұпай'],yes:'Иә',no:'Жоқ',
@@ -203,7 +209,7 @@ var T={
    need:'Бірінші сұраққа жауап бер.',fin:'Сабақ аяқталды. Рақмет!',
    hw:{t:'Үй тапсырмасы: менің 7 күнім',lead:'Бір апта бойы өз өміріңнен бір дерек жина: ұйқы уақыты, қадам саны, экран уақыты немесе ауа температурасы.',items:['Деректі Excel-ге енгіз: A – күн, B – мән. Өлшей алмаған күннің ұяшығын бос қалдыр, 0 жазба.','Ең үлкен, ең кіші және орташа мәнді формуламен тап.','Өлшенбеген күнге 0 жазсаң, орташа мән қалай өзгерер еді? Неге?','Ең үлкен және ең кіші мәннің айырмасын бір формуламен тап. Ол не көрсетеді?','Қорытынды: «Менің әдеттегі күнім – ___, себебі ___». Ең ерекше күнің қай күн және неге?'],bring:'Excel файлды келесі сабаққа әкел.'},done:'Сабақты аяқтау',st:'Кезеңдердегі рефлексияң',
    oq:{t:'Ортақ сұрақтар: қай жағдайда қай функция?',chk:'Байланыс тексерілуде…',lead:'Мұғалім сұрақты оқиды. Функцияны таңда да, таңдауыңды ауызша дәлелде. Жауап бергеннен кейін оны өзгерте алмайсың.',
-    wait:'Мұғалім сұрақты ашқанда белсенді болады',none:'Мұғалім әлі сұрақ ашқан жоқ. Күте тұр.',live:'Мұғалім сұрақтарды ашып отыр',off:'Интернет жоқ: сұрақтарды мұғалім ауызша қояды, жауабың кейін жіберіледі.',yours:'Жауабың',right:'Дұрыс',wrong:'Дұрыс жауап',
+    wait:'Мұғалім сұрақты ашқанда белсенді болады',none:'Мұғалім әлі сұрақ ашқан жоқ. Күте тұр.',live:'Мұғалім сұрақтарды ашып отыр',off:'Интернет жоқ: сұрақтарды мұғалім ауызша қояды, жауабың кейін жіберіледі.',oral:'Сұрақтарды мұғалім ауызша қояды: мұғалім оқыған сұраққа жауап бер.',yours:'Жауабың',right:'Дұрыс',wrong:'Дұрыс жауап',
     q:['Сыныптағы ең биік оқушының бойын табу керек.','Жүгіру жарысында ең жылдам жүгірушінің уақытын табу керек.','Тоқсандағы бағалар бойынша орташа баллды есептеу керек.','Апта ішіндегі ең суық күннің температурасын табу керек.','Олимпиадада ең көп ұпай жинаған оқушының нәтижесін табу керек.']}},
   s6:{kick:'6-кезең · Қалыптастырушы бағалау',title:'10 формула: электрондық кестеде өзің орында',sec:'Кезеңге 6 минут',stop:'Тексеріліп болды, уақыт тоқтады',
    insT:'Нұсқаулық',ins:['Жұмысты жеке орындайсың.','<b>Бағалау_10_формула.xlsx</b> файлын аш (Excel не LibreOffice Calc). Файл осы беттің жанындағы папкада тұр.','Сарғыш ұяшықтарға (H8:H17) <b>формула</b> жаз. Санды қолмен жазба: санға балл берілмейді.','Жинаған балың файлдың жоғарғы жағында (<b>H4</b>) және I бағанында бірден көрінеді.','Бос ұяшыққа 0 жазба: ол өлшенбеген. Ал 0 °C – нақты өлшенген мән.','Уақыт қалса, <b>қосымша тапсырманы</b> (Қ1-Қ3, H21:H23) орындай бер.','Соңында файлды сақта (Ctrl+S) және осы бетте «Аяқтадым» батырмасын бас. Файлдағы балдарыңды (I бағаны) критерий бойынша осында енгіз: № жанында К1, К2, К3 деп белгіленген.'],
@@ -267,6 +273,7 @@ cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және не
   sum:{title:'1-кезең аяқталды',score:'Тапсырма',light:'Рефлексия'}},
  ru:{st:['1. Повторение','2. Новая тема','3. Объяснение','4. Индивидуально','5. В парах','6. Оценивание','7. Рефлексия'],sec:'На этап 2 минуты',sec2:'На этап 1 минута',stop2:'Ответ открыт, время остановлено',end:'Время вышло',stop:'Ответ дан, время остановлено',
   login:{title:'Вход на урок',cls:'Выбери класс',name:'Выбери фамилию и имя',pick:'– выбери –',go:'Начать',note:'Результат сохраняется на этом компьютере. Если есть интернет, он сам отправляется в таблицу учителя; если нет – отправится, когда интернет появится.'},
+  mine:{btn:'📋 Мой результат',t:'Мой результат',close:'Закрыть',sent:'☁ Результат отправлен учителю.',wait:'⏳ Результат сохранён на этом компьютере. Отправится сам, когда появится интернет – не закрывай страницу.',local:'Результат сохранён на этом компьютере.',now:'Сейчас',done:'Урок завершён',pr:'прогноз',fm:'формулы',q:'общие вопросы',sum:'итого',ex:'доп.',no:'ещё не выполнено'},
   sync:{ok:'☁ отправлено',send:'⏳ отправка…',wait:'⏳ ждём интернет, результат сохранён'},
   wipe:'Очистить для следующего ученика',wipeQ:'Все ответы будут удалены. Продолжить?',note:'Данные составлены в учебных целях.',
   head:['','A: Ученик','B: Возраст','C: Балл'],yes:'Да',no:'Нет',
@@ -298,7 +305,7 @@ cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және не
    need:'Ответь на первый вопрос.',fin:'Урок завершён. Спасибо!',
    hw:{t:'Домашнее задание: мои 7 дней',lead:'В течение недели собери одни данные из своей жизни: время сна, число шагов, время за экраном или температуру воздуха.',items:['Введи данные в Excel: A – день, B – значение. Если день не измерен, оставь ячейку пустой, не пиши 0.','Найди формулой наибольшее, наименьшее и среднее значение.','Как изменилось бы среднее, если бы в неизмеренный день ты записал 0? Почему?','Найди одной формулой разницу между наибольшим и наименьшим значением. Что она показывает?','Вывод: «Мой обычный день – ___, потому что ___». Какой день был самым необычным и почему?'],bring:'Принеси файл Excel на следующий урок.'},done:'Завершить урок',st:'Твоя рефлексия по этапам',
    oq:{t:'Общие вопросы: в какой ситуации какая функция?',chk:'Проверяется связь…',lead:'Учитель читает вопрос. Выбери функцию и объясни выбор устно. После ответа изменить его нельзя.',
-    wait:'Станет активным, когда учитель откроет вопрос',none:'Учитель ещё не открыл вопрос. Подожди.',live:'Учитель открывает вопросы',off:'Нет интернета: вопросы учитель задаёт устно, ответ отправится позже.',yours:'Твой ответ',right:'Верно',wrong:'Верный ответ',
+    wait:'Станет активным, когда учитель откроет вопрос',none:'Учитель ещё не открыл вопрос. Подожди.',live:'Учитель открывает вопросы',off:'Нет интернета: вопросы учитель задаёт устно, ответ отправится позже.',oral:'Вопросы учитель задаёт устно: отвечай на вопрос, который прочитал учитель.',yours:'Твой ответ',right:'Верно',wrong:'Верный ответ',
     q:['Нужно найти рост самого высокого ученика в классе.','Нужно найти время самого быстрого бегуна в забеге.','Нужно вычислить средний балл по оценкам за четверть.','Нужно найти температуру самого холодного дня недели.','Нужно найти результат ученика, набравшего больше всех баллов на олимпиаде.']}},
   s6:{kick:'Этап 6 · Формативное оценивание',title:'10 формул: выполни сам в электронной таблице',sec:'На этап 6 минут',stop:'Проверено, время остановлено',
    insT:'Инструкция',ins:['Работаешь индивидуально.','Открой файл <b>Бағалау_10_формула.xlsx</b> (Excel или LibreOffice Calc). Файл лежит в папке рядом с этой страницей.','В оранжевые ячейки (H8:H17) запиши <b>формулы</b>. Не вводи числа вручную: за число балл не даётся.','Набранные баллы сразу видны вверху файла (<b>H4</b>) и в столбце I.','В пустую ячейку не пиши 0: измерения не было. А 0 °C – реальное измерение.','Если осталось время, выполняй <b>дополнительное задание</b> (Д1-Д3, H21:H23).','В конце сохрани файл (Ctrl+S) и нажми на этой странице «Готово». Внеси сюда баллы из файла (столбец I) по критериям: рядом с № указано К1, К2, К3.'],
@@ -413,7 +420,7 @@ function paintHead(){
   t.st.forEach(function(n,i){var k=i+1,lock=locked(k);h+='<span '+(lock?'':'data-go="'+k+'" style="cursor:pointer" ')+'class="'+(S.stage===k?'on':'')+(lock?' lock':'')+'">'+(lock?'🔒 ':'')+n+'</span>';});
   $('stages').innerHTML=h;
   [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.className=b.dataset.lang===S.lang?'on':'';});
-  $('wipe').textContent=t.wipe;$('who').textContent=S.name?(S.cls+' · '+S.name):'';$('note').textContent=t.note;document.documentElement.lang=S.lang;
+  $('wipe').textContent=t.wipe;$('mine').textContent=t.mine.btn;$('mine').style.display=needLogin()?'none':'';$('who').textContent=S.name?(S.cls+' · '+S.name):'';$('note').textContent=t.note;document.documentElement.lang=S.lang;
   tick();
 }
 function tick(){
@@ -702,22 +709,22 @@ function stage6(){
   return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div>'+ins+desc+'</div><div>'+tasks+act+'</div></div>';
 }
 /* ===== Ортақ сұрақтар (7-кезең) ===== */
-var QKEY=[0,1,2,1,0],QFN=['МАКС','МИН','СРЗНАЧ'],qLive=null,qN=0,qBusy=false;
+var QKEY=[0,1,2,1,0],QFN=['МАКС','МИН','СРЗНАЧ'],qMode=null,qN=0,qBusy=false;/* qMode: null – тексерілуде, live – мұғалім басқарып отыр, oral – мұғалім беті байланыста емес, off – интернет жоқ */
 function qNet(){return !!(API_URL&&S.cls);}
-function qOpen(i){if(!qNet())return true;if(qLive===null)return false;return !qLive||qN>=i+1;}
-function qShow(i){return (S.q7||{})[i]!=null&&(!qNet()||qLive===false||qN>i+1);}
+function qOpen(i){if(!qNet())return true;if(qMode===null)return false;return qMode!=='live'||qN>=i+1;}
+function qShow(i){return (S.q7||{})[i]!=null&&(!qNet()||qMode!=='live'||qN>i+1);}
 function oq7(){var k=L().s7.oq,a=S.q7||{};
-  var st=!qNet()?'':qLive===null?k.chk:qLive?(qN===0?k.none:k.live):k.off;if(qNet()&&qLive===null)setTimeout(pollQ,0);
+  var st=!qNet()?'':qMode===null?k.chk:qMode==='live'?(qN===0?k.none:k.live):qMode==='oral'?k.oral:k.off;if(qNet()&&qMode===null)setTimeout(pollQ,0);
   return '<div class="card" id="oq7" style="border:2px solid #B4501A;margin-bottom:18px"><h2 style="margin-top:0;color:#B4501A">💬 '+k.t+'</h2><p>'+k.lead+'</p>'+(st?'<p class="hint" style="font-weight:700">'+st+'</p>':'')+
-   '<table class="q">'+k.q.map(function(q,i){var op=qOpen(i),cur=qLive&&qN===i+1,v=a[i];
+   '<table class="q">'+k.q.map(function(q,i){var op=qOpen(i),cur=qMode==='live'&&qN===i+1,v=a[i];
      return '<tr'+(cur?' style="background:#FDF1E7"':'')+'><td style="width:34px;font-weight:700">'+(i+1)+'</td><td><div style="'+(op?'':'color:#8A8F94')+'">'+q+'</div>'+
       (op?'<div class="pk" style="margin-top:6px">'+QFN.map(function(f,j){return '<button data-q7="'+i+'_'+j+'" class="'+(v===j?'on':'')+'"'+(v!=null?' disabled':'')+'>'+f+'</button>';}).join('')+'</div>':'<div class="hint">🔒 '+k.wait+'</div>')+
       (qShow(i)?'<div style="font-weight:700;color:'+(v===QKEY[i]?'#B4501A':'#B42318')+'">'+(v===QKEY[i]?'✓ '+k.right:'✗ '+k.wrong+': '+QFN[QKEY[i]])+'</div>':'')+
      '</td></tr>';}).join('')+'</table></div>';}
 function pollQ(){if(!API_URL||!S.cls||S.stage!==7||qBusy)return;qBusy=true;
   fetch(API_URL,{method:'POST',body:JSON.stringify({fn:'offQ',args:[S.cls]})}).then(function(r){return r.text();}).then(function(txt){qBusy=false;var r=JSON.parse(txt);
-    if(r&&r.result&&typeof r.result.n==='number'){var ch=!qLive||qN!==r.result.n;qLive=true;qN=r.result.n;if(ch)rerender();}else throw 0;
-  }).catch(function(){qBusy=false;if(qLive!==false){qLive=false;rerender();}});}
+    if(r&&r.result&&typeof r.result.n==='number'){var m=r.result.live===false?'oral':'live',ch=qMode!==m||qN!==r.result.n;qMode=m;qN=r.result.n;if(ch)rerender();}else throw 0;
+  }).catch(function(){qBusy=false;if(qMode!=='off'){qMode='off';rerender();}});}
 setInterval(pollQ,4000);
 function stage7(){
   var t=L(),k=t.s7,k6=t.s6;
@@ -749,6 +756,21 @@ function rerender(){var y=window.scrollY;render();window.scrollTo(0,y);}
 function place(f,i,from){if(S.checked)return;if(from!==undefined&&from!==null)S.slots[+from]=null;S.slots[i]=f;sel=null;save();rerender();}
 function unplace(i){if(S.checked)return;S.slots[i]=null;save();rerender();}
 
+/* ===== «Нәтижем»: оқушының бүкіл жұмысы бір терезеде (мұғалім қасына келгенде) ===== */
+function mineHtml(){var t=L(),m=t.mine,d=summary(),j=function(a){a=a.filter(function(x){return x!==''&&x!=null;});return a.length?a.join(' · '):'<span class="hint">'+m.no+'</span>';};
+  var me=S.cls&&S.name?S.cls+' · '+S.name:'',mine=outbox()[S.cls+'|'+S.name],sy=!API_URL||!S.name?m.local:mine?m.wait:m.sent;
+  var qn=0,qok=0;(d.s7.q||[]).forEach(function(v,i){if(v!=null){qn++;if(v===QKEY[i])qok++;}});
+  var p=d.s6.p||[],k6=t.s6;
+  var rows=[
+    [t.st[0],j([d.s1.e,d.s1.sc!=null?d.s1.sc+' / 8':''])],
+    [t.st[1],j([d.s2.e])],[t.st[2],j([d.s3.e])],
+    [t.st[3],j([d.s4.e,d.s4.g!=null?m.pr+' '+d.s4.g+' / 9':''])],
+    [t.st[4],j([d.s5.e,d.s5.f!=null?m.fm+' '+d.s5.f+' / 33':'',d.s5.a!=null?'A '+d.s5.a+' / 4':'',d.s5.b!=null?'B '+d.s5.b+' / 3':'',d.s5.c?'C: '+d.s5.c:''])],
+    [t.st[5],j([d.s6.sum!=null?m.sum+' '+d.s6.sum+' / 10':''].concat([0,1,2].map(function(i){var l=lvl6(i);return l===null?'':'К'+(i+1)+' '+p6(i)+' / '+MX6[i]+' ('+k6.lvO[l]+')';}),[p[3]?m.ex+' '+p[3]+' / 3':'']))],
+    [t.st[6],j([d.s7.e,qn?m.q+' '+qok+' / '+qn:''])]];
+  return '<div class="ov" id="ov" data-act="mineX"><div class="ovb"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2 style="margin:0">'+m.t+(me?': '+esc(me):'')+'</h2><button data-act="mineX">'+m.close+'</button></div>'+
+    '<p class="hint" style="font-weight:700">'+sy+' '+(S.fin?m.done:m.now+': '+t.st[S.stage-1])+'</p><table>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table></div></div>';}
+function showMine(on){var o=$('ov');if(o)o.remove();if(on)document.body.insertAdjacentHTML('beforeend',mineHtml());}
 document.addEventListener('click',function(e){
   audio();
   var b=e.target.closest('[data-lang]');if(b){S.lang=b.dataset.lang;save();rerender();return;}
@@ -756,6 +778,8 @@ document.addEventListener('click',function(e){
   var g=e.target.closest('[data-go]');if(g&&!needLogin()&&!locked(+g.dataset.go)){S.stage=+g.dataset.go;if(S.stage===1)S.step=S.t0?'task':'intro';if(S.stage===2&&!S.t2)S.t2=Date.now();save();render();window.scrollTo(0,0);return;}
   var a=e.target.closest('[data-act]');
   if(a){var act=a.dataset.act;
+    if(act==='mine'){showMine(true);return;}
+    if(act==='mineX'){if(e.target===a)showMine(false);return;}
     if(act==='login'){var nm=$('lname')&&$('lname').value;if(S.lcls&&nm&&ROSTER[S.lcls].indexOf(nm)>=0){S.cls=S.lcls;S.name=nm;}save();render();window.scrollTo(0,0);return;}
     if(act==='start'){S.step='task';if(!S.t0)S.t0=Date.now();}
     if(act==='check'&&filled()){S.checked=true;S.tEnd=Date.now();save();rerender();return;}

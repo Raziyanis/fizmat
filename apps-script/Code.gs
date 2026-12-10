@@ -14,7 +14,7 @@ const CORRECT = 3;
 const STAGES = 8;
 const PAIR_STAGE = 6;
 // Сервер нұсқасы: мұғалім беті ескі Code.gs-ті осы арқылы таниды.
-const VERSION = 13;
+const VERSION = 14;
 // Әр кезеңнен кейінгі өзін-өзі бағалау (бағдаршам): 2 — түсіндім, 1 — жартылай, 0 — көмек керек.
 const SELF_STAGES = [1, 2, 4, 5, 6, 7];
 
@@ -24,7 +24,7 @@ function doGet(e) {
   if (p.view === 'off' && p.key === TEACHER_KEY) {
     const o = HtmlService.createTemplateFromFile('TeacherOff');
     o.key = p.key; o.classes = Object.keys(CLASSES).sort();
-    return o.evaluate().setTitle('Мұғалім: интернетсіз сабақ').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+    return o.evaluate().setTitle('Мұғалім беті').addMetaTag('viewport', 'width=device-width, initial-scale=1');
   }
   const t = HtmlService.createTemplateFromFile(isTeacher ? 'Teacher' : 'Student');
   t.key = isTeacher ? p.key : '';
@@ -494,6 +494,7 @@ function offSave(cls, name, data) {
 }
 function offState(key, cls) {
   teacher_(key); const list = roster_(cls), all = props_().getProperties();
+  props_().setProperty('offT_' + cls, String(Date.now())); // мұғалім беті байланыста
   return { v: VERSION, cls: cls, sheet: sheetUrl_(), list: list.map(function (n, i) {
     const raw = all['off_' + cls + '_' + i]; return { name: n, d: raw ? JSON.parse(raw) : null };
   }), q: offQn_(all, cls) };
@@ -507,7 +508,11 @@ function offAsk(key, cls, n) {
   props_().setProperty('offq_' + cls, String(n));
   return offState(key, cls);
 }
-function offQ(cls) { roster_(cls); return { n: offQn_(props_().getProperties(), cls) }; }
+// live: мұғалім беті соңғы 40 секундта байланысқа шықты ма. Шықпаса, оқушы беті сұрақтарды бірден ашады.
+function offQ(cls) {
+  roster_(cls); const all = props_().getProperties();
+  return { n: offQn_(all, cls), live: Date.now() - Number(all['offT_' + cls] || 0) < 40000 };
+}
 function offQtxt_(q) {
   if (!Array.isArray(q)) return '';
   let ok = 0, any = false;
