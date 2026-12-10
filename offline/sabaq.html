@@ -121,6 +121,10 @@ footer button{min-height:30px;font-size:13px;padding:0 10px;color:#9AA0A6;border
 .sheet td{cursor:pointer}
 .sheet td.cur{outline:2px solid #B4501A;outline-offset:-2px}
 .sheet td.chg{background:#FDF1E7;font-weight:700}
+.sheet td.ed{padding:0}
+.sheet td.ed input{width:100%;height:100%;min-height:36px;border:0;background:transparent;font:16px Arial;text-align:right;padding:0 8px;outline:none}
+.sheet td.ed input:focus{background:#FFFFFF;outline:2px solid #2F3437;outline-offset:-2px}
+.sheet td.ed input:disabled{color:#2F3437}
 .sheet td.v{color:#B4501A;font-weight:700}
 .sheet .xl td,.sheet .xl th{font-size:16px;padding:6px 8px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -199,7 +203,7 @@ var T={
    hd:['Ойыншы','1-жүгіру','2-жүгіру','3-жүгіру','МАКС','МИН','СРЗНАЧ'],fillD:'↓ E2:G2 → төмен көшіру',fillR:'→ B10:B12 → оңға көшіру',chk:'Формулаларды тексеру',
    prog:function(n,m){return 'Дұрыс формула: '+n+' / '+m;},all:'✓ Барлық формула дұрыс.',badH:'Боялған шеңберлі ұяшықтарды қайта қараңдар: функция мен диапазонды тексеріңдер.',
    lockT:'Алдымен кестедегі барлық формуланы дұрыс жазыңдар.',tabs:['A. Функция','B. Қақпан','C. Шешім'],
-   aT:'A. Функцияны таңда',aQ:'Жүгіруде ең жақсы нәтижені қай функция табады?',aF:['Тимурдың ең жақсы уақыты','Жансаяның ең нашар уақыты','Ерасылдың орташа уақыты (0,01-ге дейін)'],
+   aT:'A. Функцияны таңда',aQ:'Жүгіруде ең жақсы нәтижені қай функция табады?',aF:['Тимурдың ең жақсы уақыты','Жансаяның ең нашар уақыты','Ерасылдың орташа уақыты'],
    ok:'✓ дұрыс',wrong:'✗ қате',ph:'сан',answer:'Жауап беру',lockNote:'Жауап берген соң оны өзгертуге болмайды.',startT:'Бастау',
    lim:{a:'Уақыт: 1 минут. «Бастау» басылғанда таймер қосылады. Уақыт біткенде жауап өздігінен бекітіледі.',b:'Уақыт: 1 минут. «Бастау» басылғанда таймер қосылады. Уақыт біткенде жауап өздігінен бекітіледі.',c:'Уақыт: 2 минут. «Бастау» басылғанда таймер қосылады. Уақыт біткенде жауап өздігінен бекітіледі.'},
    tRun:'тапсырма уақыты',tEnd:'уақыт бітті',tDone:'жауап бекітілді',
@@ -213,11 +217,13 @@ var T={
   s4:{kick:'4-кезең · Жеке жұмыс: болжа → өзгерт → салыстыр',title:'Деректі өзгерт: функция қалай есептейді?',sec:'Кезеңге 8 минут',stop:'Рефлексия берілді, уақыт тоқтады',
    task:'G2, G3, G4 ұяшықтарында қандай функция тұрғанын тексер. Сосын деректі өзгертіп, функциялардың қалай есептейтінін зертте.',
    hd:['Оқушы','Бойы, см','Жасы','Нәтиже','','Қорытынды'],F:['Ең биік','Ең аласа','Орташа бой'],yes:'Қабылданды',
-   sh:'Ұяшықты бас: формула жолында оның ішінде не жазылғанын көресің.',
+   sh:'Ұяшықты бас: формула жолында оның ішінде не жазылғанын көресің. B бағанындағы сандарды өзің өзгерте аласың: функциялар бірден қайта есептейді.',lockH:'Алдымен үш болжамды жаз, сонда кестені өзгертуге болады.',
+   doIt:['Енді кестеде <b>B6</b> ұяшығына <b>0</b> жазып, Enter бас.','Енді <b>B6</b> ұяшығындағы санды өшіріп (Delete), ұяшықты бос қалдыр да Enter бас.','Енді кестеде <b>B6</b> ұяшығына <b>1550</b> жазып, Enter бас.'],
+   wrongV:['Тапсырма бойынша B6 ұяшығына 0 жазу керек.','Тапсырма бойынша B6 ұяшығын бос қалдыру керек.','Тапсырма бойынша B6 ұяшығына 1550 жазу керек.'],
    tabs:['Паспорт','1-тәжірибе','2-тәжірибе','3-тәжірибе','Ойлан'],
    pass:'1. Функция паспорты',passH:'G2, G3, G4 ұяшықтарын басып, формула жолынан функцияның атын оқы да жаз.',cell:'Ұяшық',pname:'Excel-дегі аты',pph:'формула жолынан оқы',passNeed:'Үш атауды дұрыс жазсаң, тәжірибелер ашылады.',
    ex:['Нұрлан бойын өлшетуге келмеді, ұяшыққа 0 жаздық','Нұрланның ұяшығын бос қалдырдық','Қате терілді: 155 орнына 1550'],
-   expH:'Әр өзгерістен <b>бұрын</b> нәтиже қандай болатынын болжап жаз. Әр тәжірибе бастапқы кестеден басталады.',guess:'болжам',run:'Өзгерт те тексер',runNeed:'Алдымен үш болжамды да жаз.',
+   expH:'Әр өзгерістен <b>бұрын</b> нәтиже қандай болатынын болжап жаз. Әр тәжірибе бастапқы кестеден басталады.',guess:'болжам',run:'Өзгерт те тексер',runNeed:'Алдымен үш болжамды да жаз, сосын кестені өзгерт.',
    hit:'✓ болжам дәл',was:'болжамың: ',fact:'Excel нәтижесі: ',next:'Келесі →',back:'← Артқа',
    why:'1 мен 2-тәжірибеде нәтиже неге әртүрлі шықты? Бос ұяшық пен 0-дің айырмашылығы неде?',after:'Алдымен үш тәжірибені орында, сосын жаз.',send:'Жауапты бекіту',sendNeed:'Өз сөзіңмен толық жаз (кемінде бір сөйлем).',
    key:'Өзіңді тексер',keyT:'<b>0</b> — сан, сондықтан МИН мен СРЗНАЧ оны есепке алады: (152 + 148 + 160 + 150 + 0) ÷ 5 = 122. <b>Бос ұяшықты</b> МАКС, МИН, СРЗНАЧ елемейді: 610 ÷ 4 = 152,5. <b>1550</b> — қате терілген сан, бірақ функция оны қате деп білмейді: МАКС = 1550, орташа 432 болды. Қорытынды: функция нәтижесі деректің сапасына тәуелді.',
@@ -272,7 +278,7 @@ var T={
    hd:['Игрок','Забег 1','Забег 2','Забег 3','МАКС','МИН','СРЗНАЧ'],fillD:'↓ E2:G2 → копировать вниз',fillR:'→ B10:B12 → копировать вправо',chk:'Проверить формулы',
    prog:function(n,m){return 'Верных формул: '+n+' / '+m;},all:'✓ Все формулы верны.',badH:'Проверьте ячейки в рамке: функцию и диапазон.',
    lockT:'Сначала правильно запишите все формулы в таблице.',tabs:['A. Функция','B. Ловушка','C. Решение'],
-   aT:'A. Выбери функцию',aQ:'Какая функция находит лучший результат в беге?',aF:['Лучшее время Тимура','Худшее время Жансаи','Среднее время Ерасыла (до 0,01)'],
+   aT:'A. Выбери функцию',aQ:'Какая функция находит лучший результат в беге?',aF:['Лучшее время Тимура','Худшее время Жансаи','Среднее время Ерасыла'],
    ok:'✓ верно',wrong:'✗ неверно',ph:'число',answer:'Ответить',lockNote:'После ответа изменить его нельзя.',startT:'Начать',
    lim:{a:'Время: 1 минута. Таймер включится при нажатии «Начать». Когда время выйдет, ответ закрепится автоматически.',b:'Время: 1 минута. Таймер включится при нажатии «Начать». Когда время выйдет, ответ закрепится автоматически.',c:'Время: 2 минуты. Таймер включится при нажатии «Начать». Когда время выйдет, ответ закрепится автоматически.'},
    tRun:'время задания',tEnd:'время вышло',tDone:'ответ закреплён',
@@ -286,11 +292,13 @@ var T={
   s4:{kick:'Этап 4 · Индивидуальная работа: предскажи → измени → сравни',title:'Измени данные: как считает функция?',sec:'На этап 8 минут',stop:'Рефлексия дана, время остановлено',
    task:'Проверь, какая функция стоит в ячейках G2, G3, G4. Затем измени данные и исследуй, как считают функции.',
    hd:['Ученик','Рост, см','Возраст','Результат','','Итог'],F:['Самый высокий','Самый низкий','Средний рост'],yes:'Принят',
-   sh:'Нажми на ячейку: в строке формул видно, что в ней записано.',
+   sh:'Нажми на ячейку: в строке формул видно, что в ней записано. Числа в столбце B можно менять самому: функции сразу пересчитаются.',lockH:'Сначала запиши три прогноза — тогда таблицу можно менять.',
+   doIt:['Теперь в таблице впиши в ячейку <b>B6</b> число <b>0</b> и нажми Enter.','Теперь удали число в ячейке <b>B6</b> (Delete), оставь её пустой и нажми Enter.','Теперь в таблице впиши в ячейку <b>B6</b> число <b>1550</b> и нажми Enter.'],
+   wrongV:['По заданию в ячейку B6 нужно записать 0.','По заданию ячейку B6 нужно оставить пустой.','По заданию в ячейку B6 нужно записать 1550.'],
    tabs:['Паспорт','Опыт 1','Опыт 2','Опыт 3','Подумай'],
    pass:'1. Паспорт функции',passH:'Нажми на G2, G3, G4, прочитай имя функции в строке формул и запиши его.',cell:'Ячейка',pname:'Имя в Excel',pph:'прочитай в строке формул',passNeed:'Запиши три имени верно — откроются опыты.',
    ex:['Нурлан не пришёл на измерение, в ячейку записали 0','Ячейку Нурлана оставили пустой','Опечатка: вместо 155 набрали 1550'],
-   expH:'<b>До</b> каждого изменения запиши, каким будет результат. Каждый опыт начинается с исходной таблицы.',guess:'прогноз',run:'Изменить и проверить',runNeed:'Сначала запиши все три прогноза.',
+   expH:'<b>До</b> каждого изменения запиши, каким будет результат. Каждый опыт начинается с исходной таблицы.',guess:'прогноз',run:'Изменить и проверить',runNeed:'Сначала запиши все три прогноза, затем измени таблицу.',
    hit:'✓ прогноз точный',was:'твой прогноз: ',fact:'результат Excel: ',next:'Далее →',back:'← Назад',
    why:'Почему в опытах 1 и 2 результаты разные? В чём разница между пустой ячейкой и 0?',after:'Сначала выполни три опыта, затем пиши.',send:'Закрепить ответ',sendNeed:'Напиши своими словами (хотя бы одно предложение).',
    key:'Проверь себя',keyT:'<b>0</b> — число, поэтому МИН и СРЗНАЧ его учитывают: (152 + 148 + 160 + 150 + 0) ÷ 5 = 122. <b>Пустую ячейку</b> МАКС, МИН, СРЗНАЧ пропускают: 610 ÷ 4 = 152,5. <b>1550</b> — опечатка, но функция не знает, что это ошибка: МАКС = 1550, среднее стало 432. Вывод: результат функции зависит от качества данных.',
@@ -431,29 +439,32 @@ var H4=[['Арман',152,13],['Дана',148,14],['Ерлан',160,12],['Әсе
 var EX4=[0,'',1550],FN4=['МАКС','МИН','СРЗНАЧ'],ALT4=[['МАКС','MAX'],['МИН','MIN'],['СРЗНАЧ','AVERAGE']];
 function s4(){if(!S.s4)S.s4={tab:0,cell:'G2',pass:['','',''],g:[['','',''],['','',''],['','','']],done:[0,0,0],why:'',sent:0};return S.s4;}
 function heights(ex){return H4.map(function(r,i){return i===4&&ex!=null?EX4[ex]:r[1];});}
-function stats(h){var a=h.filter(function(v){return v!=='';});var sm=a.reduce(function(x,y){return x+y;},0);return [Math.max.apply(null,a),Math.min.apply(null,a),sm/a.length];}
+function stats(h){var a=h.filter(function(v){return typeof v==='number';});var sm=a.reduce(function(x,y){return x+y;},0);return a.length?[Math.max.apply(null,a),Math.min.apply(null,a),sm/a.length]:[0,0,null];}
+function cur4(){var o=s4();if(!o.h)o.h=H4.map(function(r){return r[1];});return o.h;}
+function ready4(e){return s4().g[e].every(function(v){return num(v)!==null;});}
+function edit4(){var o=s4(),tb=o.tab;return !(tb>=1&&tb<=3&&!o.done[tb-1]&&!ready4(tb-1));}
 function fmt(n){return String(Math.round(n*100)/100).replace('.',',');}
 function num(v){v=String(v).trim().replace(',','.');return v===''||isNaN(+v)?null:+v;}
 function passOk(i){var v=s4().pass[i].trim().toUpperCase().replace(/[=()]/g,'');return ALT4[i].indexOf(v)>=0;}
 function passAll(){return passOk(0)&&passOk(1)&&passOk(2);}
 function expAll(){var d=s4().done;return d[0]&&d[1]&&d[2];}
-function cellTxt(c,ex,k){var h=heights(ex),st=stats(h),col=c[0],r=+c.slice(1),i=r-2;
+function cellTxt(c,ex,k){var h=cur4(),st=stats(h),col=c[0],r=+c.slice(1),i=r-2;
   if(r===1)return {A:k.hd[0],B:k.hd[1],C:k.hd[2],D:k.hd[3],F:k.hd[5]}[col]||'';
   if(col==='A'&&H4[i])return H4[i][0];if(col==='B'&&H4[i])return h[i]===''?'':String(h[i]);if(col==='C'&&H4[i])return String(H4[i][2]);
   if(col==='D'&&H4[i])return '=ЕСЛИ(И(B'+r+'>=150;C'+r+'>=13);"'+k.yes+'";"—")';
   if(col==='F'&&i<3)return k.F[i];if(col==='G'&&i<3)return '='+FN4[i]+'(B2:B6)';return '';}
 function sheet4(ex){
-  var k=L().s4,o=s4(),h=heights(ex),st=stats(h),cols=['A','B','C','D','E','F','G'];
+  var k=L().s4,o=s4(),h=cur4(),ed=edit4(),st=stats(h),cols=['A','B','C','D','E','F','G'];
   var rows='<tr><th></th>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
   for(var r=1;r<=6;r++){var i=r-2;rows+='<tr><th>'+r+'</th>';
     cols.forEach(function(c){var id=c+r,v='',cl='';
       if(r===1){v=cellTxt(id,ex,k);cl='hh';}
-      else if(c==='A')v=H4[i][0];else if(c==='B'){v=h[i]===''?'':h[i];cl='n'+(ex!=null&&i===4?' chg':'');}
-      else if(c==='C'){v=H4[i][2];cl='n';}else if(c==='D'){v=(h[i]!==''&&h[i]>=150&&H4[i][2]>=13)?k.yes:'—';cl='v';}
-      else if(c==='F'&&i<3)v=k.F[i];else if(c==='G'&&i<3){v=fmt(st[i]);cl='n v';}
+      else if(c==='A')v=H4[i][0];else if(c==='B'){cl='n ed'+(h[i]!==H4[i][1]?' chg':'');rows+='<td data-cell="'+id+'" class="'+cl+(o.cell===id?' cur':'')+'"><input data-h4="'+i+'" value="'+esc(h[i])+'"'+(ed?'':' disabled')+' inputmode="decimal" autocomplete="off"></td>';return;}
+      else if(c==='C'){v=H4[i][2];cl='n';}else if(c==='D'){v=(typeof h[i]==='number'&&h[i]>=150&&H4[i][2]>=13)?k.yes:'—';cl='v';}
+      else if(c==='F'&&i<3)v=k.F[i];else if(c==='G'&&i<3){v=st[i]===null?'#ДЕЛ/0!':fmt(st[i]);cl='n v';}
       rows+='<td data-cell="'+id+'" class="'+cl+(o.cell===id?' cur':'')+'"'+(r===1?' style="font-weight:700"':'')+'>'+v+'</td>';});
     rows+='</tr>';}
-  return '<div class="sheet"><div class="bar"><span class="nb">'+o.cell+'</span><span class="fb"><i>fx</i>'+esc(cellTxt(o.cell,ex,k))+'</span></div><table class="xl">'+rows+'</table><p class="hint" style="margin:8px 0 0">'+k.sh+'</p></div>';
+  return '<div class="sheet"><div class="bar"><span class="nb">'+o.cell+'</span><span class="fb"><i>fx</i>'+esc(cellTxt(o.cell,ex,k))+'</span></div><table class="xl">'+rows+'</table><p class="hint" style="margin:8px 0 0" id="sh4">'+(ed?k.sh:'🔒 '+k.lockH)+'</p></div>';
 }
 function stage4(){
   var t=L(),k=t.s4,o=s4(),tb=o.tab,ex=(tb>=1&&tb<=3&&o.done[tb-1])?tb-1:null;
@@ -470,7 +481,7 @@ function stage4(){
       [0,1,2].map(function(i){var gv=num(g[i]),hit=d&&gv!==null&&Math.abs(gv-act[i])<0.01;
         return '<div><label>'+k.F[i]+'<input data-gs="'+e+':'+i+'" value="'+esc(g[i])+'" placeholder="'+k.guess+'" inputmode="decimal"'+(d?' disabled':'')+'></label>'+
         (d?'<div class="cmp">'+k.fact+'<b style="color:#B4501A">'+fmt(act[i])+'</b><br>'+(hit?'<span class="ok">'+k.hit+'</span>':'<span class="no-">'+k.was+esc(g[i])+'</span>')+'</div>':'')+'</div>';}).join('')+'</div>'+
-      '<div class="row">'+(d?'':'<button class="go" data-act="run4" id="run4"'+(ready?'':' disabled')+'>'+k.run+'</button><span class="hint" id="r4h">'+(ready?'':k.runNeed)+'</span>')+'</div>'+
+      (d?'':'<div class="goal" style="margin-top:12px" id="do4">'+(ready?'👉 '+k.doIt[e]:k.runNeed)+'</div><p class="msg" id="m4"></p>')+
       '<div class="row" style="justify-content:space-between"><button data-t4="'+(tb-1)+'">'+k.back+'</button>'+(d?'<button class="go" data-t4="'+(tb+1)+'"'+(tb===3&&!expAll()?' disabled':'')+'>'+k.next+'</button>':'')+'</div>';
   }else{
     var ok=o.why.trim().length>=15;
@@ -485,7 +496,7 @@ function stage4(){
 function summary4(k){var o=s4(),n=0;for(var e=0;e<3;e++){var a=stats(heights(e));for(var i=0;i<3;i++){var v=num(o.g[e][i]);if(v!==null&&Math.abs(v-a[i])<0.01)n++;}}
   return '<p class="score" style="font-size:20px">'+k.sum+': '+k.sumP+' <b style="font-size:26px">'+[0,1,2].filter(passOk).length+'</b>/3 · '+k.sumG+' <b style="font-size:26px">'+n+'</b>/9</p>';}
 /* 5-кезең: шағын электрондық кесте. Деректер оқу мақсатында құрастырылған (60 м, секунд). */
-var RUN=[['Айбек','9,8','9,6','9,9'],['Мадина','10,4','10,1','10,3'],['Тимур','9,5','9,9','9,4'],['Аружан','10,0','10,2','9,9'],['Данияр','9,7','','9,6'],['Жансая','10,6','10,3','10,5'],['Ерасыл','9,3','10,4','9,5'],['Камила','9,9','0','10,1']];
+var RUN=[['Айбек','9,8','9,6','9,9'],['Мадина','10,4','10,1','10,3'],['Тимур','9,5','9,9','9,4'],['Аружан','10,0','10,2','9,9'],['Данияр','9,7','','9,6'],['Жансая','10,6','10,3','10,5'],['Ерасыл','9,3','10,2','9,6'],['Камила','9,9','0','10,1']];
 var COLS='ABCDEFG',CYR={'А':'A','В':'B','С':'C','Е':'E'},FNM={'МАКС':'max','MAX':'max','МИН':'min','MIN':'min','СРЗНАЧ':'avg','AVERAGE':'avg'};
 var TG=[];(function(){for(var r=2;r<=9;r++)['E','F','G'].forEach(function(c){TG.push(c+r);});for(var r2=10;r2<=12;r2++)['B','C','D'].forEach(function(c){TG.push(c+r2);});})();
 function s5(){if(!S.s5)S.s5={open:0,v:{},sel:'E2',tab:0,shown:0,unl:0,a:{fn:null,f:['','',''],chk:0},b:{why:'',f:['',''],chk:0},c:{pick:[],by:null,why:'',sent:0}};return S.s5;}
@@ -645,7 +656,8 @@ document.addEventListener('click',function(e){
   var pk=e.target.closest('[data-pick]');if(pk&&!s5().c.sent){var cc=s5().c,ix=+pk.dataset.pick,at=cc.pick.indexOf(ix);if(at>=0)cc.pick.splice(at,1);else{cc.pick.push(ix);if(cc.pick.length>2)cc.pick.shift();}save();panel5r();return;}
   var by=e.target.closest('[data-by]');if(by&&!s5().c.sent){s5().c.by=+by.dataset.by;save();panel5r();return;}
   var lv5=e.target.closest('[data-lv5]');if(lv5){S.r5=+lv5.dataset.lv5;if(!S.t5End)S.t5End=Date.now();save();panel5r();return;}
-  var t4=e.target.closest('[data-t4]');if(t4&&!t4.disabled){s4().tab=+t4.dataset.t4;save();rerender();return;}
+  var t4=e.target.closest('[data-t4]');if(t4&&!t4.disabled){var o4=s4(),j4=+t4.dataset.t4;o4.tab=j4;if(j4>=1&&j4<=3&&!o4.done[j4-1])o4.h=H4.map(function(r){return r[1];});save();rerender();return;}
+  if(e.target.dataset&&e.target.dataset.h4!==undefined)return;
   var c4=e.target.closest('[data-cell]');if(c4){s4().cell=c4.dataset.cell;save();rerender();return;}
   var lv4=e.target.closest('[data-lv4]');if(lv4){S.r4=+lv4.dataset.lv4;if(!S.t4End)S.t4End=Date.now();save();rerender();return;}
   var f3=e.target.closest('[data-f3]');if(f3){S.f3=+f3.dataset.f3;S.seen3=S.seen3||[];if(S.seen3.indexOf(S.f3)<0)S.seen3.push(S.f3);save();rerender();return;}
@@ -658,7 +670,8 @@ document.addEventListener('input',function(e){
   if(t.dataset.num!==undefined){S.res[+t.dataset.num]=t.value;save();var ok=filled(),btn=document.querySelector('[data-act="check"]');if(btn)btn.disabled=!ok;var m=$('msg');if(m)m.innerHTML=ok?'':'<span class="hint">'+L().t.need+'</span>';}
   if(t.dataset.pp!==undefined){var i4=+t.dataset.pp;s4().pass[i4]=t.value;save();$('pk'+i4).textContent=passOk(i4)?'✓':'';var pa=passAll();$('p4next').disabled=!pa;$('p4h').textContent=pa?'':L().s4.passNeed;
     if(pa){[].forEach.call(document.querySelectorAll('[data-t4]'),function(b){var j=+b.dataset.t4;if(j>0&&j<4){b.disabled=false;b.classList.remove('lk');b.textContent=L().s4.tabs[j];}});}}
-  if(t.dataset.gs){var q=t.dataset.gs.split(':');s4().g[+q[0]][+q[1]]=t.value;save();var rd=s4().g[+q[0]].every(function(v){return num(v)!==null;});$('run4').disabled=!rd;$('r4h').textContent=rd?'':L().s4.runNeed;}
+  if(t.dataset.gs){var q=t.dataset.gs.split(':');s4().g[+q[0]][+q[1]]=t.value;save();var rd=ready4(+q[0]);$('do4').innerHTML=rd?'👉 '+L().s4.doIt[+q[0]]:L().s4.runNeed;
+    [].forEach.call(document.querySelectorAll('[data-h4]'),function(x){x.disabled=!rd;});$('sh4').textContent=rd?L().s4.sh:'🔒 '+L().s4.lockH;}
   if(t.dataset.why){s4().why=t.value;save();var ok4=t.value.trim().length>=15;$('send4').disabled=!ok4;$('s4h').textContent=ok4?'':L().s4.sendNeed;}
   if(t.dataset.c5){var fx5=$('fx5');if(fx5)fx5.innerHTML='<i>fx</i>'+esc(t.value);}
   if(t.dataset.af!==undefined&&!s5().a.done){s5().a.f[+t.dataset.af]=t.value;save();}
@@ -667,6 +680,15 @@ document.addEventListener('input',function(e){
   if(t.dataset.cw&&!s5().c.sent){var cc2=s5().c;cc2.why=t.value;save();var okc2=cc2.pick.length===2&&cc2.by!==null&&cc2.why.trim().length>=15;$('sendC').disabled=!okc2;$('cH').textContent=okc2?L().s5.lockNote:L().s5.cNeed;}
   if(t.dataset.ta){S.refl[t.dataset.ta]=t.value;save();var nb=$('nextBtn');if(nb)nb.disabled=!reflOk();var m2=$('msg');if(m2)m2.innerHTML=reflOk()?'':'<span class="hint">'+L().r.need+'</span>';}
 });
+/* 4-кезең кестесі: B бағанын оқушы өзі өзгертеді */
+document.addEventListener('change',function(e){var t=e.target;if(!(t.dataset&&t.dataset.h4!==undefined))return;var o=s4(),i=+t.dataset.h4,raw=t.value.trim(),x=raw.replace(',','.');
+  var v=raw===''?'':(!isNaN(+x)?+x:raw);cur4()[i]=v;o.cell='B'+(i+2);var tb=o.tab,e4=tb-1,msg='';
+  if(tb>=1&&tb<=3&&!o.done[e4]&&ready4(e4)){if(i===4&&v===EX4[e4]){o.done[e4]=1;}else msg=L().s4.wrongV[e4];}
+  save();rerender();if(msg){var m=$('m4');if(m)m.textContent=msg;}});
+document.addEventListener('keydown',function(e){var t=e.target;if(t.dataset&&t.dataset.h4!==undefined&&e.key==='Enter'){e.preventDefault();t.blur();}});
+document.addEventListener('focusin',function(e){var t=e.target;if(t.dataset&&t.dataset.h4!==undefined){var o=s4(),id='B'+(+t.dataset.h4+2);o.cell=id;[].forEach.call(document.querySelectorAll('.sheet td.cur'),function(x){x.classList.remove('cur');});
+  var nb=document.querySelector('.sheet .nb');if(nb)nb.textContent=id;var fb=document.querySelector('.sheet .fb');if(fb)fb.innerHTML='<i>fx</i>'+esc(t.value);}});
+document.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.h4!==undefined){var fb=document.querySelector('.sheet .fb');if(fb)fb.innerHTML='<i>fx</i>'+esc(t.value);}});
 /* 5-кезең кестесі: фокус — формула, Enter — сақтап, төмен өту */
 document.addEventListener('focusin',function(e){var t=e.target;if(t.dataset&&t.dataset.c5){var o=s5();o.sel=t.dataset.c5;t.value=raw5(o.sel);var fx=$('fx5');if(fx)fx.innerHTML='<i>fx</i>'+esc(t.value);var nb=$('nb5');if(nb)nb.textContent=o.sel;try{t.select();}catch(x){}jf5=t;}});
 var jf5=null;document.addEventListener('mouseup',function(e){if(jf5&&e.target===jf5)e.preventDefault();jf5=null;});
