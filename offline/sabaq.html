@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Статистикалық функциялар</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:19px/1.5 Arial,sans-serif;color:#2F3437;background:#FFFFFF}
+header{position:sticky;top:0;z-index:5;background:#FFFFFF;border-bottom:1px solid #DADDE0}
+.hd{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stages{display:flex;flex-wrap:wrap;gap:6px}
+.stages span{font:700 15px Arial;padding:6px 12px;border-radius:10px;border:2px solid #DADDE0;color:#5B6166}
+.stages span.on{border-color:#B4501A;color:#B4501A;background:#FDF1E7}
+.stages span.lock{opacity:.45}
+.right{display:flex;gap:8px;align-items:center}
+.timer{font:700 26px Arial;min-width:92px;text-align:right}
+.timer.end{color:#B4501A}
+.timer small{display:block;font:400 12px Arial;color:#5B6166;text-align:right}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
+h1{font-size:30px;margin:4px 0 10px;line-height:1.2}
+h2{font-size:22px;margin:22px 0 8px}
+.kick{color:#B4501A;font-weight:700;font-size:16px;margin:0}
+button{font:700 18px Arial,sans-serif;min-height:50px;padding:0 22px;border-radius:12px;border:2px solid #DADDE0;background:#FFFFFF;color:#2F3437;cursor:pointer}
+button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
+button.on{border-color:#B4501A;background:#FDF1E7;color:#B4501A}
+button:disabled{opacity:.45;cursor:default}
+.lang button{min-height:38px;font-size:15px;padding:0 12px}
+.card{border:1px solid #DADDE0;border-radius:14px;padding:18px 20px;margin-top:14px}
+.goal{background:#FDF1E7;border:1px solid #EBC3A3;border-radius:14px;padding:14px 18px}
+ol.steps li{margin:6px 0}
+.lay{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:22px;align-items:start}
+@media(max-width:980px){.lay{grid-template-columns:minmax(0,1fr)}}
+.sticky{position:sticky;top:84px}
+table{border-collapse:collapse;width:100%}
+.xl td,.xl th{border:1px solid #C9CDD1;padding:7px 10px;font-size:19px}
+.xl th{background:#F4F5F6;font-size:15px;color:#5B6166;font-weight:700}
+.xl td.n{text-align:right}
+.xl tr.h td{font-weight:700;background:#FAFAFA}
+.bank{display:flex;flex-wrap:wrap;gap:10px;min-height:62px;padding:10px;border:2px dashed #EBC3A3;border-radius:14px;background:#FFFCFA}
+.chip{font:700 19px Arial;padding:10px 16px;border-radius:10px;border:2px solid #B4501A;background:#FFFFFF;color:#B4501A;cursor:grab;user-select:none}
+.chip.sel{background:#B4501A;color:#FFFFFF}
+.q td{border-bottom:1px solid #DADDE0;padding:10px 8px;vertical-align:middle}
+.q th{font-size:15px;color:#5B6166;text-align:left;padding:6px 8px;border-bottom:2px solid #DADDE0}
+.q td.no{font-weight:700;width:34px}
+.slot{display:inline-flex;align-items:center;justify-content:center;min-width:150px;min-height:50px;border:2px dashed #C9CDD1;border-radius:10px;padding:4px 8px;background:#FAFAFA;vertical-align:middle}
+.slot.over{border-color:#B4501A;background:#FDF1E7}
+.slot .chip{cursor:pointer}
+.pre{font:700 17px Arial;color:#5B6166;margin-right:6px;white-space:nowrap}
+input.num{font:700 20px Arial;width:110px;min-height:50px;padding:6px 10px;border:2px solid #DADDE0;border-radius:10px;text-align:center}
+.yn{display:flex;gap:6px}
+.yn button{min-width:78px;padding:0 12px}
+.ok{color:#2F7D4F;font-weight:700}
+.no-{color:#B4501A;font-weight:700}
+.mark{font-size:22px;margin-left:6px}
+.key td,.key th{border:1px solid #DADDE0;padding:8px 10px;vertical-align:top;font-size:17px}
+.key th{background:#F6E3D3;text-align:left}
+code{font:16px "Courier New",monospace;background:#F4F5F6;padding:1px 4px;border-radius:4px;white-space:nowrap}
+.score{font-size:24px;font-weight:700}
+.score b{color:#B4501A;font-size:34px}
+textarea{font:19px Arial,sans-serif;width:100%;min-height:96px;padding:10px 12px;border:2px solid #DADDE0;border-radius:12px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.hint{color:#5B6166;font-size:16px}
+.msg{color:#B4501A;font-weight:700;min-height:26px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+footer{max-width:1180px;margin:0 auto;padding:0 20px 30px;color:#9AA0A6;font-size:13px}
+footer button{min-height:30px;font-size:13px;padding:0 10px;color:#9AA0A6;border-color:#E6E8EA}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="hd">
+  <div class="stages" id="stages"></div>
+  <div class="right"><div class="lang"><button data-lang="kk">ҚАЗ</button> <button data-lang="ru">РУС</button></div><div class="timer" id="timer"></div></div>
+</div></header>
+<main id="app"></main>
+<footer><span id="note"></span> <button id="wipe"></button></footer>
+<script>
+(function(){
+/* Деректер оқу мақсатында құрастырылған. Бет интернетсіз жұмыс істейді: күй осы компьютерде (localStorage) сақталады. */
+var ROWS=[['Арман',13,8],['Дана',14,5],['Ерлан',12,9],['Әсем',13,6],['Нұрлан',12,7]];
+var BANK=['И','НЕ','ЕСЛИ','ИЛИ'];
+/* 1-кезеңнің кілті: функция және нәтиже (yn: 1 = Иә, 0 = Жоқ); pre — ЕСЛИ-дің ішіндегі функция. */
+var KEY=[{fn:'ЕСЛИ',yn:1,f:'=ЕСЛИ(C2>=6;…)'},{fn:'И',yn:1,pre:1,f:'=ЕСЛИ(И(B2>=13;C2>=8);…)'},{fn:'И',yn:0,pre:1,f:'=ЕСЛИ(И(B4>=13;C4>=8);…)'},
+ {fn:'ИЛИ',yn:1,pre:1,f:'=ЕСЛИ(ИЛИ(B4>=13;C4>=8);…)'},{fn:'ИЛИ',yn:0,pre:1,f:'=ЕСЛИ(ИЛИ(B6>=13;C6>=8);…)'},{fn:'НЕ',yn:0,pre:1,f:'=ЕСЛИ(НЕ(B6=12);…)'}];
+var STAGE_SEC=120;
+var T={
+ kk:{st:['1. Өткенді қайталау','2-кезең','3-кезең'],sec:'Кезеңге 2 минут',end:'Уақыт бітті',
+  wipe:'Келесі оқушы үшін тазалау',wipeQ:'Барлық жауап өшеді. Жалғастырасыз ба?',note:'Деректер оқу мақсатында құрастырылған.',
+  head:['','A: Оқушы','B: Жасы','C: Ұпай'],yes:'Иә',no:'Жоқ',
+  i:{kick:'1-кезең · Нұсқаулық',title:'Өткенді қайталау: сәйкестендір',goal:'<b>Мақсат:</b> ЕСЛИ, И, ИЛИ, НЕ функцияларын еске түсіру.',
+   steps:['Кестені мұқият қара.','Әр сұраққа <b>функциялар банкінен</b> бір картаны сүйреп апар. Сүйреу қиын болса, картаны бас, сосын бос орынды бас. Бір функция <b>бірнеше рет</b> қолданылуы мүмкін.','2–6-сұрақтарда ЕСЛИ-дің ішіне қай функция керек екенін тап.','Нәтижені таңда: <b>«Иә»</b> немесе <b>«Жоқ»</b>.','<b>«Тексеру»</b> батырмасын бас, кілтпен өз жұмысыңды салыстыр.','<b>Рефлексияға</b> жауап бер. Жауап бермесең, келесі кезеңге өте алмайсың.'],
+   time:'Уақыты: 2 минут (тапсырмаға 1,5 минут, тексеру мен рефлексияға 0,5 минут).',start:'Бастау'},
+  t:{kick:'1-кезең · Тапсырма',title:'Сәйкестендір: функция мен нәтижені тап',bank:'Функциялар банкі',table:'Кесте',
+   cols:['№','Сұрақ','Функция','Нәтиже'],
+   q:['Сынақтан өту үшін 6 және одан көп ұпай керек. Арман өтті ме?',
+    'Секцияға жасы 13-тен кем емес <b>және</b> ұпайы 8-ден кем емес оқушы қабылданады. Арман қабылдана ма?',
+    'Сол секция (жасы 13-тен кем емес <b>және</b> ұпайы 8-ден кем емес). Ерлан қабылдана ма?',
+    'Жасы 13-тен кем емес <b>немесе</b> ұпайы 8-ден кем емес оқушы жүлде алады. Ерлан жүлде ала ма?',
+    'Сол жүлде (жасы 13-тен кем емес <b>немесе</b> ұпайы 8-ден кем емес). Нұрлан жүлде ала ма?',
+    'Жарысқа 12 жастағылар<b>дан басқа</b> барлығы қатысады. Нұрлан қатыса ма?'],
+   check:'Тексеру',need:'Әр сұраққа функцияны қойып, нәтижені таңда.'},
+  k:{kick:'1-кезең · Тексеру',title:'Кілтпен салыстыр',score:'Нәтижең',of:'дұрыс',cols:['№','Сенің жауабың','Дұрыс жауап','Неге?'],
+   why:['Бір шарт — ЕСЛИ жеткілікті. Арманда 8 ұпай, 8 ≥ 6.','И: екі шарт та орындалады: 13 ≥ 13 және 8 ≥ 8 («кем емес» — тең болса да жарайды).','И: екі шарт та орындалуы керек. Ерланның ұпайы 9, бірақ жасы 12.',
+    'ИЛИ: бір шарттың орындалғаны жеткілікті. Ерланның ұпайы 9 ≥ 8.','ИЛИ: Нұрланда бірде-бір шарт орындалмайды: 12 жас, 7 ұпай.','«...-дан басқа» — НЕ. Нұрлан 12 жаста, сондықтан қатыспайды.'],
+   next:'Рефлексияға өту'},
+  r:{kick:'1-кезең · Рефлексия',title:'Рефлексия',
+   q1:'1-кезеңді қалай түсіндің?',lv:['🟢 Толық түсіндім','🟡 Жартылай','🔴 Көмек керек'],
+   q2:'3 және 4-сұрақта Ерлан туралы неге екі түрлі жауап шықты? Өз сөзіңмен түсіндір.',
+   q3:'Банктегі функциялармен кестедегі <b>ең көп ұпайды</b> табуға бола ма? Неге? Бұл үшін қандай функция керек болар еді?',
+   need:'Үш сұраққа да жауап бер: бағдаршамды таңда, екі сұраққа толық жауап жаз.',save:'Жауапты сақтау',
+   saved:'Рефлексия сақталды. Келесі кезеңге өтуге болады.',next:'Келесі кезеңге өту →'},
+  soon:{title:'Келесі кезең',text:'Бұл кезең әлі дайындалуда. Мұғалімнің нұсқауын күт.',back:'← 1-кезеңнің қорытындысы'},
+  sum:{title:'1-кезең аяқталды',score:'Тапсырма',light:'Бағдаршам'}},
+ ru:{st:['1. Повторение','Этап 2','Этап 3'],sec:'На этап 2 минуты',end:'Время вышло',
+  wipe:'Очистить для следующего ученика',wipeQ:'Все ответы будут удалены. Продолжить?',note:'Данные составлены в учебных целях.',
+  head:['','A: Ученик','B: Возраст','C: Балл'],yes:'Да',no:'Нет',
+  i:{kick:'Этап 1 · Инструкция',title:'Повторение: сопоставь',goal:'<b>Цель:</b> вспомнить функции ЕСЛИ, И, ИЛИ, НЕ.',
+   steps:['Внимательно посмотри на таблицу.','К каждому вопросу перетащи одну карточку из <b>банка функций</b>. Если перетаскивать неудобно, нажми на карточку, затем на пустое место. Одна функция может использоваться <b>несколько раз</b>.','В вопросах 2–6 определи, какая функция нужна внутри ЕСЛИ.','Выбери результат: <b>«Да»</b> или <b>«Нет»</b>.','Нажми <b>«Проверить»</b> и сравни свою работу с ключом.','Ответь на <b>рефлексию</b>. Без ответа нельзя перейти к следующему этапу.'],
+   time:'Время: 2 минуты (1,5 минуты на задание, 0,5 минуты на проверку и рефлексию).',start:'Начать'},
+  t:{kick:'Этап 1 · Задание',title:'Сопоставь: найди функцию и результат',bank:'Банк функций',table:'Таблица',
+   cols:['№','Вопрос','Функция','Результат'],
+   q:['Для зачёта нужно 6 и более баллов. Сдал ли Арман зачёт?',
+    'В секцию принимают учеников не младше 13 лет <b>и</b> с баллом не менее 8. Примут ли Армана?',
+    'Та же секция (не младше 13 лет <b>и</b> балл не менее 8). Примут ли Ерлана?',
+    'Приз получает ученик не младше 13 лет <b>или</b> с баллом не менее 8. Получит ли Ерлан приз?',
+    'Тот же приз (не младше 13 лет <b>или</b> балл не менее 8). Получит ли Нурлан приз?',
+    'В соревновании участвуют все, <b>кроме</b> 12-летних. Участвует ли Нурлан?'],
+   check:'Проверить',need:'Поставь функцию к каждому вопросу и выбери результат.'},
+  k:{kick:'Этап 1 · Проверка',title:'Сравни с ключом',score:'Твой результат',of:'верно',cols:['№','Твой ответ','Верный ответ','Почему?'],
+   why:['Одно условие — достаточно ЕСЛИ. У Армана 8 баллов, 8 ≥ 6.','И: выполняются оба условия: 13 ≥ 13 и 8 ≥ 8 («не менее» — подходит и равенство).','И: должны выполняться оба условия. У Ерлана 9 баллов, но ему 12 лет.',
+    'ИЛИ: достаточно одного условия. У Ерлана 9 ≥ 8.','ИЛИ: у Нурлана не выполняется ни одно условие: 12 лет, 7 баллов.','«Кроме» — это НЕ. Нурлану 12 лет, поэтому он не участвует.'],
+   next:'Перейти к рефлексии'},
+  r:{kick:'Этап 1 · Рефлексия',title:'Рефлексия',
+   q1:'Как ты понял этап 1?',lv:['🟢 Понял полностью','🟡 Частично','🔴 Нужна помощь'],
+   q2:'Почему в вопросах 3 и 4 про Ерлана получились разные ответы? Объясни своими словами.',
+   q3:'Можно ли функциями из банка найти <b>наибольший балл</b> в таблице? Почему? Какая функция понадобилась бы для этого?',
+   need:'Ответь на все три вопроса: выбери светофор и полностью ответь на два вопроса.',save:'Сохранить ответ',
+   saved:'Рефлексия сохранена. Можно перейти к следующему этапу.',next:'Перейти к следующему этапу →'},
+  soon:{title:'Следующий этап',text:'Этот этап ещё готовится. Жди указания учителя.',back:'← Итог этапа 1'},
+  sum:{title:'Этап 1 завершён',score:'Задание',light:'Светофор'}}
+};
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+function fresh(){return {lang:'kk',stage:1,step:'intro',slots:[null,null,null,null,null,null],res:[null,null,null,null,null,null],checked:false,refl:{lv:null,a:'',b:''},reflDone:false,t0:null};}
+var S=fresh();try{var x=JSON.parse(localStorage.getItem('fsOff1b')||'null');if(x&&x.slots)S=x;}catch(e){}
+function save(){try{localStorage.setItem('fsOff1b',JSON.stringify(S));}catch(e){}}
+var sel=null;/* басылып тұрған карта (click-to-place) */
+
+function L(){return T[S.lang];}
+function filled(){return S.slots.every(function(v){return v;})&&S.res.every(function(v){return v!==null;});}
+function resOk(i){return S.res[i]===KEY[i].yn;}
+function fnOk(i){return S.slots[i]===KEY[i].fn;}
+function score(){var n=0;for(var i=0;i<6;i++){if(fnOk(i))n++;if(resOk(i))n++;}return n;}
+function resTxt(i,v){var t=L();return v===1?t.yes:v===0?t.no:'—';}
+
+function paintHead(){
+  var t=L(),h='';
+  t.st.forEach(function(n,i){var k=i+1,lock=k>1&&!S.reflDone;h+='<span class="'+(S.stage===k?'on':'')+(lock?' lock':'')+'">'+(lock?'🔒 ':'')+n+'</span>';});
+  $('stages').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.className=b.dataset.lang===S.lang?'on':'';});
+  $('wipe').textContent=t.wipe;$('note').textContent=t.note;document.documentElement.lang=S.lang;
+  tick();
+}
+function tick(){
+  var t=L(),el=$('timer');
+  if(S.stage!==1||!S.t0){el.innerHTML=S.stage===1?'2:00<small>'+t.sec+'</small>':'';el.className='timer';return;}
+  var left=STAGE_SEC-Math.floor((Date.now()-S.t0)/1000);
+  if(left>-2)sound(Math.max(left,0));
+  if(left<=0){el.innerHTML='0:00<small>'+t.end+'</small>';el.className='timer end';return;}
+  el.innerHTML=Math.floor(left/60)+':'+('0'+left%60).slice(-2)+'<small>'+t.sec+'</small>';el.className=left<=5?'timer end':'timer';
+}
+setInterval(tick,250);
+/* Соңғы 5 секундта қысқа дыбыс, 0-де ұзын дыбыс (WebAudio, интернетсіз жұмыс істейді). */
+var AC=null,lastBeep=null;
+function audio(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
+function beep(freq,dur){if(!AC)return;try{var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.35,AC.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+dur);
+  o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+dur+0.05);}catch(e){}}
+function sound(left){if(left===lastBeep)return;if(left>=1&&left<=5){lastBeep=left;beep(880,0.18);}else if(left===0){lastBeep=0;beep(523,0.9);}}
+
+function xl(){
+  var t=L();
+  return '<table class="xl"><tr><th></th><th>A</th><th>B</th><th>C</th></tr><tr class="h"><th>1</th><td>'+t.head[1].slice(3)+'</td><td>'+t.head[2].slice(3)+'</td><td>'+t.head[3].slice(3)+'</td></tr>'+
+    ROWS.map(function(r,i){return '<tr><th>'+(i+2)+'</th><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="n">'+r[2]+'</td></tr>';}).join('')+'</table>';
+}
+function intro(){
+  var t=L().i;
+  return '<p class="kick">'+t.kick+'</p><h1>'+t.title+'</h1><div class="goal">'+t.goal+'</div><div class="card"><ol class="steps">'+t.steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol><p class="hint">'+t.time+'</p></div>'+
+    '<div class="row"><button class="go" data-act="start">'+t.start+' →</button></div>';
+}
+function task(){
+  var t=L(),k=t.t,ro=S.checked;
+  var bank=BANK.map(function(f){return '<span class="chip'+(sel===f?' sel':'')+'" draggable="true" data-chip="'+f+'">'+f+'</span>';}).join('');
+  var rows=k.q.map(function(q,i){
+    var slot=S.slots[i]?'<span class="chip" data-back="'+i+'" draggable="'+(!ro)+'" data-chip="'+S.slots[i]+'">'+S.slots[i]+'</span>':'';
+    var fcell=(KEY[i].pre?'<span class="pre">ЕСЛИ +</span>':'')+'<span class="slot" data-slot="'+i+'">'+slot+'</span>';
+    var rcell='<div class="yn"><button data-yn="'+i+':1" class="'+(S.res[i]===1?'on':'')+'"'+(ro?' disabled':'')+'>'+t.yes+'</button><button data-yn="'+i+':0" class="'+(S.res[i]===0?'on':'')+'"'+(ro?' disabled':'')+'>'+t.no+'</button></div>';
+    return '<tr><td class="no">'+(i+1)+'</td><td>'+q+'</td><td style="white-space:nowrap">'+fcell+'</td><td>'+rcell+'</td></tr>';}).join('');
+  return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay"><div class="sticky"><h2 style="margin-top:0">'+k.table+'</h2>'+xl()+
+    '<h2>'+k.bank+'</h2><div class="bank" data-bank="1">'+bank+'</div></div><div><table class="q"><tr>'+k.cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>'+rows+'</table>'+
+    '<div class="row"><button class="go" data-act="check"'+(filled()?'':' disabled')+'>'+k.check+'</button><span class="msg" id="msg">'+(filled()?'':'<span class="hint">'+k.need+'</span>')+'</span></div></div></div>';
+}
+function keyView(){
+  var t=L(),k=t.k,sc=score();
+  var rows=KEY.map(function(r,i){
+    var mine=(KEY[i].pre?'ЕСЛИ + ':'')+esc(S.slots[i])+' <span class="mark '+(fnOk(i)?'ok':'no-')+'">'+(fnOk(i)?'✓':'✗')+'</span> · '+resTxt(i,S.res[i])+' <span class="mark '+(resOk(i)?'ok':'no-')+'">'+(resOk(i)?'✓':'✗')+'</span>';
+    var right=(r.pre?'ЕСЛИ + ':'')+'<b>'+r.fn+'</b> · <b>'+(r.yn?t.yes:t.no)+'</b><br><code>'+r.f+'</code>';
+    return '<tr><td>'+(i+1)+'</td><td>'+mine+'</td><td>'+right+'</td><td>'+k.why[i]+'</td></tr>';}).join('');
+  return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><p class="score">'+k.score+': <b>'+sc+'</b> / 12 '+k.of+'</p>'+
+    '<table class="key"><tr>'+k.cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>'+rows+'</table>'+
+    '<div class="row"><button class="go" data-act="refl">'+k.next+' →</button></div>';
+}
+function reflOk(){return S.refl.lv!==null&&S.refl.a.trim().length>=15&&S.refl.b.trim().length>=5;}
+function refl(){
+  var r=L().r,d=S.refl;
+  return '<p class="kick">'+r.kick+'</p><h1>'+r.title+'</h1>'+
+    '<div class="card"><p style="margin-top:0;font-weight:700">1. '+r.q1+'</p><div class="opts">'+r.lv.map(function(l,i){return '<button data-lv="'+i+'" class="'+(d.lv===i?'on':'')+'">'+l+'</button>';}).join('')+'</div></div>'+
+    '<div class="card"><label><b>2. '+r.q2+'</b><textarea data-ta="a" maxlength="400">'+esc(d.a)+'</textarea></label></div>'+
+    '<div class="card"><label><b>3. </b>'+r.q3+'<textarea data-ta="b" maxlength="400">'+esc(d.b)+'</textarea></label></div>'+
+    '<div class="row"><button class="go" data-act="next" id="nextBtn"'+(reflOk()?'':' disabled')+'>'+r.next+'</button><span class="msg" id="msg">'+(reflOk()?'':'<span class="hint">'+r.need+'</span>')+'</span></div>';
+}
+function soon(){
+  var t=L(),s=t.soon,sm=t.sum;
+  return '<h1>'+s.title+'</h1><div class="card"><p>'+s.text+'</p></div><div class="card"><h2 style="margin-top:0">'+sm.title+'</h2><p>'+sm.score+': <b>'+score()+' / 12</b> · '+sm.light+': <b>'+(S.refl.lv!==null?t.r.lv[S.refl.lv]:'—')+'</b></p></div>'+
+    '<div class="row"><button data-act="back1">'+s.back+'</button></div>';
+}
+function render(){
+  paintHead();
+  var v=S.stage>1?soon():S.step==='intro'?intro():S.step==='task'?task():S.step==='key'?keyView():refl();
+  $('app').innerHTML=v;
+}
+function rerender(){var y=window.scrollY;render();window.scrollTo(0,y);}
+function place(f,i,from){if(S.checked)return;if(from!==undefined&&from!==null)S.slots[+from]=null;S.slots[i]=f;sel=null;save();rerender();}
+function unplace(i){if(S.checked)return;S.slots[i]=null;save();rerender();}
+
+document.addEventListener('click',function(e){
+  audio();
+  var b=e.target.closest('[data-lang]');if(b){S.lang=b.dataset.lang;save();rerender();return;}
+  var a=e.target.closest('[data-act]');
+  if(a){var act=a.dataset.act;
+    if(act==='start'){S.step='task';if(!S.t0)S.t0=Date.now();}
+    if(act==='check'&&filled()){S.checked=true;S.step='key';}
+    if(act==='refl')S.step='refl';
+    if(act==='next'&&reflOk()){S.reflDone=true;S.stage=2;}
+    if(act==='back1'){S.stage=1;S.step='key';}
+    save();render();window.scrollTo(0,0);return;}
+  var bk=e.target.closest('[data-back]');if(bk&&!S.checked){unplace(+bk.dataset.back);return;}
+  var c=e.target.closest('.bank [data-chip]');if(c&&!S.checked){sel=sel===c.dataset.chip?null:c.dataset.chip;rerender();return;}
+  var sl=e.target.closest('[data-slot]');if(sl&&sel){place(sel,+sl.dataset.slot);return;}
+  var yn=e.target.closest('[data-yn]');if(yn&&!S.checked){var p=yn.dataset.yn.split(':');S.res[+p[0]]=+p[1];save();rerender();return;}
+  var lv=e.target.closest('[data-lv]');if(lv){S.refl.lv=+lv.dataset.lv;save();rerender();return;}
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset.num!==undefined){S.res[+t.dataset.num]=t.value;save();var ok=filled(),btn=document.querySelector('[data-act="check"]');if(btn)btn.disabled=!ok;var m=$('msg');if(m)m.innerHTML=ok?'':'<span class="hint">'+L().t.need+'</span>';}
+  if(t.dataset.ta){S.refl[t.dataset.ta]=t.value;save();var nb=$('nextBtn');if(nb)nb.disabled=!reflOk();var m2=$('msg');if(m2)m2.innerHTML=reflOk()?'':'<span class="hint">'+L().r.need+'</span>';}
+});
+/* Сүйреп апару */
+var drag=null;
+document.addEventListener('dragstart',function(e){var c=e.target.closest&&e.target.closest('[data-chip]');if(!c||S.checked)return;drag={f:c.dataset.chip,from:c.dataset.back};try{e.dataTransfer.setData('text/plain',drag.f);}catch(x){}});
+document.addEventListener('dragover',function(e){var s=e.target.closest&&e.target.closest('[data-slot],[data-bank]');if(s&&drag){e.preventDefault();if(s.dataset.slot!==undefined)s.classList.add('over');}});
+document.addEventListener('dragleave',function(e){var s=e.target.closest&&e.target.closest('[data-slot]');if(s)s.classList.remove('over');});
+document.addEventListener('drop',function(e){var s=e.target.closest&&e.target.closest('[data-slot],[data-bank]');if(!s||!drag)return;e.preventDefault();
+  if(s.dataset.slot!==undefined)place(drag.f,+s.dataset.slot,drag.from);else if(drag.from!==undefined)unplace(+drag.from);drag=null;});
+document.addEventListener('dragend',function(){drag=null;});
+$('wipe').onclick=function(){if(confirm(L().wipeQ)){var lang=S.lang;S=fresh();S.lang=lang;sel=null;save();render();window.scrollTo(0,0);}};
+render();
+})();
+</script>
+</body>
+</html>
