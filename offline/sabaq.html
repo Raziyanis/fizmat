@@ -153,6 +153,7 @@ footer button{min-height:30px;font-size:13px;padding:0 10px;color:#9AA0A6;border
 .fns button{flex:1;min-width:130px;min-height:64px;font-size:22px}
 .parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .parts div{border:1px solid #EBC3A3;border-radius:10px;padding:6px 10px;background:#FFFCFA;font-size:16px}
+.xl td.top{background:#B4501A;color:#FFFFFF;font-weight:700}
 .parts code{font-size:18px;color:#B4501A;background:none}
 </style>
 </head>
@@ -179,7 +180,7 @@ var KEY=[{fn:'ЕСЛИ',yn:1,f:'=ЕСЛИ(C2>=6;…)'},{fn:'И',yn:0,pre:1,f:'=�
 var N=KEY.length;
 var STAGE_SEC=120;
 var T={
- kk:{st:['1. Өткенді қайталау','2. Жаңа тақырып','3. Түсіндіру','4. Жеке жұмыс','5. Жұптық жұмыс','6. Бағалау','7. Рефлексия'],sec:'Кезеңге 2 минут',sec2:'Кезеңге 1 минут',stop2:'Жауап ашылды, уақыт тоқтады',end:'Уақыт бітті',stop:'Жауап берілді, уақыт тоқтады',
+ kk:{st:['1. Өткенді қайталау','2. Жаңа тақырып','3. Түсіндіру','4. Жеке жұмыс','5. Жұптық жұмыс','6. Бағалау','7. Рефлексия'],sec:'Кезеңге 2 минут',sec2:'Кезеңге 2 минут',stop2:'Жауап ашылды, уақыт тоқтады',end:'Уақыт бітті',stop:'Жауап берілді, уақыт тоқтады',
   login:{title:'Сабаққа кіру',cls:'Сыныбыңды таңда',name:'Аты-жөніңді таңда',pick:'– таңда –',go:'Бастау',note:'Нәтижең осы компьютерде сақталады. Интернет болса, мұғалімнің таблицасына өздігінен жіберіледі; интернет жоқ болса, қосылған кезде жіберіледі.'},
   mine:{btn:'📋 Нәтижем',t:'Менің нәтижем',close:'Жабу',sent:'☁ Нәтиже мұғалімге жіберілді.',wait:'⏳ Нәтиже осы компьютерде сақталды. Интернет қосылғанда өзі жіберіледі – бетті жаппа.',local:'Нәтиже осы компьютерде сақталды.',now:'Қазір',done:'Сабақ аяқталды',pr:'болжам',fm:'формула',q:'ортақ сұрақтар',sum:'барлығы',ex:'қосымша',no:'әлі орындалған жоқ'},
   sync:{ok:'☁ жіберілді',send:'⏳ жіберілуде…',wait:'⏳ интернет күтілуде, нәтиже сақталды'},
@@ -267,15 +268,23 @@ cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және не
   s3:{kick:'3-кезең · Жаңа тақырыпты түсіндіру',title:'Үш функция – бір құрылым',pick:'Функцияны басып көр:',sec:'Кезеңге 2 минут',stop:'Рефлексия берілді, уақыт тоқтады',
    d:['ең үлкен мәнді табады','ең кіші мәнді табады','орташа мәнді табады: қосынды ÷ саны'],avg:'(8 + 5 + 9 + 6 + 7) ÷ 5 = 35 ÷ 5 = 7',
    parts:['формула басталады','функцияның аты: не істейді','жақша ішінде – аргумент','диапазон: C2-ден C6-ға дейін, 5 ұяшық'],
+   colT:'Қай бағанды есептейміз?',colL:['C – Ұпай','B – Жасы'],rng:'диапазон: {a}-ден {b}-ға дейін, 5 ұяшық',
+   defT:'Анықтама',def:['Берілген сандардың ішінен ең үлкен мәнді қайтарады.','Берілген сандардың ішінен ең кіші мәнді қайтарады.','Берілген сандардың арифметикалық ортасын қайтарады: барлық сандардың қосындысы олардың санына бөлінеді.'],
+   synT:'Жазылуы',syn:'сан1; [сан2]; …',synN:'Жақша ішінде – диапазон немесе сандар. [ ] ішіндегісі міндетті емес. Ағылшын тіліндегі Excel-де:',
+   howT:'Қалай есептейді',hmax:'Сандарды салыстырамыз: {L}. Ең үлкені – <b>{V}</b> ({W}).',hmin:'Сандарды салыстырамыз: {L}. Ең кішісі – <b>{V}</b> ({W}).',havg:'Барлығын қосып, санына бөлеміз: {E}',
+   exT:'Мысалдар',exW:['ең көп ұпай','ең үлкен жас','ең аз ұпай','ең кіші жас','орташа ұпай','орташа жас'],
+   life:['Өмірде: дүкендегі ең қымбат тауардың бағасы, айдағы ең көп жауын-шашын мөлшері.','Өмірде: ең арзан билеттің бағасы, ойында жіберілген ең аз қате саны.','Өмірде: бір айда күніне жасалған орташа қадам саны, команданың бір ойындағы орташа голы.'],
+   noteT:'Есте сақта',note:['Формула = белгісінен басталады.','Қос нүкте (:) – «дейін»: C2:C6 – C2, C3, C4, C5, C6 ұяшықтары.','Бірнеше диапазонды ; арқылы бөліп жазады: =МАКС(B2:B6;C2:C6).'],
+   sumT:'Қорытынды: үш функцияны салыстыр',sumH:['Функция','Не табады','Формула','Нәтиже'],sumD:['ең үлкен мән','ең кіші мән','орташа мән'],
    need:'Үш функцияның әрқайсысын басып көр.',rq:'Рефлексия: жаңа тақырып саған түсінікті ме?',rl:['🟢 Жаңа тақырып түсінікті болды','🟡 Маған көмек керек','🔴 Мен мүлдем түсінген жоқпын'],rneed:'Рефлексияны таңда, сосын келесі кезеңге өт.',next:'Келесі кезеңге өту →'},
   s2:{kick:'2-кезең · Жаңа тақырыпты анықтау',title:'Бұл сандар қайдан шықты?',nums:'Қорытынды',
    q:['Бұл сандар кестенің қай бағанынан алынған?','Әр сан нені білдіреді?','1-кезеңдегі функциялармен (ЕСЛИ, И, ИЛИ, НЕ) бұл сандарды таба аламыз ба?','Онда бүгін не үйренеміз? Сабақтың тақырыбы қандай болуы мүмкін?'],
    qT:'Сұрақтар',reveal:'Жауапты ашу',lbl:['ең көп ұпай','ең аз ұпай','орташа ұпай'],avg:'(8 + 5 + 9 + 6 + 7) ÷ 5 = 35 ÷ 5 = 7',
    topic:'Сабақ тақырыбы',topicT:'Статистикалық функциялар',goal:'Оқу мақсаты',res:'Күтілетін нәтижелер: сабақ соңында мен',resL:['ең үлкен, ең кіші және орташа мәнді табатын функцияларды (МАКС, МИН, СРЗНАЧ) тауып, дұрыс жазамын;','диапазонды саналы таңдаймын: бос ұяшық пен 0-дің нәтижеге әсерін түсіндіремін;','нәтижеге сүйеніп, қорытынды жасаймын.'],goalT:'<b>8.2.2.3</b> электрондық кестелерде статистикалық функцияларды (СРЗНАЧ(), МАКС(), МИН()) қолдану',
-   next:'Келесі кезеңге өту →',need:'Талқылаудан кейін «Жауапты ашу» батырмасын бас.',gq:'Сенің болжамың: бүгінгі сабақтың тақырыбы қандай болуы мүмкін?',gph:'Тақырыпты өз сөзіңмен жаз…',gneed:'Алдымен тақырып болжамыңды жаз, сосын «Жауапты ашу» батырмасын бас.',gyou:'Сенің болжамың',
+   next:'Келесі кезеңге өту →',need:'Талқылаудан кейін «Жауапты ашу» батырмасын бас.',gq:'Сенің болжамың: бүгінгі сабақтың тақырыбы қандай болуы мүмкін?',gph:'Тақырыпты өз сөзіңмен жаз…',gneed:'Алдымен тақырып болжамыңды жаз, сосын «Жауапты ашу» батырмасын бас.',gyou:'Сенің болжамың',bgT:'Оқушылардың болжамы: бүгінгі сабақтың тақырыбы қандай?',bgNone:'Әлі ешкім жазған жоқ. Жауаптар осында өзі шығады.',bgNoCls:'Оқушылардың жауабын көру үшін төмендегі «📊 Оқушылар» батырмасынан сыныпты таңдаңыз.',bgCnt:'Жазды',bgOff:'Интернет жоқ: соңғы алынған жауаптар көрсетіліп тұр.',
    rq:'Рефлексия: сабақтың тақырыбы мен мақсаты саған түсінікті ме?',rl:['🟢 Иә, толық түсінікті','🟡 Жартылай түсінікті','🔴 Түсініксіз, сұрағым бар'],rneed:'Рефлексияны таңда, сосын келесі кезеңге өт.'},
   sum:{title:'1-кезең аяқталды',score:'Тапсырма',light:'Рефлексия'}},
- ru:{st:['1. Повторение','2. Новая тема','3. Объяснение','4. Индивидуально','5. В парах','6. Оценивание','7. Рефлексия'],sec:'На этап 2 минуты',sec2:'На этап 1 минута',stop2:'Ответ открыт, время остановлено',end:'Время вышло',stop:'Ответ дан, время остановлено',
+ ru:{st:['1. Повторение','2. Новая тема','3. Объяснение','4. Индивидуально','5. В парах','6. Оценивание','7. Рефлексия'],sec:'На этап 2 минуты',sec2:'На этап 2 минуты',stop2:'Ответ открыт, время остановлено',end:'Время вышло',stop:'Ответ дан, время остановлено',
   login:{title:'Вход на урок',cls:'Выбери класс',name:'Выбери фамилию и имя',pick:'– выбери –',go:'Начать',note:'Результат сохраняется на этом компьютере. Если есть интернет, он сам отправляется в таблицу учителя; если нет – отправится, когда интернет появится.'},
   mine:{btn:'📋 Мой результат',t:'Мой результат',close:'Закрыть',sent:'☁ Результат отправлен учителю.',wait:'⏳ Результат сохранён на этом компьютере. Отправится сам, когда появится интернет – не закрывай страницу.',local:'Результат сохранён на этом компьютере.',now:'Сейчас',done:'Урок завершён',pr:'прогноз',fm:'формулы',q:'общие вопросы',sum:'итого',ex:'доп.',no:'ещё не выполнено'},
   sync:{ok:'☁ отправлено',send:'⏳ отправка…',wait:'⏳ ждём интернет, результат сохранён'},
@@ -363,12 +372,20 @@ cSend:'Закрепить решение',cNeed:'Выберите двоих и�
   s3:{kick:'Этап 3 · Объяснение новой темы',title:'Три функции – одна структура',pick:'Нажми на функцию:',sec:'На этап 2 минуты',stop:'Рефлексия дана, время остановлено',
    d:['находит наибольшее значение','находит наименьшее значение','находит среднее значение: сумма ÷ количество'],avg:'(8 + 5 + 9 + 6 + 7) ÷ 5 = 35 ÷ 5 = 7',
    parts:['начало формулы','имя функции: что она делает','в скобках – аргумент','диапазон: от C2 до C6, 5 ячеек'],
+   colT:'Какой столбец считаем?',colL:['C – Баллы','B – Возраст'],rng:'диапазон: от {a} до {b}, 5 ячеек',
+   defT:'Определение',def:['Возвращает наибольшее значение из заданных чисел.','Возвращает наименьшее значение из заданных чисел.','Возвращает среднее арифметическое заданных чисел: сумма всех чисел делится на их количество.'],
+   synT:'Запись',syn:'число1; [число2]; …',synN:'В скобках – диапазон или числа. То, что в [ ], необязательно. В англоязычном Excel:',
+   howT:'Как считает',hmax:'Сравниваем числа: {L}. Наибольшее – <b>{V}</b> ({W}).',hmin:'Сравниваем числа: {L}. Наименьшее – <b>{V}</b> ({W}).',havg:'Складываем все и делим на количество: {E}',
+   exT:'Примеры',exW:['наибольший балл','наибольший возраст','наименьший балл','наименьший возраст','средний балл','средний возраст'],
+   life:['В жизни: цена самого дорогого товара в магазине, наибольшее количество осадков за месяц.','В жизни: цена самого дешёвого билета, наименьшее число ошибок в игре.','В жизни: среднее число шагов в день за месяц, среднее число голов команды за игру.'],
+   noteT:'Запомни',note:['Формула начинается со знака =.','Двоеточие (:) – «до»: C2:C6 – ячейки C2, C3, C4, C5, C6.','Несколько диапазонов разделяют знаком ;: =МАКС(B2:B6;C2:C6).'],
+   sumT:'Итог: сравни три функции',sumH:['Функция','Что находит','Формула','Результат'],sumD:['наибольшее значение','наименьшее значение','среднее значение'],
    need:'Нажми на каждую из трёх функций.',rq:'Рефлексия: понятна ли тебе новая тема?',rl:['🟢 Новая тема понятна','🟡 Мне нужна помощь','🔴 Я совсем не понял(а)'],rneed:'Выбери рефлексию, затем переходи к следующему этапу.',next:'Перейти к следующему этапу →'},
   s2:{kick:'Этап 2 · Определение новой темы',title:'Откуда взялись эти числа?',nums:'Итог',
    q:['Из какого столбца таблицы взяты эти числа?','Что означает каждое число?','Можно ли найти эти числа функциями этапа 1 (ЕСЛИ, И, ИЛИ, НЕ)?','Что мы сегодня изучим? Какой может быть тема урока?'],
    qT:'Вопросы',reveal:'Открыть ответ',lbl:['наибольший балл','наименьший балл','средний балл'],avg:'(8 + 5 + 9 + 6 + 7) ÷ 5 = 35 ÷ 5 = 7',
    topic:'Тема урока',topicT:'Статистические функции',goal:'Цель обучения',res:'Ожидаемые результаты: к концу урока я',resL:['нахожу и правильно записываю функции, которые находят наибольшее, наименьшее и среднее значение (МАКС, МИН, СРЗНАЧ);','осознанно выбираю диапазон: объясняю, как пустая ячейка и 0 влияют на результат;','делаю вывод на основе результата.'],goalT:'<b>8.2.2.3</b> использовать статистические функции (СРЗНАЧ(), МАКС(), МИН()) в электронных таблицах',
-   next:'Перейти к следующему этапу →',need:'После обсуждения нажми «Открыть ответ».',gq:'Твоя догадка: какой может быть тема сегодняшнего урока?',gph:'Напиши тему своими словами…',gneed:'Сначала напиши свою догадку о теме, затем нажми «Открыть ответ».',gyou:'Твоя догадка',
+   next:'Перейти к следующему этапу →',need:'После обсуждения нажми «Открыть ответ».',gq:'Твоя догадка: какой может быть тема сегодняшнего урока?',gph:'Напиши тему своими словами…',gneed:'Сначала напиши свою догадку о теме, затем нажми «Открыть ответ».',gyou:'Твоя догадка',bgT:'Догадки учеников: какой может быть тема урока?',bgNone:'Пока никто не написал. Ответы появятся здесь сами.',bgNoCls:'Чтобы увидеть ответы учеников, выберите класс кнопкой «📊 Оқушылар» внизу.',bgCnt:'Написали',bgOff:'Нет интернета: показаны последние полученные ответы.',
    rq:'Рефлексия: понятны ли тебе тема и цель урока?',rl:['🟢 Да, полностью понятно','🟡 Понятно частично','🔴 Непонятно, есть вопрос'],rneed:'Выбери рефлексию, затем переходи к следующему этапу.'},
   sum:{title:'Этап 1 завершён',score:'Задание',light:'Рефлексия'}}
 };
@@ -430,7 +447,7 @@ function paintHead(){
 }
 function tick(){
   var t=L(),el=$('timer');
-  var c=S.stage===1?{t0:S.t0,end:S.tEnd,sec:STAGE_SEC,lab:t.sec,stop:t.stop}:S.stage===2?{t0:S.t2,end:S.t2End,sec:60,lab:t.sec2,stop:t.stop2}:S.stage===3?{t0:S.t3,end:S.t3End,sec:120,lab:t.s3.sec,stop:t.s3.stop}:S.stage===4?{t0:S.t4,end:S.t4End,sec:480,lab:t.s4.sec,stop:t.s4.stop}:S.stage===5?{t0:S.t5,end:S.t5End,sec:600,lab:t.s5.sec,stop:t.s5.stop}:S.stage===6?{t0:S.t6,end:S.t6End,sec:360,lab:t.s6.sec,stop:S.to6?t.end:t.s6.stop}:null;
+  var c=S.stage===1?{t0:S.t0,end:S.tEnd,sec:STAGE_SEC,lab:t.sec,stop:t.stop}:S.stage===2?{t0:S.t2,end:S.t2End,sec:120,lab:t.sec2,stop:t.stop2}:S.stage===3?{t0:S.t3,end:S.t3End,sec:120,lab:t.s3.sec,stop:t.s3.stop}:S.stage===4?{t0:S.t4,end:S.t4End,sec:480,lab:t.s4.sec,stop:t.s4.stop}:S.stage===5?{t0:S.t5,end:S.t5End,sec:600,lab:t.s5.sec,stop:t.s5.stop}:S.stage===6?{t0:S.t6,end:S.t6End,sec:360,lab:t.s6.sec,stop:S.to6?t.end:t.s6.stop}:null;
   if(!c){el.innerHTML='';el.className='timer';return;}
   if(!c.t0){el.innerHTML=Math.floor(c.sec/60)+':'+('0'+c.sec%60).slice(-2)+'<small>'+c.lab+'</small>';el.className='timer';return;}
   var left=c.sec-Math.floor(((c.end||Date.now())-c.t0)/1000);
@@ -502,11 +519,18 @@ function refl(){
     '<div class="card"><label><b>3. </b>'+r.q3+'<textarea data-ta="b" maxlength="400">'+esc(d.b)+'</textarea></label></div>'+
     '<div class="row"><button class="go" data-act="next" id="nextBtn"'+(reflOk()?'':' disabled')+'>'+r.next+'</button><span class="msg" id="msg">'+(reflOk()?'':'<span class="hint">'+r.need+'</span>')+'</span></div>';
 }
+/* Тақта: оқушылардың болжамы мұғалім файлынан келеді (аттарсыз) */
+var BG=null;
+function boardGuess(k){var b=BG;
+  var body=!b?'<p class="hint" style="margin:0">'+k.bgNoCls+'</p>':
+    (b.items.length?'<ol style="font-size:24px;line-height:1.5;margin:4px 0 6px">'+b.items.map(function(x){return '<li><b>«'+esc(x.t)+'»</b>'+(x.n>1?' <span style="color:#B4501A;font-weight:700">× '+x.n+'</span>':'')+'</li>';}).join('')+'</ol>':'<p class="hint" style="margin:0">'+k.bgNone+'</p>')+
+    '<p class="hint" style="margin:6px 0 0">'+k.bgCnt+': <b>'+b.wrote+' / '+b.total+'</b> · '+esc(b.cls)+(b.off?' · <b style="color:#B4501A">'+k.bgOff+'</b>':'')+'</p>';
+  return '<div class="card refl" id="bg2" style="margin-top:16px"><p style="margin-top:0;font-weight:700;font-size:21px">✍ '+k.bgT+'</p>'+body+'</div>';}
 function stage2(){
   var t=L(),k=t.s2,r=S.rev2,V=[9,5,7],F=['МАКС','МИН','СРЗНАЧ'];
   var cards='<div class="nums">'+V.map(function(v,i){return '<div class="numc'+(r?' open':'')+'"><b>'+v+'</b>'+(r?'<span>'+k.lbl[i]+'</span><em>'+F[i]+'</em>':'')+'</div>';}).join('')+'</div>'+(r?'<p class="hint" style="margin-top:6px">'+k.lbl[2]+': '+k.avg+'</p>':'');
   var g2=S.g2||'',okG=BOARD||g2.trim().length>=3;
-  var guess=r?(g2.trim()?'<div class="card" style="margin-top:16px"><b>'+k.gyou+':</b> <span style="font-size:20px">«'+esc(g2)+'»</span></div>':''):
+  var guess=BOARD?boardGuess(k):r?(g2.trim()?'<div class="card" style="margin-top:16px"><b>'+k.gyou+':</b> <span style="font-size:20px">«'+esc(g2)+'»</span></div>':''):
     '<div class="card refl" style="margin-top:16px"><p style="margin-top:0;font-weight:700;font-size:20px">✍ '+k.gq+'</p><textarea data-g2="1" maxlength="120" style="min-height:70px" placeholder="'+k.gph+'">'+esc(g2)+'</textarea></div>';
   var ans=r?'<div class="goal" style="margin-top:16px"><p style="margin:0 0 6px"><b>'+k.topic+':</b> <span style="font-size:24px;font-weight:700;color:#B4501A">'+k.topicT+'</span></p><p style="margin:0 0 8px"><b>'+k.goal+':</b> '+k.goalT+'</p><p style="margin:0"><b>'+k.res+':</b></p><ul style="margin:4px 0 0;padding-left:22px">'+k.resL.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>':'';
   return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay"><div>'+xl()+'<h2>'+k.nums+'</h2>'+cards+'</div><div><h2 style="margin-top:0">'+k.qT+'</h2><ol class="qs">'+k.q.map(function(q){return '<li>'+q+'</li>';}).join('')+'</ol>'+guess+ans+
@@ -516,13 +540,29 @@ function stage2(){
 var F3=[{fn:'МАКС',v:9},{fn:'МИН',v:5},{fn:'СРЗНАЧ',v:7}];
 function seen3(){return (S.seen3||[]).length===3;}
 function stage3(){
-  var t=L(),k=t.s3,c=S.f3,f=c==null?null:F3[c],sn=S.seen3||[];
-  var tb='<div class="fx"><i>fx</i><span>'+(f?'='+f.fn+'(C2:C6)':'')+'</span></div><table class="xl"><tr><th></th><th>A</th><th>B</th><th>C</th></tr><tr class="h"><th>1</th><td>'+t.head[1].slice(3)+'</td><td>'+t.head[2].slice(3)+'</td><td>'+t.head[3].slice(3)+'</td></tr>'+
-    ROWS.map(function(r,i){return '<tr><th>'+(i+2)+'</th><td>'+r[0]+'</td><td class="n">'+r[1]+'</td><td class="n'+(f?' hl':'')+'">'+r[2]+'</td></tr>';}).join('')+
-    '<tr><th>7</th><td>'+(f?f.fn:'')+'</td><td></td><td class="n res">'+(f?f.v:'')+'</td></tr></table>';
-  var info=f?'<div class="card" style="margin-top:12px"><p style="margin:0;font-size:21px"><b style="color:#B4501A">'+f.fn+'</b> – '+k.d[c]+'. <b>'+f.v+'</b></p>'+(c===2?'<p class="hint" style="margin:4px 0 0">'+k.avg+'</p>':'')+
-    '<div class="parts">'+['=',f.fn,'( )','C2:C6'].map(function(x,j){return '<div><code>'+x+'</code> '+k.parts[j]+'</div>';}).join('')+'</div></div>':'';
+  var t=L(),k=t.s3,c=S.f3,f=c==null?null:F3[c],sn=S.seen3||[],ci=S.c3col?1:0,col=ci?'B':'C',vi=ci?1:2,rg=col+'2:'+col+'6';
+  var vals=ROWS.map(function(r){return r[vi];}),res=function(j){return j===0?Math.max.apply(null,vals):j===1?Math.min.apply(null,vals):vals.reduce(function(a,b){return a+b;},0)/vals.length;};
+  var nf=function(x){return String(Math.round(x*100)/100).replace('.',',');},rv=f?res(c):null;
+  var tb='<div class="fx"><i>fx</i><span>'+(f?'='+f.fn+'('+rg+')':'')+'</span></div><table class="xl"><tr><th></th><th>A</th><th>B</th><th>C</th></tr><tr class="h"><th>1</th><td>'+t.head[1].slice(3)+'</td><td>'+t.head[2].slice(3)+'</td><td>'+t.head[3].slice(3)+'</td></tr>'+
+    ROWS.map(function(r,i){var hit=f&&c<2&&r[vi]===rv;return '<tr><th>'+(i+2)+'</th><td>'+r[0]+'</td><td class="n'+(f&&ci?' hl':'')+(hit&&ci?' top':'')+'">'+r[1]+'</td><td class="n'+(f&&!ci?' hl':'')+(hit&&!ci?' top':'')+'">'+r[2]+'</td></tr>';}).join('')+
+    '<tr><th>7</th><td>'+(f?f.fn:'')+'</td><td class="n'+(ci?' res':'')+'">'+(f&&ci?nf(rv):'')+'</td><td class="n'+(ci?'':' res')+'">'+(f&&!ci?nf(rv):'')+'</td></tr></table>'+
+    '<p style="font-weight:700;margin:14px 0 6px">'+k.colT+'</p><div class="pk">'+k.colL.map(function(x,j){return '<button data-c3="'+j+'" class="'+(ci===j?'on':'')+'">'+x+'</button>';}).join('')+'</div>';
+  var info='';
+  if(f){
+    var who=ROWS.filter(function(r){return r[vi]===rv;}).map(function(r){return r[0];}).join(', ');
+    var how=c===2?k.havg.replace('{E}','('+vals.join(' + ')+') ÷ '+vals.length+' = '+vals.reduce(function(a,b){return a+b;},0)+' ÷ '+vals.length+' = <b>'+nf(rv)+'</b>'):(c===0?k.hmax:k.hmin).replace('{L}',vals.join(', ')).replace('{V}',nf(rv)).replace('{W}',who);
+    var EN=['MAX','MIN','AVERAGE'],sec=function(h,b){return '<p style="margin:12px 0 4px;font-weight:700;color:#B4501A">'+h+'</p>'+b;};
+    var exs=[0,1].map(function(j){var cc=j?'C':'B',vv=ROWS.map(function(r){return r[j?2:1];}),x=c===0?Math.max.apply(null,vv):c===1?Math.min.apply(null,vv):vv.reduce(function(a,b){return a+b;},0)/vv.length;return '<li><code>='+f.fn+'('+cc+'2:'+cc+'6)</code> → <b>'+nf(x)+'</b>: '+k.exW[c*2+(j?0:1)]+'</li>';}).reverse();
+    info='<div class="card" style="margin-top:12px"><p style="margin:0;font-size:24px"><b style="color:#B4501A">'+f.fn+'</b> = <b>'+nf(rv)+'</b></p>'+
+      sec(k.defT,'<p style="margin:0;font-size:20px">'+k.def[c]+'</p>')+
+      sec(k.synT,'<p style="margin:0"><code style="font-size:19px">='+f.fn+'('+k.syn+')</code></p><p class="hint" style="margin:4px 0 0">'+k.synN+' <code>'+EN[c]+'</code></p>'+
+        '<div class="parts">'+['=',f.fn,'( )',rg].map(function(x,j){return '<div><code>'+x+'</code> '+(j===3?k.rng.replace('{a}',col+'2').replace('{b}',col+'6'):k.parts[j])+'</div>';}).join('')+'</div>')+
+      sec(k.howT,'<p style="margin:0;font-size:19px">'+how+'</p>')+
+      sec(k.exT,'<ul style="margin:0;padding-left:22px">'+exs.join('')+'<li>'+k.life[c]+'</li></ul>')+
+      sec(k.noteT,'<ul style="margin:0;padding-left:22px">'+k.note.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul>')+'</div>';
+  }
   var ok=seen3();
+  if(ok)info+='<div class="card"><h2 style="margin-top:0">'+k.sumT+'</h2><table class="q"><tr>'+k.sumH.map(function(h){return '<th>'+h+'</th>';}).join('')+'</tr>'+F3.map(function(x,j){return '<tr><td><b>'+x.fn+'</b></td><td>'+k.sumD[j]+'</td><td><code>='+x.fn+'('+rg+')</code></td><td><b>'+nf(res(j))+'</b></td></tr>';}).join('')+'</table></div>';
   return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay"><div>'+tb+'</div><div><h2 style="margin-top:0">'+k.pick+'</h2><div class="fns">'+F3.map(function(x,j){return '<button data-f3="'+j+'" class="'+(c===j?'on':'')+'">'+(sn.indexOf(j)>=0&&c!==j?'✓ ':'')+x.fn+'</button>';}).join('')+'</div>'+info+
     (ok?'<div class="card refl"><p style="margin-top:0;font-weight:700;font-size:21px">'+k.rq+'</p><div class="opts col">'+k.rl.map(function(l,j){return '<button data-lv3="'+j+'" class="'+(S.refl3===j?'on':'')+'">'+l+'</button>';}).join('')+'</div></div>':'')+
     '<div class="row">'+(ok?'<button class="go" data-act="next3"'+(S.refl3==null?' disabled':'')+'>'+k.next+'</button>'+(S.refl3==null?'<span class="hint">'+k.rneed+'</span>':''):'<span class="hint">'+k.need+'</span>')+'</div></div></div>';
@@ -783,7 +823,7 @@ function showMine(on){var o=$('ov');if(o)o.remove();if(on)document.body.insertAd
 function boardFresh(k){var lg=S.lang;S=fresh();S.lang=lg;S.stage=k;}
 function goStage(k){if(BOARD&&k!==S.stage)boardFresh(k);S.stage=k;if(S.stage===1)S.step=S.t0?'task':'intro';if(S.stage===2&&!S.t2)S.t2=Date.now();save();render();window.scrollTo(0,0);}
 var boardLinked=false;/* тақта сыртқы беттен бірінші хабар алғаннан кейін ғана өз кезеңін хабарлайды */
-if(BOARD)window.addEventListener('message',function(e){var d=e.data||{};if(e.source!==window.parent)return;var first=!boardLinked;boardLinked=true;if(d.reset){boardFresh(S.stage);save();render();}if(d.board>=1&&d.board<=7)goStage(+d.board);else if(first)render();if(d.zoom)document.body.style.zoom=d.zoom;});
+if(BOARD)window.addEventListener('message',function(e){var d=e.data||{};if(e.source!==window.parent)return;var first=!boardLinked;boardLinked=true;if(d.reset){boardFresh(S.stage);save();render();}if(d.board>=1&&d.board<=7)goStage(+d.board);else if(first)render();if(d.zoom)document.body.style.zoom=d.zoom;if(d.guesses!==undefined){var was=JSON.stringify(BG);BG=d.guesses;if(S.stage===2&&was!==JSON.stringify(BG)){var el=$('bg2');if(el)el.outerHTML=boardGuess(L().s2);}}});
 document.addEventListener('click',function(e){
   audio();
   var b=e.target.closest('[data-lang]');if(b){S.lang=b.dataset.lang;save();rerender();return;}
@@ -839,6 +879,7 @@ document.addEventListener('click',function(e){
   if(e.target.dataset&&e.target.dataset.h4!==undefined)return;
   var c4=e.target.closest('[data-cell]');if(c4){s4().cell=c4.dataset.cell;save();rerender();return;}
   var lv4=e.target.closest('[data-lv4]');if(lv4){S.r4=+lv4.dataset.lv4;if(!S.t4End)S.t4End=Date.now();save();rerender();return;}
+  var c3=e.target.closest('[data-c3]');if(c3){S.c3col=+c3.dataset.c3;save();rerender();return;}
   var f3=e.target.closest('[data-f3]');if(f3){S.f3=+f3.dataset.f3;S.seen3=S.seen3||[];if(S.seen3.indexOf(S.f3)<0)S.seen3.push(S.f3);save();rerender();return;}
   var lv3=e.target.closest('[data-lv3]');if(lv3){S.refl3=+lv3.dataset.lv3;if(!S.t3End)S.t3End=Date.now();save();rerender();return;}
   var lv2=e.target.closest('[data-lv2]');if(lv2){S.refl2=+lv2.dataset.lv2;save();rerender();return;}
