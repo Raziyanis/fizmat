@@ -111,6 +111,8 @@ footer button{min-height:30px;font-size:13px;padding:0 10px;color:#9AA0A6;border
 .ttl{display:flex;align-items:baseline;gap:8px;justify-content:flex-end;margin:-4px 0 4px}
 .ss .nb{font:700 16px "Courier New",monospace;border:1px solid #C9CDD1;border-radius:8px;background:#FFFFFF;padding:8px 10px;min-width:58px;text-align:center}
 .pk button.on:disabled{opacity:1}
+[data-bch]:disabled{opacity:.7}
+[data-bch].on:disabled{opacity:1}
 .pk button{min-height:40px;font-size:16px;padding:0 12px}
 .sheet{border:1px solid #C9CDD1;border-radius:12px;padding:10px;background:#FAFAFA}
 .sheet .bar{display:flex;gap:8px;margin-bottom:8px}
@@ -208,7 +210,8 @@ var T={
    lim:{a:'Уақыт: 1 минут. «Бастау» басылғанда таймер қосылады. Уақыт біткенде жауап өздігінен бекітіледі.',b:'Уақыт: 1 минут. «Бастау» басылғанда таймер қосылады. Уақыт біткенде жауап өздігінен бекітіледі.',c:'Уақыт: 2 минут. «Бастау» басылғанда таймер қосылады. Уақыт біткенде жауап өздігінен бекітіледі.'},
    tRun:'тапсырма уақыты',tEnd:'уақыт бітті',tDone:'жауап бекітілді',
    bT:'B. Деректегі қақпан',bIntro:'Камиланың 2-жүгірісінде секундомер істемей қалды, ұяшыққа <b>0</b> жазылды (C9). Данияр 2-жүгіріске қатыспады, оның ұяшығы <b>бос</b> (C6).',
-   bWhy:'Камиланың уақыттарына МИН функциясы неге 0 береді? Бұл нәтиже дұрыс па?',bFix:'Енді түзетіңдер: C9 ұяшығындағы 0-ді өшіріп, ұяшықты бос қалдырыңдар.',fixNo:'C9 ұяшығында әлі 0 тұр.',fixOk:'✓ C9 бос: формулалар қайта есептелді.',
+   bWhy:'Камиланың уақыттарына МИН функциясы неге 0 береді? Бұл нәтиже дұрыс па? Бір жауапты таңда.',
+   bOpt:['МИН бос ұяшықтарды 0 деп санайды, сондықтан нәтиже дұрыс.','0 — ең кіші сан, сондықтан МИН соны таңдайды. Бірақ 0 нақты уақыт емес (секундомер істемеді), нәтиже дұрыс емес.','Камила 2-жүгірісті 0 секундта жүгірді, нәтиже дұрыс.','МИН ең үлкен мәнді табады, сондықтан 0 шықты.'],bFix:'Енді түзетіңдер: C9 ұяшығындағы 0-ді өшіріп, ұяшықты бос қалдырыңдар.',fixNo:'C9 ұяшығында әлі 0 тұр.',fixOk:'✓ C9 бос: формулалар қайта есептелді.',
    bF:['Түзеткеннен кейін Камиланың ең жақсы уақыты','Даниярдың орташа уақыты'],bNeed:'Алдымен C9-ды түзетіңдер.',
    cT:'C. Шешім қабылда',cQ:'Эстафетаға қай 2 ойыншыны жібересіңдер? Екі ойыншыны белгілеңдер.',cBy:'Неге сүйендіңдер?',by:['Ең жақсы уақытқа (МИН)','Орташа уақытқа (СРЗНАЧ)'],
 cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және негізді таңдаңдар.',
@@ -283,7 +286,8 @@ cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және не
    lim:{a:'Время: 1 минута. Таймер включится при нажатии «Начать». Когда время выйдет, ответ закрепится автоматически.',b:'Время: 1 минута. Таймер включится при нажатии «Начать». Когда время выйдет, ответ закрепится автоматически.',c:'Время: 2 минуты. Таймер включится при нажатии «Начать». Когда время выйдет, ответ закрепится автоматически.'},
    tRun:'время задания',tEnd:'время вышло',tDone:'ответ закреплён',
    bT:'B. Ловушка в данных',bIntro:'Во 2-м забеге Камилы не сработал секундомер, в ячейку записали <b>0</b> (C9). Данияр не участвовал во 2-м забеге, его ячейка <b>пустая</b> (C6).',
-   bWhy:'Почему МИН для времени Камилы даёт 0? Верен ли этот результат?',bFix:'Теперь исправьте: удалите 0 в ячейке C9, оставьте её пустой.',fixNo:'В ячейке C9 всё ещё 0.',fixOk:'✓ C9 пустая: формулы пересчитались.',
+   bWhy:'Почему МИН для времени Камилы даёт 0? Верен ли этот результат? Выбери один ответ.',
+   bOpt:['МИН считает пустые ячейки нулём, поэтому результат верный.','0 — наименьшее число, поэтому МИН его выбирает. Но 0 — не настоящее время (секундомер не сработал), результат неверный.','Камила пробежала 2-й забег за 0 секунд, результат верный.','МИН находит наибольшее значение, поэтому получился 0.'],bFix:'Теперь исправьте: удалите 0 в ячейке C9, оставьте её пустой.',fixNo:'В ячейке C9 всё ещё 0.',fixOk:'✓ C9 пустая: формулы пересчитались.',
    bF:['Лучшее время Камилы после исправления','Среднее время Данияра'],bNeed:'Сначала исправьте C9.',
    cT:'C. Прими решение',cQ:'Каких 2 игроков вы отправите в эстафету? Отметьте двоих.',cBy:'На что опирались?',by:['На лучшее время (МИН)','На среднее время (СРЗНАЧ)'],
 cSend:'Закрепить решение',cNeed:'Выберите двоих игроков и основание.',
@@ -559,7 +563,7 @@ function paint5(){var k=L().s5,o=s5(),n=nOk5();
   var fx=$('fx5');if(fx)fx.innerHTML='<i>fx</i>'+esc(raw5(o.sel));var nb=$('nb5');if(nb)nb.textContent=o.sel;
   var fs=$('fix5');if(fs)fs.innerHTML=String(raw5('C9')).trim()===''?'<span class="ok">'+k.fixOk+'</span>':'<span class="no-">'+k.fixNo+'</span>';}
 function mk5(i,w,ok,o){return o.chk?'<span class="cmp">'+(ok?'<span class="ok">'+w.ok+'</span>':'<span class="no-">'+w.again+'</span>')+'</span>':'';}
-var LIM5={a:60,b:60,c:120};
+var LIM5={a:60,b:60,c:120},BKEY=1;
 function left5(key){var x=s5()[key];if(!x.t0)return LIM5[key];return Math.max(0,LIM5[key]-Math.floor(((x.tEnd||Date.now())-x.t0)/1000));}
 function done5(key){var x=s5()[key];return key==='c'?!!x.sent:!!x.done;}
 function lock5(key){var x=s5()[key];if(done5(key))return;if(key==='c')x.sent=1;else x.done=1;x.tEnd=Date.now();save();}
@@ -576,7 +580,8 @@ function panel5(){
       '<div class="row">'+(d?'<button class="go" data-t5="1">'+L().s4.next+'</button>':'<button class="go" data-act="ans5" data-k="a">'+k.answer+'</button><span class="hint">'+k.lockNote+'</span>')+'</div>';}
   else if(o.tab===1){var bb=o.b,d2=!!bb.done,fixed=String(raw5('C9')).trim()==='',ex2=[rowStat(9,'min'),rowStat(6,'avg')];
     if(!bb.t0)return tabs+startBox5('b',k.bT,'<p>'+k.bIntro+'</p>');
-    b=tline5('b')+'<h2 style="margin-top:0">'+k.bT+'</h2><p>'+k.bIntro+'</p><label><b>'+k.bWhy+'</b><textarea data-bw="1" maxlength="400" style="min-height:70px"'+(d2?' disabled':'')+'>'+esc(bb.why)+'</textarea></label>'+
+    b=tline5('b')+'<h2 style="margin-top:0">'+k.bT+'</h2><p>'+k.bIntro+'</p><p style="margin-bottom:6px"><b>'+k.bWhy+'</b></p><div class="opts col">'+k.bOpt.map(function(x,j){var mk=d2&&j===BKEY?' <span class="ok">✓</span>':d2&&j===bb.ch?' <span class="no-">✗</span>':'';return '<button data-bch="'+j+'" class="'+(bb.ch===j?'on':'')+'"'+(d2?' disabled':'')+'><b>'+'ABCD'[j]+')</b> '+x+mk+'</button>';}).join('')+'</div>'+
+      (d2?'<p class="cmp">'+(bb.ch===BKEY?'<span class="ok">'+k.ok+'</span>':'<span class="no-">'+k.wrong+' → <b>B</b></span>')+'</p>':'')+
       '<p style="margin-bottom:4px"><b>'+k.bFix+'</b></p><p id="fix5" style="margin-top:0"></p>'+
       '<div class="fl" style="grid-template-columns:1fr 1fr">'+k.bF.map(function(l,i){var right=i===0?(fixed?ex2[0]:null):ex2[1],ok=right!==null&&near(bb.f[i],right,i?0.0051:0.001);
         return '<label>'+l+'<input data-bf="'+i+'" value="'+esc(bb.f[i])+'" placeholder="'+k.ph+'" inputmode="decimal"'+(d2?' disabled':'')+'>'+(d2?'<span class="cmp">'+(ok?'<span class="ok">'+k.ok+'</span>':'<span class="no-">'+k.wrong+(i===0&&!fixed?' — '+k.bNeed:' → <b>'+fmt(right)+'</b>')+'</span>')+'</span>':'')+'</label>';}).join('')+'</div>'+
@@ -651,6 +656,7 @@ document.addEventListener('click',function(e){
   var yn=e.target.closest('[data-yn]');if(yn&&!S.checked){var p=yn.dataset.yn.split(':');S.res[+p[0]]=+p[1];save();rerender();return;}
   var t5=e.target.closest('[data-t5]');if(t5){s5().tab=+t5.dataset.t5;save();rerender();return;}
   if(S.stage===5){var dis=e.target.closest('button');if(dis&&dis.disabled)return;}
+  var bch=e.target.closest('[data-bch]');if(bch&&!s5().b.done){s5().b.ch=+bch.dataset.bch;save();panel5r();return;}
   var afn=e.target.closest('[data-afn]');if(afn&&!s5().a.done){s5().a.fn=afn.dataset.afn;save();panel5r();return;}
   var pk=e.target.closest('[data-pick]');if(pk&&!s5().c.sent){var cc=s5().c,ix=+pk.dataset.pick,at=cc.pick.indexOf(ix);if(at>=0)cc.pick.splice(at,1);else{cc.pick.push(ix);if(cc.pick.length>2)cc.pick.shift();}save();panel5r();return;}
   var by=e.target.closest('[data-by]');if(by&&!s5().c.sent){s5().c.by=+by.dataset.by;save();panel5r();return;}
