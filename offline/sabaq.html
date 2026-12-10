@@ -152,13 +152,16 @@ footer button{min-height:30px;font-size:13px;padding:0 10px;color:#9AA0A6;border
 <body>
 <header><div class="hd">
   <div class="stages" id="stages"></div>
-  <div class="right"><div class="lang"><button data-lang="kk">ҚАЗ</button> <button data-lang="ru">РУС</button></div><div class="timer" id="timer"></div></div>
+  <div class="right"><span id="who" class="hint"></span><span id="sync" class="hint"></span><div class="lang"><button data-lang="kk">ҚАЗ</button> <button data-lang="ru">РУС</button></div><div class="timer" id="timer"></div></div>
 </div></header>
 <main id="app"></main>
 <footer><span id="note"></span> <button id="wipe"></button></footer>
 <script>
 (function(){
 /* Деректер оқу мақсатында құрастырылған. Бет интернетсіз жұмыс істейді: күй осы компьютерде (localStorage) сақталады. */
+/* Сынып тізімі мен скрипт сілтемесі жеке нұсқаны жинағанда қойылады (репозиторийде бос). */
+var ROSTER=/*ROSTER*/{}/*END*/;
+var API_URL=/*API*/''/*END*/;
 var ROWS=[['Арман',13,8],['Дана',14,5],['Ерлан',12,9],['Әсем',13,6],['Нұрлан',12,7]];
 var BANK=['И','НЕ','ЕСЛИ','ИЛИ'];
 /* 1-кезеңнің кілті: функция және нәтиже (yn: 1 = Иә, 0 = Жоқ); pre – ЕСЛИ-дің ішіндегі функция. */
@@ -168,6 +171,8 @@ var N=KEY.length;
 var STAGE_SEC=120;
 var T={
  kk:{st:['1. Өткенді қайталау','2. Жаңа тақырып','3. Түсіндіру','4. Жеке жұмыс','5. Жұптық жұмыс','6. Бағалау','7. Рефлексия'],sec:'Кезеңге 2 минут',sec2:'Кезеңге 1 минут',stop2:'Жауап ашылды, уақыт тоқтады',end:'Уақыт бітті',stop:'Жауап берілді, уақыт тоқтады',
+  login:{title:'Сабаққа кіру',cls:'Сыныбыңды таңда',name:'Аты-жөніңді таңда',pick:'– таңда –',go:'Бастау',note:'Нәтижең осы компьютерде сақталады. Интернет болса, мұғалімнің таблицасына өздігінен жіберіледі; интернет жоқ болса, қосылған кезде жіберіледі.'},
+  sync:{ok:'☁ жіберілді',send:'⏳ жіберілуде…',wait:'⏳ интернет күтілуде, нәтиже сақталды'},
   wipe:'Келесі оқушы үшін тазалау',wipeQ:'Барлық жауап өшеді. Жалғастырасыз ба?',note:'Деректер оқу мақсатында құрастырылған.',
   head:['','A: Оқушы','B: Жасы','C: Ұпай'],yes:'Иә',no:'Жоқ',
   i:{kick:'1-кезең · Нұсқаулық',title:'Өткенді қайталау: сәйкестендір',goal:'<b>Мақсат:</b> ЕСЛИ, И, ИЛИ, НЕ функцияларын еске түсіру.',
@@ -196,7 +201,10 @@ var T={
    q1:'Бүгінгі сабақ саған қалай өтті?',o1:['🟢 Барлық күтілетін нәтижеге жеттім, басқаға түсіндіре аламын','🟡 Көбіне жеттім, бірақ кейбір жерін қайталау керек','🔴 Көп нәрсе түсініксіз қалды, көмек керек'],
    q2:'Келесі сабақта нені қайталау керек? (бірнешеуін таңдауға болады)',o2:['МАКС, МИН, СРЗНАЧ жазылуы','Диапазон таңдау','Бос ұяшық пен 0-дің айырмашылығы','Функцияларды біріктіру','Бәрі түсінікті'],
    need:'Бірінші сұраққа жауап бер.',fin:'Сабақ аяқталды. Рақмет!',
-   hw:{t:'Үй тапсырмасы: менің 7 күнім',lead:'Бір апта бойы өз өміріңнен бір дерек жина: ұйқы уақыты, қадам саны, экран уақыты немесе ауа температурасы.',items:['Деректі Excel-ге енгіз: A – күн, B – мән. Өлшей алмаған күннің ұяшығын бос қалдыр, 0 жазба.','Ең үлкен, ең кіші және орташа мәнді формуламен тап.','Өлшенбеген күнге 0 жазсаң, орташа мән қалай өзгерер еді? Неге?','Ең үлкен және ең кіші мәннің айырмасын бір формуламен тап. Ол не көрсетеді?','Қорытынды: «Менің әдеттегі күнім – ___, себебі ___». Ең ерекше күнің қай күн және неге?'],bring:'Excel файлды келесі сабаққа әкел.'},done:'Сабақты аяқтау',st:'Кезеңдердегі рефлексияң'},
+   hw:{t:'Үй тапсырмасы: менің 7 күнім',lead:'Бір апта бойы өз өміріңнен бір дерек жина: ұйқы уақыты, қадам саны, экран уақыты немесе ауа температурасы.',items:['Деректі Excel-ге енгіз: A – күн, B – мән. Өлшей алмаған күннің ұяшығын бос қалдыр, 0 жазба.','Ең үлкен, ең кіші және орташа мәнді формуламен тап.','Өлшенбеген күнге 0 жазсаң, орташа мән қалай өзгерер еді? Неге?','Ең үлкен және ең кіші мәннің айырмасын бір формуламен тап. Ол не көрсетеді?','Қорытынды: «Менің әдеттегі күнім – ___, себебі ___». Ең ерекше күнің қай күн және неге?'],bring:'Excel файлды келесі сабаққа әкел.'},done:'Сабақты аяқтау',st:'Кезеңдердегі рефлексияң',
+   oq:{t:'Ортақ сұрақтар: қай жағдайда қай функция?',chk:'Байланыс тексерілуде…',lead:'Мұғалім сұрақты оқиды. Функцияны таңда да, таңдауыңды ауызша дәлелде. Жауап бергеннен кейін оны өзгерте алмайсың.',
+    wait:'Мұғалім сұрақты ашқанда белсенді болады',none:'Мұғалім әлі сұрақ ашқан жоқ. Күте тұр.',live:'Мұғалім сұрақтарды ашып отыр',off:'Интернет жоқ: сұрақтарды мұғалім ауызша қояды, жауабың кейін жіберіледі.',yours:'Жауабың',right:'Дұрыс',wrong:'Дұрыс жауап',
+    q:['Сыныптағы ең биік оқушының бойын табу керек.','Жүгіру жарысында ең жылдам жүгірушінің уақытын табу керек.','Тоқсандағы бағалар бойынша орташа баллды есептеу керек.','Апта ішіндегі ең суық күннің температурасын табу керек.','Олимпиадада ең көп ұпай жинаған оқушының нәтижесін табу керек.']}},
   s6:{kick:'6-кезең · Қалыптастырушы бағалау',title:'10 формула: электрондық кестеде өзің орында',sec:'Кезеңге 6 минут',stop:'Тексеріліп болды, уақыт тоқтады',
    insT:'Нұсқаулық',ins:['Жұмысты жеке орындайсың.','<b>Бағалау_10_формула.xlsx</b> файлын аш (Excel не LibreOffice Calc). Файл осы беттің жанындағы папкада тұр.','Сарғыш ұяшықтарға (H8:H17) <b>формула</b> жаз. Санды қолмен жазба: санға балл берілмейді.','Жинаған балың файлдың жоғарғы жағында (<b>H4</b>) және I бағанында бірден көрінеді.','Бос ұяшыққа 0 жазба: ол өлшенбеген. Ал 0 °C – нақты өлшенген мән.','Уақыт қалса, <b>қосымша тапсырманы</b> (Қ1-Қ3, H21:H23) орындай бер.','Соңында файлды сақта (Ctrl+S) және осы бетте «Аяқтадым» батырмасын бас. Файлдағы балдарыңды (I бағаны) критерий бойынша осында енгіз: № жанында К1, К2, К3 деп белгіленген.'],
    open:'Файлды ашу',start:'Тапсырманы бастау',time:'Уақыт: 6 минут. «Тапсырманы бастау» басылғанда таймер қосылады.',
@@ -258,6 +266,8 @@ cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және не
    rq:'Рефлексия: сабақтың тақырыбы мен мақсаты саған түсінікті ме?',rl:['🟢 Иә, толық түсінікті','🟡 Жартылай түсінікті','🔴 Түсініксіз, сұрағым бар'],rneed:'Рефлексияны таңда, сосын келесі кезеңге өт.'},
   sum:{title:'1-кезең аяқталды',score:'Тапсырма',light:'Рефлексия'}},
  ru:{st:['1. Повторение','2. Новая тема','3. Объяснение','4. Индивидуально','5. В парах','6. Оценивание','7. Рефлексия'],sec:'На этап 2 минуты',sec2:'На этап 1 минута',stop2:'Ответ открыт, время остановлено',end:'Время вышло',stop:'Ответ дан, время остановлено',
+  login:{title:'Вход на урок',cls:'Выбери класс',name:'Выбери фамилию и имя',pick:'– выбери –',go:'Начать',note:'Результат сохраняется на этом компьютере. Если есть интернет, он сам отправляется в таблицу учителя; если нет – отправится, когда интернет появится.'},
+  sync:{ok:'☁ отправлено',send:'⏳ отправка…',wait:'⏳ ждём интернет, результат сохранён'},
   wipe:'Очистить для следующего ученика',wipeQ:'Все ответы будут удалены. Продолжить?',note:'Данные составлены в учебных целях.',
   head:['','A: Ученик','B: Возраст','C: Балл'],yes:'Да',no:'Нет',
   i:{kick:'Этап 1 · Инструкция',title:'Повторение: сопоставь',goal:'<b>Цель:</b> вспомнить функции ЕСЛИ, И, ИЛИ, НЕ.',
@@ -286,7 +296,10 @@ cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және не
    q1:'Как прошёл для тебя сегодняшний урок?',o1:['🟢 Достиг(ла) всех ожидаемых результатов, могу объяснить другому','🟡 Достиг(ла) большинства, но кое-что нужно повторить','🔴 Многое осталось непонятным, нужна помощь'],
    q2:'Что нужно повторить на следующем уроке? (можно выбрать несколько)',o2:['Запись МАКС, МИН, СРЗНАЧ','Выбор диапазона','Разница между пустой ячейкой и 0','Объединение функций','Всё понятно'],
    need:'Ответь на первый вопрос.',fin:'Урок завершён. Спасибо!',
-   hw:{t:'Домашнее задание: мои 7 дней',lead:'В течение недели собери одни данные из своей жизни: время сна, число шагов, время за экраном или температуру воздуха.',items:['Введи данные в Excel: A – день, B – значение. Если день не измерен, оставь ячейку пустой, не пиши 0.','Найди формулой наибольшее, наименьшее и среднее значение.','Как изменилось бы среднее, если бы в неизмеренный день ты записал 0? Почему?','Найди одной формулой разницу между наибольшим и наименьшим значением. Что она показывает?','Вывод: «Мой обычный день – ___, потому что ___». Какой день был самым необычным и почему?'],bring:'Принеси файл Excel на следующий урок.'},done:'Завершить урок',st:'Твоя рефлексия по этапам'},
+   hw:{t:'Домашнее задание: мои 7 дней',lead:'В течение недели собери одни данные из своей жизни: время сна, число шагов, время за экраном или температуру воздуха.',items:['Введи данные в Excel: A – день, B – значение. Если день не измерен, оставь ячейку пустой, не пиши 0.','Найди формулой наибольшее, наименьшее и среднее значение.','Как изменилось бы среднее, если бы в неизмеренный день ты записал 0? Почему?','Найди одной формулой разницу между наибольшим и наименьшим значением. Что она показывает?','Вывод: «Мой обычный день – ___, потому что ___». Какой день был самым необычным и почему?'],bring:'Принеси файл Excel на следующий урок.'},done:'Завершить урок',st:'Твоя рефлексия по этапам',
+   oq:{t:'Общие вопросы: в какой ситуации какая функция?',chk:'Проверяется связь…',lead:'Учитель читает вопрос. Выбери функцию и объясни выбор устно. После ответа изменить его нельзя.',
+    wait:'Станет активным, когда учитель откроет вопрос',none:'Учитель ещё не открыл вопрос. Подожди.',live:'Учитель открывает вопросы',off:'Нет интернета: вопросы учитель задаёт устно, ответ отправится позже.',yours:'Твой ответ',right:'Верно',wrong:'Верный ответ',
+    q:['Нужно найти рост самого высокого ученика в классе.','Нужно найти время самого быстрого бегуна в забеге.','Нужно вычислить средний балл по оценкам за четверть.','Нужно найти температуру самого холодного дня недели.','Нужно найти результат ученика, набравшего больше всех баллов на олимпиаде.']}},
   s6:{kick:'Этап 6 · Формативное оценивание',title:'10 формул: выполни сам в электронной таблице',sec:'На этап 6 минут',stop:'Проверено, время остановлено',
    insT:'Инструкция',ins:['Работаешь индивидуально.','Открой файл <b>Бағалау_10_формула.xlsx</b> (Excel или LibreOffice Calc). Файл лежит в папке рядом с этой страницей.','В оранжевые ячейки (H8:H17) запиши <b>формулы</b>. Не вводи числа вручную: за число балл не даётся.','Набранные баллы сразу видны вверху файла (<b>H4</b>) и в столбце I.','В пустую ячейку не пиши 0: измерения не было. А 0 °C – реальное измерение.','Если осталось время, выполняй <b>дополнительное задание</b> (Д1-Д3, H21:H23).','В конце сохрани файл (Ctrl+S) и нажми на этой странице «Готово». Внеси сюда баллы из файла (столбец I) по критериям: рядом с № указано К1, К2, К3.'],
    open:'Открыть файл',start:'Начать задание',time:'Время: 6 минут. Таймер включится при нажатии «Начать задание».',
@@ -352,7 +365,39 @@ var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 function fresh(){return {lang:'kk',stage:1,step:'intro',slots:[null,null,null,null],res:[null,null,null,null],checked:false,refl:{lv:null,a:'',b:''},reflDone:false,t0:null};}
 var S=fresh();try{var x=JSON.parse(localStorage.getItem('fsOff1d')||'null');if(x&&x.slots)S=x;}catch(e){}
-function save(){try{localStorage.setItem('fsOff1d',JSON.stringify(S));}catch(e){}}
+function save(){try{localStorage.setItem('fsOff1d',JSON.stringify(S));}catch(e){}queue();}
+/* ===== Кіру және таблицаға жіберу ===== */
+function hasRoster(){return Object.keys(ROSTER).length>0;}
+function needLogin(){return hasRoster()&&!(S.cls&&S.name);}
+function emo(a,i){return a&&i!=null&&a[i]?a[i].split(' ')[0]:'';}
+function scoreA5(){var o=S.s5;if(!o||!o.a||!o.a.done)return null;var a=o.a,ex=[rowStat(4,'min'),rowStat(7,'max'),rowStat(8,'avg')],tol=[0.001,0.001,0.0051],n=a.fn==='МИН'?1:0;for(var i=0;i<3;i++)if(near(a.f[i],ex[i],tol[i]))n++;return n;}
+function scoreB5(){var o=S.s5;if(!o||!o.b||!o.b.done)return null;var b=o.b,fixed=String(raw5('C9')).trim()==='',n=b.ch===BKEY?1:0;if(fixed&&near(b.f[0],rowStat(9,'min'),0.001))n++;if(near(b.f[1],rowStat(6,'avg'),0.0051))n++;return n;}
+function hits4(){var o=S.s4;if(!o)return null;var n=0;for(var e=0;e<3;e++){if(!o.done[e])continue;var a=stats(heights(e));for(var i=0;i<3;i++){var v=num(o.g[e][i]);if(v!==null&&a[i]!==null&&Math.abs(v-a[i])<0.01)n++;}}return n;}
+function summary(){var K=T.kk,o5=S.s5;
+  return {st:S.stage,fin:!!S.fin,
+    s1:{sc:S.checked?score():null,e:emo(K.r.lv,S.refl.lv)},s2:{e:emo(K.s2.rl,S.refl2)},s3:{e:emo(K.s3.rl,S.refl3)},
+    s4:{g:hits4(),why:S.s4?S.s4.why:'',e:emo(K.s4.rl,S.r4)},
+    s5:{f:o5&&o5.open?nOk5():null,a:scoreA5(),b:scoreB5(),c:o5&&o5.c&&o5.c.sent?o5.c.pick.map(function(i){return RUN[i][0];}).join(' + ')+' ('+['МИН','СРЗНАЧ'][o5.c.by]+')':'',e:emo(K.s5.rl,S.r5)},
+    s6:{p:S.p6||[],lv:[0,1,2].map(function(i){var l=lvl6(i);return l===null?'':K.s6.lvO[l];}),sum:S.r6!=null?S.r6:null},
+    s7:{e:emo(K.s7.o1,S.r7),rp:(S.rp7||[]).map(function(i){return K.s7.o2[i];}),q:[0,1,2,3,4].map(function(i){var v=(S.q7||{})[i];return v==null?null:v;})}};}
+function outbox(){try{return JSON.parse(localStorage.getItem('fsOffOut')||'{}');}catch(e){return {};}}
+var qT=null,busy=false;
+function queue(){if(!API_URL||!S.cls||!S.name)return;clearTimeout(qT);qT=setTimeout(function(){var ob=outbox();ob[S.cls+'|'+S.name]={cls:S.cls,name:S.name,d:summary()};try{localStorage.setItem('fsOffOut',JSON.stringify(ob));}catch(e){}flush();},1200);}
+function syncMark(st){var el=$('sync');if(!el)return;var t=L().sync;el.textContent=st?t[st]:'';el.style.color=st==='wait'?'#B4501A':'';}
+function flush(){if(!API_URL||busy)return;var ob=outbox(),keys=Object.keys(ob);if(!keys.length){syncMark(S.name?'ok':'');return;}
+  var k=keys[0],it=ob[k];busy=true;syncMark('send');
+  fetch(API_URL,{method:'POST',body:JSON.stringify({fn:'offSave',args:[it.cls,it.name,it.d]})}).then(function(r){return r.text();}).then(function(txt){
+    var r=JSON.parse(txt);busy=false;var ob2=outbox();
+    if(r&&r.result&&r.result.ok){if(ob2[k]&&JSON.stringify(ob2[k].d)===JSON.stringify(it.d))delete ob2[k];try{localStorage.setItem('fsOffOut',JSON.stringify(ob2));}catch(e){}flush();}
+    else{if(r&&r.error==='name'){delete ob2[k];try{localStorage.setItem('fsOffOut',JSON.stringify(ob2));}catch(e){}}syncMark('wait');}
+  }).catch(function(){busy=false;syncMark('wait');});}
+setInterval(function(){if(Object.keys(outbox()).length)flush();},15000);
+window.addEventListener('online',flush);
+function login(){var t=L().login,c=S.lcls||'';
+  var names=c&&ROSTER[c]?ROSTER[c]:[];
+  return '<h1>'+t.title+'</h1><div class="card" style="max-width:640px"><p style="font-weight:700;margin-top:0">'+t.cls+'</p><div class="pk">'+Object.keys(ROSTER).sort().map(function(k){return '<button data-lc="'+esc(k)+'" class="'+(c===k?'on':'')+'">'+esc(k)+'</button>';}).join('')+'</div>'+
+    (c?'<p style="font-weight:700">'+t.name+'</p><select id="lname" style="font:19px Arial;min-height:50px;padding:6px 10px;border:2px solid #DADDE0;border-radius:10px;width:100%"><option value="">'+t.pick+'</option>'+names.map(function(n){return '<option>'+esc(n)+'</option>';}).join('')+'</select>':'')+
+    '<div class="row"><button class="go" data-act="login" id="lgo" disabled>'+t.go+' →</button></div><p class="hint">'+t.note+'</p></div>';}
 var sel=null;/* басылып тұрған карта (click-to-place) */
 
 function L(){return T[S.lang];}
@@ -368,7 +413,7 @@ function paintHead(){
   t.st.forEach(function(n,i){var k=i+1,lock=locked(k);h+='<span '+(lock?'':'data-go="'+k+'" style="cursor:pointer" ')+'class="'+(S.stage===k?'on':'')+(lock?' lock':'')+'">'+(lock?'🔒 ':'')+n+'</span>';});
   $('stages').innerHTML=h;
   [].forEach.call(document.querySelectorAll('[data-lang]'),function(b){b.className=b.dataset.lang===S.lang?'on':'';});
-  $('wipe').textContent=t.wipe;$('note').textContent=t.note;document.documentElement.lang=S.lang;
+  $('wipe').textContent=t.wipe;$('who').textContent=S.name?(S.cls+' · '+S.name):'';$('note').textContent=t.note;document.documentElement.lang=S.lang;
   tick();
 }
 function tick(){
@@ -656,12 +701,30 @@ function stage6(){
       '<div class="row"><button class="go" data-act="next6" id="nx6"'+(ok6()?'':' disabled')+'>'+k.next+'</button><span class="hint" id="nh6">'+(ok6()?'':k.lvNeed)+'</span></div>';
   return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div>'+ins+desc+'</div><div>'+tasks+act+'</div></div>';
 }
+/* ===== Ортақ сұрақтар (7-кезең) ===== */
+var QKEY=[0,1,2,1,0],QFN=['МАКС','МИН','СРЗНАЧ'],qLive=null,qN=0,qBusy=false;
+function qNet(){return !!(API_URL&&S.cls);}
+function qOpen(i){if(!qNet())return true;if(qLive===null)return false;return !qLive||qN>=i+1;}
+function qShow(i){return (S.q7||{})[i]!=null&&(!qNet()||qLive===false||qN>i+1);}
+function oq7(){var k=L().s7.oq,a=S.q7||{};
+  var st=!qNet()?'':qLive===null?k.chk:qLive?(qN===0?k.none:k.live):k.off;if(qNet()&&qLive===null)setTimeout(pollQ,0);
+  return '<div class="card" id="oq7" style="border:2px solid #B4501A;margin-bottom:18px"><h2 style="margin-top:0;color:#B4501A">💬 '+k.t+'</h2><p>'+k.lead+'</p>'+(st?'<p class="hint" style="font-weight:700">'+st+'</p>':'')+
+   '<table class="q">'+k.q.map(function(q,i){var op=qOpen(i),cur=qLive&&qN===i+1,v=a[i];
+     return '<tr'+(cur?' style="background:#FDF1E7"':'')+'><td style="width:34px;font-weight:700">'+(i+1)+'</td><td><div style="'+(op?'':'color:#8A8F94')+'">'+q+'</div>'+
+      (op?'<div class="pk" style="margin-top:6px">'+QFN.map(function(f,j){return '<button data-q7="'+i+'_'+j+'" class="'+(v===j?'on':'')+'"'+(v!=null?' disabled':'')+'>'+f+'</button>';}).join('')+'</div>':'<div class="hint">🔒 '+k.wait+'</div>')+
+      (qShow(i)?'<div style="font-weight:700;color:'+(v===QKEY[i]?'#B4501A':'#B42318')+'">'+(v===QKEY[i]?'✓ '+k.right:'✗ '+k.wrong+': '+QFN[QKEY[i]])+'</div>':'')+
+     '</td></tr>';}).join('')+'</table></div>';}
+function pollQ(){if(!API_URL||!S.cls||S.stage!==7||qBusy)return;qBusy=true;
+  fetch(API_URL,{method:'POST',body:JSON.stringify({fn:'offQ',args:[S.cls]})}).then(function(r){return r.text();}).then(function(txt){qBusy=false;var r=JSON.parse(txt);
+    if(r&&r.result&&typeof r.result.n==='number'){var ch=!qLive||qN!==r.result.n;qLive=true;qN=r.result.n;if(ch)rerender();}else throw 0;
+  }).catch(function(){qBusy=false;if(qLive!==false){qLive=false;rerender();}});}
+setInterval(pollQ,4000);
 function stage7(){
   var t=L(),k=t.s7,k6=t.s6;
   var lv='<table class="q">'+k6.d.map(function(d,i){return '<tr><td>'+d+'</td><td style="white-space:nowrap;font-weight:700;color:#B4501A">'+(lvl6(i)!==null?p6(i)+' / '+MX6[i]+' · '+k6.lvO[lvl6(i)]:'–')+'</td></tr>';}).join('')+'</table>';
   var pick=function(a,i){return a&&i!=null?a[i]:'–';};
   var sum='<table class="q">'+[[t.st[0],pick(t.r.lv,S.refl.lv)],[t.st[1],pick(t.s2.rl,S.refl2)],[t.st[2],pick(t.s3.rl,S.refl3)],[t.st[3],pick(t.s4.rl,S.r4)],[t.st[4],pick(t.s5.rl,S.r5)],[t.st[5],(S.r6!=null?S.r6+' / 10'+(p6(3)?' (+'+p6(3)+')':''):'–')]].map(function(r){return '<tr><td style="white-space:nowrap"><b>'+r[0]+'</b></td><td>'+r[1]+'</td></tr>';}).join('')+'</table>';
-  return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div><div class="goal"><b>'+k.res+'</b>'+lv+'</div><div class="card"><h2 style="margin-top:0">'+k.st+'</h2>'+sum+'</div></div><div>'+
+  return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1>'+oq7()+'<div class="lay" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div><div class="goal"><b>'+k.res+'</b>'+lv+'</div><div class="card"><h2 style="margin-top:0">'+k.st+'</h2>'+sum+'</div></div><div>'+
     '<div class="card refl" style="margin-top:0"><p style="margin-top:0;font-weight:700;font-size:20px">'+k.q1+'</p><div class="opts col">'+k.o1.map(function(o,j){return '<button data-lv7="'+j+'" class="'+(S.r7===j?'on':'')+'"'+(S.fin?' disabled':'')+'>'+o+'</button>';}).join('')+'</div>'+
     '<p style="font-weight:700;margin:14px 0 4px">'+k.q2+'</p><div class="pk">'+k.o2.map(function(o,j){return '<button data-rp7="'+j+'" class="'+((S.rp7||[]).indexOf(j)>=0?'on':'')+'"'+(S.fin?' disabled':'')+'>'+o+'</button>';}).join('')+'</div></div>'+
     '<div class="row">'+(S.fin?'<p class="score" style="margin:0">✓ '+k.fin+'</p>':'<button class="go" data-act="fin7"'+(S.r7==null?' disabled':'')+'>'+k.done+'</button>'+(S.r7==null?'<span class="hint">'+k.need+'</span>':''))+'</div>'+
@@ -677,6 +740,7 @@ function render(){
   if(S.stage===3&&!S.t3){S.t3=Date.now();save();}
   if(S.stage===4&&!S.t4){S.t4=Date.now();save();}
   paintHead();
+  if(needLogin()){$('app').innerHTML=login();return;}
   var v=S.stage===2?stage2():S.stage===3?stage3():S.stage===4?stage4():S.stage===5?stage5():S.stage===6?stage6():S.stage===7?stage7():S.stage>7?soon():S.step==='intro'?intro():task();
   $('app').innerHTML=v;
   if(S.stage===5&&s5().open)paint5();
@@ -688,9 +752,11 @@ function unplace(i){if(S.checked)return;S.slots[i]=null;save();rerender();}
 document.addEventListener('click',function(e){
   audio();
   var b=e.target.closest('[data-lang]');if(b){S.lang=b.dataset.lang;save();rerender();return;}
-  var g=e.target.closest('[data-go]');if(g&&!locked(+g.dataset.go)){S.stage=+g.dataset.go;if(S.stage===1)S.step=S.t0?'task':'intro';if(S.stage===2&&!S.t2)S.t2=Date.now();save();render();window.scrollTo(0,0);return;}
+  var lc=e.target.closest('[data-lc]');if(lc){S.lcls=lc.dataset.lc;save();render();return;}
+  var g=e.target.closest('[data-go]');if(g&&!needLogin()&&!locked(+g.dataset.go)){S.stage=+g.dataset.go;if(S.stage===1)S.step=S.t0?'task':'intro';if(S.stage===2&&!S.t2)S.t2=Date.now();save();render();window.scrollTo(0,0);return;}
   var a=e.target.closest('[data-act]');
   if(a){var act=a.dataset.act;
+    if(act==='login'){var nm=$('lname')&&$('lname').value;if(S.lcls&&nm&&ROSTER[S.lcls].indexOf(nm)>=0){S.cls=S.lcls;S.name=nm;}save();render();window.scrollTo(0,0);return;}
     if(act==='start'){S.step='task';if(!S.t0)S.t0=Date.now();}
     if(act==='check'&&filled()){S.checked=true;S.tEnd=Date.now();save();rerender();return;}
     if(act==='refl')S.step='refl';
@@ -727,6 +793,7 @@ document.addEventListener('click',function(e){
   var by=e.target.closest('[data-by]');if(by&&!s5().c.sent){s5().c.by=+by.dataset.by;save();panel5r();return;}
   var l6=e.target.closest('[data-l6]');if(l6){var q6=l6.dataset.l6.split(':');S.l6=S.l6||[null,null,null];S.l6[+q6[0]]=+q6[1];save();rerender();return;}
   var lv7=e.target.closest('[data-lv7]');if(lv7){S.r7=+lv7.dataset.lv7;save();rerender();return;}
+  var q7=e.target.closest('[data-q7]');if(q7){var qa=q7.dataset.q7.split('_'),qi=+qa[0];S.q7=S.q7||{};if(S.q7[qi]==null&&qOpen(qi)){S.q7[qi]=+qa[1];save();rerender();}return;}
   var rp7=e.target.closest('[data-rp7]');if(rp7){var x7=+rp7.dataset.rp7;S.rp7=S.rp7||[];var at7=S.rp7.indexOf(x7);if(at7>=0)S.rp7.splice(at7,1);else S.rp7.push(x7);save();rerender();return;}
   var lv6=e.target.closest('[data-lv6]');if(lv6){S.r6=+lv6.dataset.lv6;save();rerender();return;}
   var lv5=e.target.closest('[data-lv5]');if(lv5){S.r5=+lv5.dataset.lv5;if(!S.t5End)S.t5End=Date.now();save();panel5r();return;}
@@ -757,7 +824,7 @@ document.addEventListener('input',function(e){
   if(t.dataset.ta){S.refl[t.dataset.ta]=t.value;save();var nb=$('nextBtn');if(nb)nb.disabled=!reflOk();var m2=$('msg');if(m2)m2.innerHTML=reflOk()?'':'<span class="hint">'+L().r.need+'</span>';}
 });
 /* 4-кезең кестесі: B бағанын оқушы өзі өзгертеді */
-document.addEventListener('change',function(e){var t=e.target;if(!(t.dataset&&t.dataset.h4!==undefined))return;var o=s4(),i=+t.dataset.h4,raw=t.value.trim(),x=raw.replace(',','.');
+document.addEventListener('change',function(e){var t=e.target;if(t.id==='lname'){$('lgo').disabled=!t.value;return;}if(!(t.dataset&&t.dataset.h4!==undefined))return;var o=s4(),i=+t.dataset.h4,raw=t.value.trim(),x=raw.replace(',','.');
   var v=raw===''?'':(!isNaN(+x)?+x:raw);cur4()[i]=v;o.cell='B'+(i+2);var tb=o.tab,e4=tb-1,msg='';
   if(tb>=1&&tb<=3&&!o.done[e4]&&ready4(e4)){if(i===4&&v===EX4[e4]){o.done[e4]=1;}else msg=L().s4.wrongV[e4];}
   save();rerender();if(msg){var m=$('m4');if(m)m.textContent=msg;}});
@@ -780,8 +847,9 @@ document.addEventListener('dragleave',function(e){var s=e.target.closest&&e.targ
 document.addEventListener('drop',function(e){var s=e.target.closest&&e.target.closest('[data-slot],[data-bank]');if(!s||!drag)return;e.preventDefault();
   if(s.dataset.slot!==undefined)place(drag.f,+s.dataset.slot,drag.from);else if(drag.from!==undefined)unplace(+drag.from);drag=null;});
 document.addEventListener('dragend',function(){drag=null;});
-$('wipe').onclick=function(){if(confirm(L().wipeQ)){var lang=S.lang;S=fresh();S.lang=lang;sel=null;save();render();window.scrollTo(0,0);}};
-render();
+function stash(){if(!API_URL||!S.cls||!S.name)return;clearTimeout(qT);var ob=outbox();ob[S.cls+'|'+S.name]={cls:S.cls,name:S.name,d:summary()};try{localStorage.setItem('fsOffOut',JSON.stringify(ob));}catch(e){}}
+$('wipe').onclick=function(){if(confirm(L().wipeQ)){stash();var lang=S.lang;S=fresh();S.lang=lang;sel=null;save();render();window.scrollTo(0,0);}};
+render();flush();
 })();
 </script>
 </body>

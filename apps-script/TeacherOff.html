@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:18px/1.5 Arial,sans-serif;color:#2F3437;background:#FFFFFF}
+main{max-width:1480px;margin:0 auto;padding:16px 20px 48px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,button,a.btn{font:700 16px Arial,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #DADDE0;background:#FFFFFF;color:#2F3437;text-decoration:none;display:inline-flex;align-items:center}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.on{border-color:#B4501A;background:#FDF1E7;color:#B4501A}
+button.go{background:#B4501A;border-color:#B4501A;color:#FFFFFF}
+h1{font-size:28px;margin:12px 0 4px;line-height:1.15}
+h2{font-size:22px;margin:0 0 8px}
+p{margin:8px 0}
+.hint{color:#5B6166;font-size:15px}
+.card{border:1px solid #DADDE0;border-radius:14px;padding:16px 18px;margin-top:16px}
+.card.acc{border:2px solid #B4501A}
+.qbig{font-size:24px;font-weight:700;margin:10px 0}
+.dist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.dist>div{border:1px solid #DADDE0;border-radius:12px;padding:10px 14px}
+.dist>div.key{border:2px solid #B4501A;background:#FDF1E7}
+.dist .n{font-size:34px;font-weight:700;line-height:1.1}
+.dist .who{font-size:14px;color:#5B6166}
+.bar{height:8px;border-radius:4px;background:#F1E2D6;margin:6px 0}
+.bar i{display:block;height:8px;border-radius:4px;background:#B4501A}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.dt{font-size:16px;margin-top:8px}
+.dt th,.dt td{border:1px solid #DADDE0;padding:6px 10px;text-align:left;vertical-align:top}
+.dt th{background:#F6E3D3;font-size:14px}
+.dt td.c{text-align:center;white-space:nowrap}
+.dt tr.none td{color:#8A8F94}
+.ok{color:#B4501A;font-weight:700}
+.bad{color:#B42318;font-weight:700}
+.sumrow{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:16px;margin-top:6px}
+@media(max-width:800px){.dist{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Интернетсіз сабақ: мұғалім беті</h1><div class="hint" id="upd">Сынып таңдаңыз</div></div>
+    <div class="ctl" id="cls"></div>
+  </div>
+  <div id="app"></div>
+</main>
+<script>
+(function(){
+  var KEY=<?!= JSON.stringify(key) ?>,CLASSES=<?!= JSON.stringify(classes) ?>;
+  var Q=['Сыныптағы ең биік оқушының бойын табу керек.','Жүгіру жарысында ең жылдам жүгірушінің уақытын табу керек.','Тоқсандағы бағалар бойынша орташа баллды есептеу керек.','Апта ішіндегі ең суық күннің температурасын табу керек.','Олимпиадада ең көп ұпай жинаған оқушының нәтижесін табу керек.'];
+  var QKEY=[0,1,2,1,0],FN=['МАКС','МИН','СРЗНАЧ'];
+  var cls=localStorage.getItem('offTcls')||'',st=null,busy=false;
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function ago(t){if(!t)return '';var s=Math.round((Date.now()-t)/1000);return s<60?s+' с бұрын':s<3600?Math.round(s/60)+' мин бұрын':new Date(t).toLocaleTimeString().slice(0,5);}
+  function paintCls(){$('cls').innerHTML=CLASSES.map(function(c){return '<button data-c="'+esc(c)+'" class="'+(c===cls?'on':'')+'">'+esc(c)+'</button>';}).join('');}
+  function qa(d){var q=d&&d.s7&&d.s7.q;return Array.isArray(q)?q:[];}
+  function ans(d,i){var v=qa(d)[i];return typeof v==='number'&&FN[v]?v:null;}
+  function questions(){
+    var n=st.q||0,list=st.list,cur=n>=1&&n<=5?n-1:-1;
+    var btns=Q.map(function(_,i){return '<button data-ask="'+(i+1)+'" class="'+(n===i+1?'on':'')+'">'+(i+1)+'-сұрақ</button>';}).join('')+
+      '<button data-ask="6" class="'+(n===6?'on':'')+'">Аяқтау: жауаптарды көрсету</button><button data-ask="0"'+(n===0?' disabled':'')+'>Жабу</button>';
+    var body;
+    if(cur<0){
+      body='<p class="hint">'+(n===6?'Барлық сұрақ аяқталды. Оқушылар дұрыс жауапты көріп тұр.':'Сұрақ әлі ашылған жоқ. Батырманы басыңыз: оқушылардың бетінде сол сұрақ ашылады.')+'</p>'+overview();
+    }else{
+      var by=[[],[],[]],none=[];
+      list.forEach(function(s){var v=ans(s.d,cur);if(v===null)none.push(s.name);else by[v].push(s.name);});
+      var tot=by[0].length+by[1].length+by[2].length;
+      body='<div class="qbig">'+(cur+1)+'. '+esc(Q[cur])+'</div><div class="dist">'+FN.map(function(f,j){var c=by[j].length,pc=tot?Math.round(100*c/tot):0;
+        return '<div class="'+(j===QKEY[cur]?'key':'')+'"><div style="font-weight:700">'+f+(j===QKEY[cur]?' ✓ дұрыс':'')+'</div><div class="n">'+c+'</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="who">'+by[j].map(esc).join(', ')+'</div></div>';}).join('')+
+        '</div><p class="hint">Жауап берді: '+tot+' / '+list.length+(none.length?' · Жауап бермегендер: '+none.map(esc).join(', '):'')+'</p>'+
+        '<p class="hint">Келесі сұраққа өткенде оқушылар өз жауабының дұрыс-бұрысын көреді. Жауапты ауызша дәлелдеуді сұраңыз: «Неге осы функция?»</p>';
+    }
+    return '<div class="card acc"><h2>💬 Ортақ сұрақтар: қай жағдайда қай функция?</h2><div class="ctl">'+btns+'</div>'+body+'</div>';
+  }
+  function overview(){
+    var rows=Q.map(function(q,i){var c=[0,0,0],t=0;st.list.forEach(function(s){var v=ans(s.d,i);if(v!==null){c[v]++;t++;}});
+      return '<tr><td class="c">'+(i+1)+'</td><td>'+esc(q)+'</td><td class="c"><b>'+FN[QKEY[i]]+'</b></td>'+FN.map(function(_,j){return '<td class="c'+(j===QKEY[i]?' ok':'')+'">'+c[j]+'</td>';}).join('')+'<td class="c">'+t+'</td></tr>';}).join('');
+    return '<div class="scroll"><table class="dt"><tr><th>№</th><th>Жағдай</th><th>Дұрыс</th><th>МАКС</th><th>МИН</th><th>СРЗНАЧ</th><th>Жауап берді</th></tr>'+rows+'</table></div>';
+  }
+  function cell(x){return x==null||x===''?'–':esc(x);}
+  function students(){
+    var L=st.list,done=0,started=0,em={};
+    L.forEach(function(s){if(s.d){started++;if(s.d.fin)done++;}});
+    var rows=L.map(function(s,i){var d=s.d;if(!d)return '<tr class="none"><td class="c">'+(i+1)+'</td><td>'+esc(s.name)+'</td><td colspan="10">кірмеген</td></tr>';
+      var s1=d.s1||{},s4=d.s4||{},s5=d.s5||{},s6=d.s6||{},s7=d.s7||{};
+      var q=qa(d),qok=0,qn=0;QKEY.forEach(function(k,j){var v=ans(d,j);if(v!==null){qn++;if(v===k)qok++;}});
+      var p6=(s6.p||[]);
+      return '<tr><td class="c">'+(i+1)+'</td><td>'+esc(s.name)+'</td><td class="c"><b>'+(d.fin?'✓':d.st)+'</b></td>'+
+        '<td class="c">'+cell(s1.e)+(s1.sc!=null?' '+s1.sc+'/8':'')+'</td><td class="c">'+cell((d.s2||{}).e)+'</td><td class="c">'+cell((d.s3||{}).e)+'</td>'+
+        '<td class="c">'+cell(s4.e)+(s4.g!=null?' '+s4.g+'/9':'')+'</td>'+
+        '<td class="c">'+cell(s5.e)+(s5.f!=null?' '+s5.f+'/33':'')+(s5.a!=null?' · A '+s5.a+'/4':'')+(s5.b!=null?' · B '+s5.b+'/3':'')+'</td>'+
+        '<td class="c">'+(s6.sum!=null?'<b>'+s6.sum+'/10</b>':'–')+(p6.length?' <span class="hint">('+[0,1,2].map(function(j){return p6[j]==null||p6[j]===''?'–':p6[j];}).join('/')+(p6[3]?' +'+p6[3]:'')+')</span>':'')+'</td>'+
+        '<td class="c">'+cell(s7.e)+'</td><td class="c">'+(qn?'<span class="'+(qok===qn?'ok':'')+'">'+qok+'/'+qn+'</span>':'–')+'</td><td class="c hint">'+ago(d.t)+'</td></tr>';}).join('');
+    return '<div class="card"><h2>Оқушылар</h2><div class="sumrow"><span>Кірді: <b>'+started+' / '+L.length+'</b></span><span>Аяқтады: <b>'+done+'</b></span></div>'+
+      '<div class="scroll"><table class="dt"><tr><th>№</th><th>Оқушы</th><th>Кезең</th><th>1. Қайталау</th><th>2</th><th>3</th><th>4. Жеке</th><th>5. Жұп</th><th>6. Бағалау</th><th>7</th><th>Сұрақтар</th><th>Жаңарту</th></tr>'+rows+'</table></div>'+
+      '<p class="hint">Интернет жоқ компьютерлердің нәтижесі байланыс қалпына келгенде өзі жіберіледі. 🟢🟡🔴 – кезеңдегі рефлексия.</p></div>';
+  }
+  function paint(){
+    if(!cls||!st){$('app').innerHTML='<div class="card"><p>Жоғарыдан сыныпты таңдаңыз.</p></div>';return;}
+    var y=window.scrollY;
+    $('app').innerHTML=questions()+students()+'<div class="ctl" style="margin-top:16px">'+(st.sheet?'<a class="btn" href="'+esc(st.sheet)+'" target="_blank" rel="noopener">Нәтижелер кестесін ашу</a>':'')+'<button data-reset="1">Сыныптың нәтижесін тазалау</button></div>';
+    window.scrollTo(0,y);
+  }
+  function apply(c){return function(r){busy=false;if(c!==cls||!r)return;st=r;$('upd').textContent=cls+' · жаңартылды '+new Date().toLocaleTimeString().slice(0,8);paint();};}
+  function fail(){busy=false;$('upd').textContent=(cls?cls+' · ':'')+'байланыс жоқ, қайталанады…';}
+  function poll(){if(!cls||busy)return;busy=true;google.script.run.withSuccessHandler(apply(cls)).withFailureHandler(fail).offState(KEY,cls);}
+  function call(fn,a){busy=true;var r=google.script.run.withSuccessHandler(apply(cls)).withFailureHandler(fail);r[fn].apply(r,[KEY,cls].concat(a||[]));}
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-c]');if(b){cls=b.dataset.c;localStorage.setItem('offTcls',cls);st=null;paintCls();paint();busy=false;poll();return;}
+    var a=e.target.closest('[data-ask]');if(a&&cls){call('offAsk',[+a.dataset.ask]);return;}
+    if(e.target.closest('[data-reset]')&&cls){if(confirm(cls+' сыныбының интернетсіз сабақ нәтижесі тазаланады. Кестедегі ескі парақ сақталады (атауына күн қосылады). Жалғастырамыз ба?'))call('offReset');}
+  });
+  paintCls();paint();poll();setInterval(poll,5000);
+})();
+</script>
+</body>
+</html>

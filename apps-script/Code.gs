@@ -14,13 +14,18 @@ const CORRECT = 3;
 const STAGES = 8;
 const PAIR_STAGE = 6;
 // Сервер нұсқасы: мұғалім беті ескі Code.gs-ті осы арқылы таниды.
-const VERSION = 11;
+const VERSION = 13;
 // Әр кезеңнен кейінгі өзін-өзі бағалау (бағдаршам): 2 — түсіндім, 1 — жартылай, 0 — көмек керек.
 const SELF_STAGES = [1, 2, 4, 5, 6, 7];
 
 function doGet(e) {
   const p = (e && e.parameter) || {};
   const isTeacher = p.view === 'teacher' && p.key === TEACHER_KEY;
+  if (p.view === 'off' && p.key === TEACHER_KEY) {
+    const o = HtmlService.createTemplateFromFile('TeacherOff');
+    o.key = p.key; o.classes = Object.keys(CLASSES).sort();
+    return o.evaluate().setTitle('Мұғалім: интернетсіз сабақ').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+  }
   const t = HtmlService.createTemplateFromFile(isTeacher ? 'Teacher' : 'Student');
   t.key = isTeacher ? p.key : '';
   t.classes = Object.keys(CLASSES).sort();
@@ -49,7 +54,12 @@ const API_ = {
   makePairs: function (a) { return makePairs(a[0], a[1]); },
   addLate: function (a) { return addLate(a[0], a[1]); },
   swapRoles: function (a) { return swapRoles(a[0], a[1]); },
-  newLesson: function (a) { return newLesson(a[0], a[1]); }
+  newLesson: function (a) { return newLesson(a[0], a[1]); },
+  offSave: function (a) { return offSave(a[0], a[1], a[2]); },
+  offState: function (a) { return offState(a[0], a[1]); },
+  offReset: function (a) { return offReset(a[0], a[1]); },
+  offAsk: function (a) { return offAsk(a[0], a[1], a[2]); },
+  offQ: function (a) { return offQ(a[0]); }
 };
 
 function doPost(e) {
@@ -451,4 +461,112 @@ function fmt_(stage, d, who) {
   if (stage === 7) return d.score;
   if (stage === 8) return ['К1', 'К2', 'К3'].map(function (k, j) { return k + ': ' + (d.k[j] == null ? '—' : L[d.k[j]]); }).join(', ') + (d.why ? ' | ' + d.why : '');
   return '';
+}
+
+// ===== Интернетсіз бет (offline/sabaq.html, 1–7 кезең) =====
+// Бет нәтижені компьютерде сақтайды, интернет болғанда offSave арқылы жібереді.
+// Әр оқушының соңғы күйі off_<сынып>_<индекс> кілтінде, таблицада «<сынып> · интернетсіз» парағында.
+const OFF_HEAD_ = ['№', 'Оқушы', 'Кезең', '1. Қайталау (/8)', '2. Жаңа тақырып', '3. Түсіндіру', '4. Жеке жұмыс',
+  '5. Жұптық жұмыс', '6. Бағалау: К1 / К2 / К3', '6. Барлығы (/10)', '7. Рефлексия', 'Қайталау керек', '7. Ауызша сұрақтар', 'Соңғы жаңарту'];
+function offTxt_(o, n) { return String(o == null ? '' : o).slice(0, n || 300); }
+function offClean_(d) {
+  d = d || {}; const t = offTxt_, out = {};
+  out.st = Math.max(1, Math.min(7, Number(d.st) || 1)); out.fin = !!d.fin; out.t = Date.now();
+  ['s1', 's2', 's3', 's4', 's5', 's6', 's7'].forEach(function (k) {
+    const x = d[k] || {}, y = {};
+    Object.keys(x).slice(0, 20).forEach(function (f) {
+      const v = x[f];
+      if (Array.isArray(v)) y[f] = v.slice(0, 10).map(function (z) { return typeof z === 'number' ? z : t(z, 120); });
+      else if (typeof v === 'number' || typeof v === 'boolean' || v === null) y[f] = v;
+      else y[f] = t(v, 600);
+    });
+    out[k] = y;
+  });
+  return out;
+}
+function offSave(cls, name, data) {
+  const list = roster_(cls), i = list.indexOf(name);
+  if (i < 0) throw new Error('name');
+  const d = offClean_(data);
+  props_().setProperty('off_' + cls + '_' + i, JSON.stringify(d));
+  offSheet_(cls, i, name, d);
+  return { ok: true, t: d.t };
+}
+function offState(key, cls) {
+  teacher_(key); const list = roster_(cls), all = props_().getProperties();
+  return { v: VERSION, cls: cls, sheet: sheetUrl_(), list: list.map(function (n, i) {
+    const raw = all['off_' + cls + '_' + i]; return { name: n, d: raw ? JSON.parse(raw) : null };
+  }), q: offQn_(all, cls) };
+}
+// Ортақ (ауызша) сұрақтар: мұғалім 1–5 сұрақты ашады, 6 – бәрі аяқталды, жауаптар ашық.
+const OFF_QKEY_ = [0, 1, 2, 1, 0], OFF_QFN_ = ['МАКС', 'МИН', 'СРЗНАЧ'];
+function offQn_(all, cls) { const n = Number(all['offq_' + cls]); return n >= 0 && n <= 6 ? n : 0; }
+function offAsk(key, cls, n) {
+  teacher_(key); roster_(cls);
+  n = Math.max(0, Math.min(6, Number(n) || 0));
+  props_().setProperty('offq_' + cls, String(n));
+  return offState(key, cls);
+}
+function offQ(cls) { roster_(cls); return { n: offQn_(props_().getProperties(), cls) }; }
+function offQtxt_(q) {
+  if (!Array.isArray(q)) return '';
+  let ok = 0, any = false;
+  const parts = OFF_QKEY_.map(function (k, i) {
+    const v = q[i]; if (typeof v !== 'number' || !OFF_QFN_[v]) return '';
+    any = true; if (v === k) ok++;
+    return (i + 1) + ') ' + OFF_QFN_[v] + (v === k ? ' ✓' : ' ✗');
+  }).filter(String);
+  return any ? parts.join(', ') + ' | ' + ok + '/5' : '';
+}
+function offReset(key, cls) {
+  teacher_(key); roster_(cls);
+  const p = props_(), all = p.getProperties();
+  Object.keys(all).forEach(function (k) { if (k.indexOf('off_' + cls + '_') === 0) p.deleteProperty(k); });
+  p.deleteProperty('offq_' + cls);
+  try {
+    const ss = book_(), sh = ss.getSheetByName(cls + ' · интернетсіз');
+    if (sh) sh.setName(cls + ' · интернетсіз · ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd.MM.yyyy HH:mm'));
+  } catch (e) { Logger.log('sheet: ' + e); }
+  return offState(key, cls);
+}
+function offTab_(ss, cls) {
+  const nm = cls + ' · интернетсіз';
+  let sh = ss.getSheetByName(nm);
+  if (sh) return sh;
+  sh = ss.insertSheet(nm);
+  const list = roster_(cls), w = OFF_HEAD_.length;
+  const rows = list.map(function (n, i) { const r = [i + 1, n]; while (r.length < w) r.push(''); return r; });
+  sh.getRange(1, 1, 1, w).setValues([OFF_HEAD_]).setFontWeight('bold').setBackground('#F6E3D3').setWrap(true);
+  if (rows.length) sh.getRange(2, 1, rows.length, w).setValues(rows).setVerticalAlignment('top');
+  sh.setFrozenRows(1); sh.setFrozenColumns(2);
+  sh.setColumnWidth(1, 36); sh.setColumnWidth(2, 200); sh.setColumnWidth(3, 60);
+  for (let c = 4; c <= 13; c++) sh.setColumnWidth(c, 190);
+  sh.setColumnWidth(10, 90); sh.setColumnWidth(14, 140);
+  return sh;
+}
+function offRow_(d) {
+  const e = function (x) { return x == null || x === '' ? '' : x; };
+  const s1 = d.s1 || {}, s2 = d.s2 || {}, s3 = d.s3 || {}, s4 = d.s4 || {}, s5 = d.s5 || {}, s6 = d.s6 || {}, s7 = d.s7 || {};
+  const j = function (a) { return (a || []).filter(function (x) { return x !== '' && x != null; }).join(' '); };
+  return [
+    d.fin ? '✓ 7' : d.st,
+    j([s1.e, s1.sc != null ? s1.sc + '/8' : '']),
+    e(s2.e),
+    e(s3.e),
+    j([s4.e, s4.g != null ? 'болжам ' + s4.g + '/9' : '', s4.why ? '| ' + s4.why : '']),
+    j([s5.e, s5.f != null ? 'формула ' + s5.f + '/33' : '', s5.a != null ? 'A ' + s5.a + '/4' : '', s5.b != null ? 'B ' + s5.b + '/3' : '', s5.c ? 'C: ' + s5.c : '']),
+    (s6.p || []).length ? ['К1', 'К2', 'К3'].map(function (k, i) { return k + ' ' + e((s6.p || [])[i]) + ' ' + e((s6.lv || [])[i]); }).join(' / ') + (s6.p[3] ? ' | қосымша ' + s6.p[3] + '/3' : '') : '',
+    e(s6.sum),
+    e(s7.e),
+    j(s7.rp),
+    offQtxt_(s7.q),
+    new Date(d.t)
+  ];
+}
+function offSheet_(cls, i, name, d) {
+  try {
+    const sh = offTab_(book_(), cls), row = offRow_(d);
+    const v = row.map(function (x) { return typeof x === 'string' && /^[=+\-@]/.test(x) ? "'" + x : x; });
+    sh.getRange(i + 2, 3, 1, v.length).setValues([v]);
+  } catch (e) { Logger.log('sheet: ' + e); }
 }
