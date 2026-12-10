@@ -211,7 +211,7 @@ var T={
    bWhy:'Камиланың уақыттарына МИН функциясы неге 0 береді? Бұл нәтиже дұрыс па?',bFix:'Енді түзетіңдер: C9 ұяшығындағы 0-ді өшіріп, ұяшықты бос қалдырыңдар.',fixNo:'C9 ұяшығында әлі 0 тұр.',fixOk:'✓ C9 бос: формулалар қайта есептелді.',
    bF:['Түзеткеннен кейін Камиланың ең жақсы уақыты','Даниярдың орташа уақыты'],bNeed:'Алдымен C9-ды түзетіңдер.',
    cT:'C. Шешім қабылда',cQ:'Эстафетаға қай 2 ойыншыны жібересіңдер? Екі ойыншыны белгілеңдер.',cBy:'Неге сүйендіңдер?',by:['Ең жақсы уақытқа (МИН)','Орташа уақытқа (СРЗНАЧ)'],
-   cWhy:'Шешімді дәлелдеңдер: таңдаған функция неге осы міндетке сай? Сандарға сүйеніңдер.',cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны, негізді таңдап, дәлелді жазыңдар.',
+cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және негізді таңдаңдар.',
    cFb:'Салыстырыңдар',c0:'Назар аударыңдар: C9-да әлі 0 тұр, сондықтан Камиланың нәтижесі бұрмаланған. B тапсырмасын еске түсіріңдер.',cMin:'МИН бойынша ең жақсы екеуі',cAvg:'СРЗНАЧ бойынша ең жақсы екеуі',cNote:'Бір дұрыс жауап жоқ: МИН ең жақсы бір жүгірісті, СРЗНАЧ тұрақтылықты көрсетеді. Шешім дәлелді болса, дұрыс. Даниярдың орташасы 2 жүгіріс бойынша есептелгенін ескеріңдер.',
    rq:'Рефлексия (жұппен): бұл тапсырма сендерге қалай болды?',rl:['🟢 Жұпта жақсы жұмыс істедік, бәрі түсінікті','🟡 Кейбір жерде бір-бірімізге түсіндіруге тура келді','🔴 Түсінбедік, мұғалімнің көмегі керек'],rneed:'Рефлексияны таңдаңдар, сосын келесі кезеңге өтіңдер.',next:'Келесі кезеңге өту →'},
   s4:{kick:'4-кезең · Жеке жұмыс: болжа → өзгерт → салыстыр',title:'Деректі өзгерт: функция қалай есептейді?',sec:'Кезеңге 8 минут',stop:'Рефлексия берілді, уақыт тоқтады',
@@ -286,7 +286,7 @@ var T={
    bWhy:'Почему МИН для времени Камилы даёт 0? Верен ли этот результат?',bFix:'Теперь исправьте: удалите 0 в ячейке C9, оставьте её пустой.',fixNo:'В ячейке C9 всё ещё 0.',fixOk:'✓ C9 пустая: формулы пересчитались.',
    bF:['Лучшее время Камилы после исправления','Среднее время Данияра'],bNeed:'Сначала исправьте C9.',
    cT:'C. Прими решение',cQ:'Каких 2 игроков вы отправите в эстафету? Отметьте двоих.',cBy:'На что опирались?',by:['На лучшее время (МИН)','На среднее время (СРЗНАЧ)'],
-   cWhy:'Обоснуйте решение: почему выбранная функция подходит для этой задачи? Опирайтесь на числа.',cSend:'Закрепить решение',cNeed:'Выберите двоих игроков, основание и напишите обоснование.',
+cSend:'Закрепить решение',cNeed:'Выберите двоих игроков и основание.',
    cFb:'Сравните',c0:'Внимание: в C9 всё ещё 0, поэтому результат Камилы искажён. Вспомните задание B.',cMin:'Лучшие двое по МИН',cAvg:'Лучшие двое по СРЗНАЧ',cNote:'Единственно верного ответа нет: МИН показывает один лучший забег, СРЗНАЧ — стабильность. Решение верно, если оно обосновано. Учтите, что среднее Данияра посчитано по 2 забегам.',
    rq:'Рефлексия (в паре): как прошло это задание?',rl:['🟢 Хорошо работали в паре, всё понятно','🟡 Кое-где пришлось объяснять друг другу','🔴 Не поняли, нужна помощь учителя'],rneed:'Выберите рефлексию, затем переходите к следующему этапу.',next:'Перейти к следующему этапу →'},
   s4:{kick:'Этап 4 · Индивидуальная работа: предскажи → измени → сравни',title:'Измени данные: как считает функция?',sec:'На этап 8 минут',stop:'Рефлексия дана, время остановлено',
@@ -581,11 +581,10 @@ function panel5(){
       '<div class="fl" style="grid-template-columns:1fr 1fr">'+k.bF.map(function(l,i){var right=i===0?(fixed?ex2[0]:null):ex2[1],ok=right!==null&&near(bb.f[i],right,i?0.0051:0.001);
         return '<label>'+l+'<input data-bf="'+i+'" value="'+esc(bb.f[i])+'" placeholder="'+k.ph+'" inputmode="decimal"'+(d2?' disabled':'')+'>'+(d2?'<span class="cmp">'+(ok?'<span class="ok">'+k.ok+'</span>':'<span class="no-">'+k.wrong+(i===0&&!fixed?' — '+k.bNeed:' → <b>'+fmt(right)+'</b>')+'</span>')+'</span>':'')+'</label>';}).join('')+'</div>'+
       '<div class="row">'+(d2?'<button class="go" data-t5="2">'+L().s4.next+'</button>':'<button class="go" data-act="ans5" data-k="b">'+k.answer+'</button><span class="hint">'+k.lockNote+'</span>')+'</div>';}
-  else{var c=o.c,ds=!!c.sent,okc=c.pick.length===2&&c.by!==null&&c.why.trim().length>=15;
+  else{var c=o.c,ds=!!c.sent,okc=c.pick.length===2&&c.by!==null;
     if(!c.t0)return tabs+startBox5('c',k.cT,'<p>'+k.cQ+'</p>');
     b=tline5('c')+'<h2 style="margin-top:0">'+k.cT+'</h2><p>'+k.cQ+'</p><div class="pk">'+RUN.map(function(r,i){return '<button data-pick="'+i+'" class="'+(c.pick.indexOf(i)>=0?'on':'')+'"'+(ds?' disabled':'')+'>'+r[0]+'</button>';}).join('')+'</div>'+
       '<p style="margin-bottom:4px"><b>'+k.cBy+'</b></p><div class="pk">'+k.by.map(function(x,j){return '<button data-by="'+j+'" class="'+(c.by===j?'on':'')+'"'+(ds?' disabled':'')+'>'+x+'</button>';}).join('')+'</div>'+
-      '<label style="display:block;margin-top:10px"><b>'+k.cWhy+'</b><textarea data-cw="1" maxlength="500" style="min-height:70px"'+(ds?' disabled':'')+'>'+esc(c.why)+'</textarea></label>'+
       (ds?fb5(k)+'<div class="card refl"><p style="margin-top:0;font-weight:700;font-size:20px">'+k.rq+'</p><div class="opts col">'+k.rl.map(function(l,j){return '<button data-lv5="'+j+'" class="'+(S.r5===j?'on':'')+'">'+l+'</button>';}).join('')+'</div></div>'+
         '<div class="row"><button class="go" data-act="next5"'+(S.r5==null?' disabled':'')+'>'+k.next+'</button>'+(S.r5==null?'<span class="hint">'+k.rneed+'</span>':'')+'</div>'
        :'<div class="row"><button class="go" data-act="ans5" data-k="c" id="sendC"'+(okc?'':' disabled')+'>'+k.answer+'</button><span class="hint" id="cH">'+(okc?k.lockNote:k.cNeed)+'</span></div>');}
@@ -641,7 +640,7 @@ document.addEventListener('click',function(e){
       else [10,11,12].forEach(function(r){var f=String(raw5('B'+r));if(f.trim().charAt(0)==='=')['C','D'].forEach(function(c,j){o5.v[c+r]=shift5(f,j+1,0);});});save();paint5();return;}
     if(act==='chk5'){s5().shown=1;save();paint5();return;}
     if(act==='st5'){var kk=a.dataset.k;if(!s5()[kk].t0)s5()[kk].t0=Date.now();save();panel5r();return;}
-    if(act==='ans5'){var ka=a.dataset.k,c5=s5().c;if(ka!=='c'||(c5.pick.length===2&&c5.by!==null&&c5.why.trim().length>=15))lock5(ka);panel5r();return;}
+    if(act==='ans5'){var ka=a.dataset.k,c5=s5().c;if(ka!=='c'||(c5.pick.length===2&&c5.by!==null))lock5(ka);panel5r();return;}
     if(act==='next5'&&S.r5!=null)S.stage=6;
     if(act==='back1'){S.stage=1;S.step='task';}
     if(act==='next'&&!reflOk())return;
