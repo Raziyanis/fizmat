@@ -63,6 +63,12 @@ textarea{font:19px Arial,sans-serif;width:100%;min-height:96px;padding:10px 12px
 .opts.col{flex-direction:column;align-items:stretch;max-width:680px}
 .opts.col button{text-align:left}
 .refl{border-color:#EBC3A3;background:#FFFCFA}
+.fix{font-size:16px;color:#B4501A;margin-top:4px}
+.yn button:disabled{opacity:.35}
+.yn button.on:disabled{opacity:1}
+.q tr.done td{border-bottom:none;padding-bottom:4px}
+.q tr.whyr td{font-size:15px;color:#5B6166;padding-top:0}
+.q tr.whyr code{font-size:14px}
 .hint{color:#5B6166;font-size:16px}
 .msg{color:#B4501A;font-weight:700;min-height:26px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
@@ -89,11 +95,11 @@ var KEY=[{fn:'ЕСЛИ',yn:1,f:'=ЕСЛИ(C2>=6;…)'},{fn:'И',yn:0,pre:1,f:'=�
 var N=KEY.length;
 var STAGE_SEC=120;
 var T={
- kk:{st:['1. Өткенді қайталау','2-кезең','3-кезең'],sec:'Кезеңге 2 минут',end:'Уақыт бітті',
+ kk:{st:['1. Өткенді қайталау','2-кезең','3-кезең'],sec:'Кезеңге 2 минут',end:'Уақыт бітті',stop:'Жауап берілді, уақыт тоқтады',
   wipe:'Келесі оқушы үшін тазалау',wipeQ:'Барлық жауап өшеді. Жалғастырасыз ба?',note:'Деректер оқу мақсатында құрастырылған.',
   head:['','A: Оқушы','B: Жасы','C: Ұпай'],yes:'Иә',no:'Жоқ',
   i:{kick:'1-кезең · Нұсқаулық',title:'Өткенді қайталау: сәйкестендір',goal:'<b>Мақсат:</b> ЕСЛИ, И, ИЛИ, НЕ функцияларын еске түсіру.',
-   steps:['Кестені мұқият қара.','Әр сұраққа <b>функциялар банкінен</b> бір картаны сүйреп апар. Сүйреу қиын болса, картаны бас, сосын бос орынды бас. Бір функция <b>бірнеше рет</b> қолданылуы мүмкін.','2–4-сұрақтарда ЕСЛИ-дің ішіне қай функция керек екенін тап.','Нәтижені таңда: <b>«Иә»</b> немесе <b>«Жоқ»</b>.','<b>«Тексеру»</b> батырмасын бас, кілтпен өз жұмысыңды салыстыр.','Сол бетте <b>рефлексияны</b> таңда. Таңдамасаң, келесі кезеңге өте алмайсың.'],
+   steps:['Кестені мұқият қара.','Әр сұраққа <b>функциялар банкінен</b> бір картаны сүйреп апар. Сүйреу қиын болса, картаны бас, сосын бос орынды бас. Бір функция <b>бірнеше рет</b> қолданылуы мүмкін.','2–4-сұрақтарда ЕСЛИ-дің ішіне қай функция керек екенін тап.','Нәтижені таңда: <b>«Иә»</b> немесе <b>«Жоқ»</b>.','<b>«Жауап беру»</b> батырмасын бас: уақыт тоқтайды, дұрыс жауаптар осы бетте шығады.','Сол бетте <b>рефлексияны</b> таңда. Таңдамасаң, келесі кезеңге өте алмайсың.'],
    time:'Уақыты: 2 минут (тапсырмаға 1,5 минут, тексеру мен рефлексияға 0,5 минут).',start:'Бастау'},
   t:{kick:'1-кезең · Тапсырма',title:'Сәйкестендір: функция мен нәтижені тап',bank:'Функциялар банкі',table:'Кесте',
    cols:['№','Сұрақ','Функция','Нәтиже'],
@@ -101,7 +107,7 @@ var T={
     'Секцияға жасы 13-тен кем емес <b>және</b> ұпайы 8-ден кем емес оқушы қабылданады. Ерлан қабылдана ма?',
     'Жасы 13-тен кем емес <b>немесе</b> ұпайы 8-ден кем емес оқушы жүлде алады. Ерлан жүлде ала ма?',
     'Жарысқа 12 жастағылар<b>дан басқа</b> барлығы қатысады. Нұрлан қатыса ма?'],
-   check:'Тексеру',need:'Әр сұраққа функцияны қойып, нәтижені таңда.'},
+   check:'Жауап беру',need:'Әр сұраққа функцияны қойып, нәтижені таңда.'},
   k:{kick:'1-кезең · Тексеру',title:'Кілтпен салыстыр',score:'Нәтижең',of:'дұрыс',cols:['№','Сенің жауабың','Дұрыс жауап','Неге?'],
    why:['Бір шарт — ЕСЛИ жеткілікті. Арманда 8 ұпай, 8 ≥ 6.','И: екі шарт та орындалуы керек. Ерланның ұпайы 9, бірақ жасы 12.',
     'ИЛИ: бір шарттың орындалғаны жеткілікті. Ерланның ұпайы 9 ≥ 8.','«...-дан басқа» — НЕ. Нұрлан 12 жаста, сондықтан қатыспайды.'],
@@ -115,11 +121,11 @@ var T={
    saved:'Рефлексия сақталды. Келесі кезеңге өтуге болады.',next:'Келесі кезеңге өту →'},
   soon:{title:'Келесі кезең',text:'Бұл кезең әлі дайындалуда. Мұғалімнің нұсқауын күт.',back:'← 1-кезеңнің қорытындысы'},
   sum:{title:'1-кезең аяқталды',score:'Тапсырма',light:'Рефлексия'}},
- ru:{st:['1. Повторение','Этап 2','Этап 3'],sec:'На этап 2 минуты',end:'Время вышло',
+ ru:{st:['1. Повторение','Этап 2','Этап 3'],sec:'На этап 2 минуты',end:'Время вышло',stop:'Ответ дан, время остановлено',
   wipe:'Очистить для следующего ученика',wipeQ:'Все ответы будут удалены. Продолжить?',note:'Данные составлены в учебных целях.',
   head:['','A: Ученик','B: Возраст','C: Балл'],yes:'Да',no:'Нет',
   i:{kick:'Этап 1 · Инструкция',title:'Повторение: сопоставь',goal:'<b>Цель:</b> вспомнить функции ЕСЛИ, И, ИЛИ, НЕ.',
-   steps:['Внимательно посмотри на таблицу.','К каждому вопросу перетащи одну карточку из <b>банка функций</b>. Если перетаскивать неудобно, нажми на карточку, затем на пустое место. Одна функция может использоваться <b>несколько раз</b>.','В вопросах 2–4 определи, какая функция нужна внутри ЕСЛИ.','Выбери результат: <b>«Да»</b> или <b>«Нет»</b>.','Нажми <b>«Проверить»</b> и сравни свою работу с ключом.','На той же странице выбери <b>рефлексию</b>. Без выбора нельзя перейти к следующему этапу.'],
+   steps:['Внимательно посмотри на таблицу.','К каждому вопросу перетащи одну карточку из <b>банка функций</b>. Если перетаскивать неудобно, нажми на карточку, затем на пустое место. Одна функция может использоваться <b>несколько раз</b>.','В вопросах 2–4 определи, какая функция нужна внутри ЕСЛИ.','Выбери результат: <b>«Да»</b> или <b>«Нет»</b>.','Нажми <b>«Ответить»</b>: время остановится, правильные ответы появятся на этой же странице.','На той же странице выбери <b>рефлексию</b>. Без выбора нельзя перейти к следующему этапу.'],
    time:'Время: 2 минуты (1,5 минуты на задание, 0,5 минуты на проверку и рефлексию).',start:'Начать'},
   t:{kick:'Этап 1 · Задание',title:'Сопоставь: найди функцию и результат',bank:'Банк функций',table:'Таблица',
    cols:['№','Вопрос','Функция','Результат'],
@@ -127,7 +133,7 @@ var T={
     'В секцию принимают учеников не младше 13 лет <b>и</b> с баллом не менее 8. Примут ли Ерлана?',
     'Приз получает ученик не младше 13 лет <b>или</b> с баллом не менее 8. Получит ли Ерлан приз?',
     'В соревновании участвуют все, <b>кроме</b> 12-летних. Участвует ли Нурлан?'],
-   check:'Проверить',need:'Поставь функцию к каждому вопросу и выбери результат.'},
+   check:'Ответить',need:'Поставь функцию к каждому вопросу и выбери результат.'},
   k:{kick:'Этап 1 · Проверка',title:'Сравни с ключом',score:'Твой результат',of:'верно',cols:['№','Твой ответ','Верный ответ','Почему?'],
    why:['Одно условие — достаточно ЕСЛИ. У Армана 8 баллов, 8 ≥ 6.','И: должны выполняться оба условия. У Ерлана 9 баллов, но ему 12 лет.',
     'ИЛИ: достаточно одного условия. У Ерлана 9 ≥ 8.','«Кроме» — это НЕ. Нурлану 12 лет, поэтому он не участвует.'],
@@ -145,8 +151,8 @@ var T={
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 function fresh(){return {lang:'kk',stage:1,step:'intro',slots:[null,null,null,null],res:[null,null,null,null],checked:false,refl:{lv:null,a:'',b:''},reflDone:false,t0:null};}
-var S=fresh();try{var x=JSON.parse(localStorage.getItem('fsOff1c')||'null');if(x&&x.slots)S=x;}catch(e){}
-function save(){try{localStorage.setItem('fsOff1c',JSON.stringify(S));}catch(e){}}
+var S=fresh();try{var x=JSON.parse(localStorage.getItem('fsOff1d')||'null');if(x&&x.slots)S=x;}catch(e){}
+function save(){try{localStorage.setItem('fsOff1d',JSON.stringify(S));}catch(e){}}
 var sel=null;/* басылып тұрған карта (click-to-place) */
 
 function L(){return T[S.lang];}
@@ -167,7 +173,8 @@ function paintHead(){
 function tick(){
   var t=L(),el=$('timer');
   if(S.stage!==1||!S.t0){el.innerHTML=S.stage===1?'2:00<small>'+t.sec+'</small>':'';el.className='timer';return;}
-  var left=STAGE_SEC-Math.floor((Date.now()-S.t0)/1000);
+  var left=STAGE_SEC-Math.floor(((S.tEnd||Date.now())-S.t0)/1000);
+  if(S.tEnd){left=Math.max(left,0);el.innerHTML=Math.floor(left/60)+':'+('0'+left%60).slice(-2)+'<small>'+t.stop+'</small>';el.className='timer';return;}
   if(left>-2)sound(Math.max(left,0));
   if(left<=0){el.innerHTML='0:00<small>'+t.end+'</small>';el.className='timer end';return;}
   el.innerHTML=Math.floor(left/60)+':'+('0'+left%60).slice(-2)+'<small>'+t.sec+'</small>';el.className=left<=5?'timer end':'timer';
@@ -198,10 +205,18 @@ function task(){
     var slot=S.slots[i]?'<span class="chip" data-back="'+i+'" draggable="'+(!ro)+'" data-chip="'+S.slots[i]+'">'+S.slots[i]+'</span>':'';
     var fcell=(KEY[i].pre?'<span class="pre">ЕСЛИ +</span>':'')+'<span class="slot" data-slot="'+i+'">'+slot+'</span>';
     var rcell='<div class="yn"><button data-yn="'+i+':1" class="'+(S.res[i]===1?'on':'')+'"'+(ro?' disabled':'')+'>'+t.yes+'</button><button data-yn="'+i+':0" class="'+(S.res[i]===0?'on':'')+'"'+(ro?' disabled':'')+'>'+t.no+'</button></div>';
-    return '<tr><td class="no">'+(i+1)+'</td><td>'+q+'</td><td style="white-space:nowrap">'+fcell+'</td><td>'+rcell+'</td></tr>';}).join('');
+    if(ro){
+      fcell+='<span class="mark '+(fnOk(i)?'ok':'no-')+'">'+(fnOk(i)?'✓':'✗')+'</span>'+(fnOk(i)?'':'<div class="fix">→ '+(KEY[i].pre?'ЕСЛИ + ':'')+'<b>'+KEY[i].fn+'</b></div>');
+      rcell='<div style="display:flex;align-items:center">'+rcell+'<span class="mark '+(resOk(i)?'ok':'no-')+'">'+(resOk(i)?'✓':'✗')+'</span></div>'+(resOk(i)?'':'<div class="fix">→ <b>'+(KEY[i].yn?t.yes:t.no)+'</b></div>');
+    }
+    var why=ro?'<tr class="whyr"><td></td><td colspan="3"><code>'+KEY[i].f+'</code> '+t.k.why[i]+'</td></tr>':'';
+    return '<tr'+(ro?' class="done"':'')+'><td class="no">'+(i+1)+'</td><td>'+q+'</td><td style="white-space:nowrap">'+fcell+'</td><td>'+rcell+'</td></tr>'+why;}).join('');
+  var r=t.r,after=ro?'<p class="score">'+t.k.score+': <b>'+score()+'</b> / '+(2*N)+' '+t.k.of+'</p>'+
+    '<div class="card refl"><p style="margin-top:0;font-weight:700;font-size:21px">'+r.q1+'</p><div class="opts col">'+r.lv.map(function(l,j){return '<button data-lv="'+j+'" class="'+(S.refl.lv===j?'on':'')+'">'+l+'</button>';}).join('')+'</div></div>'+
+    '<div class="row"><button class="go" data-act="next" id="nextBtn"'+(reflOk()?'':' disabled')+'>'+r.next+'</button><span class="msg" id="msg">'+(reflOk()?'':'<span class="hint">'+r.need1+'</span>')+'</span></div>':
+    '<div class="row"><button class="go" data-act="check"'+(filled()?'':' disabled')+'>'+k.check+'</button><span class="msg" id="msg">'+(filled()?'':'<span class="hint">'+k.need+'</span>')+'</span></div>';
   return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay"><div class="sticky"><h2 style="margin-top:0">'+k.table+'</h2>'+xl()+
-    '<h2>'+k.bank+'</h2><div class="bank" data-bank="1">'+bank+'</div></div><div><table class="q"><tr>'+k.cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>'+rows+'</table>'+
-    '<div class="row"><button class="go" data-act="check"'+(filled()?'':' disabled')+'>'+k.check+'</button><span class="msg" id="msg">'+(filled()?'':'<span class="hint">'+k.need+'</span>')+'</span></div></div></div>';
+    '<h2>'+k.bank+'</h2><div class="bank" data-bank="1">'+bank+'</div></div><div><table class="q"><tr>'+k.cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>'+rows+'</table>'+after+'</div></div>';
 }
 function keyView(){
   var t=L(),k=t.k,r=t.r,sc=score();
@@ -230,7 +245,7 @@ function soon(){
 }
 function render(){
   paintHead();
-  var v=S.stage>1?soon():S.step==='intro'?intro():S.step==='task'?task():keyView();
+  var v=S.stage>1?soon():S.step==='intro'?intro():task();
   $('app').innerHTML=v;
 }
 function rerender(){var y=window.scrollY;render();window.scrollTo(0,y);}
@@ -243,10 +258,10 @@ document.addEventListener('click',function(e){
   var a=e.target.closest('[data-act]');
   if(a){var act=a.dataset.act;
     if(act==='start'){S.step='task';if(!S.t0)S.t0=Date.now();}
-    if(act==='check'&&filled()){S.checked=true;S.step='key';}
+    if(act==='check'&&filled()){S.checked=true;S.tEnd=Date.now();save();rerender();return;}
     if(act==='refl')S.step='refl';
     if(act==='next'&&reflOk()){S.reflDone=true;S.stage=2;}
-    if(act==='back1'){S.stage=1;S.step='key';}
+    if(act==='back1'){S.stage=1;S.step='task';}
     if(act==='next'&&!reflOk())return;
     save();render();window.scrollTo(0,0);return;}
   var bk=e.target.closest('[data-back]');if(bk&&!S.checked){unplace(+bk.dataset.back);return;}
