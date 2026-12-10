@@ -167,7 +167,7 @@ var KEY=[{fn:'ЕСЛИ',yn:1,f:'=ЕСЛИ(C2>=6;…)'},{fn:'И',yn:0,pre:1,f:'=�
 var N=KEY.length;
 var STAGE_SEC=120;
 var T={
- kk:{st:['1. Өткенді қайталау','2. Жаңа тақырып','3. Түсіндіру','4. Жеке жұмыс','5. Жұптық жұмыс','6-кезең'],sec:'Кезеңге 2 минут',sec2:'Кезеңге 1 минут',stop2:'Жауап ашылды, уақыт тоқтады',end:'Уақыт бітті',stop:'Жауап берілді, уақыт тоқтады',
+ kk:{st:['1. Өткенді қайталау','2. Жаңа тақырып','3. Түсіндіру','4. Жеке жұмыс','5. Жұптық жұмыс','6. Бағалау','7-кезең'],sec:'Кезеңге 2 минут',sec2:'Кезеңге 1 минут',stop2:'Жауап ашылды, уақыт тоқтады',end:'Уақыт бітті',stop:'Жауап берілді, уақыт тоқтады',
   wipe:'Келесі оқушы үшін тазалау',wipeQ:'Барлық жауап өшеді. Жалғастырасыз ба?',note:'Деректер оқу мақсатында құрастырылған.',
   head:['','A: Оқушы','B: Жасы','C: Ұпай'],yes:'Иә',no:'Жоқ',
   i:{kick:'1-кезең · Нұсқаулық',title:'Өткенді қайталау: сәйкестендір',goal:'<b>Мақсат:</b> ЕСЛИ, И, ИЛИ, НЕ функцияларын еске түсіру.',
@@ -191,7 +191,14 @@ var T={
    q3:'Банктегі функциялармен кестедегі <b>ең көп ұпайды</b> табуға бола ма? Неге? Бұл үшін қандай функция керек болар еді?',
    need:'Үш сұраққа да жауап бер: бағдаршамды таңда, екі сұраққа толық жауап жаз.',save:'Жауапты сақтау',
    saved:'Рефлексия сақталды. Келесі кезеңге өтуге болады.',next:'Келесі кезеңге өту →'},
-  soon:{title:'Келесі кезең',text:'Бұл кезең әлі дайындалуда. Мұғалімнің нұсқауын күт.',back:'← 5-кезең'},
+  soon:{title:'Келесі кезең',text:'Бұл кезең әлі дайындалуда. Мұғалімнің нұсқауын күт.',back:'← 6-кезең'},
+  s6:{kick:'6-кезең · Қалыптастырушы бағалау',title:'10 формула: электрондық кестеде өзің орында',sec:'Кезеңге 6 минут',stop:'Тексеріліп болды, уақыт тоқтады',
+   insT:'Нұсқаулық',ins:['Жұмысты жеке орындайсың.','<b>Бағалау_10_формула.xlsx</b> файлын аш (Excel не LibreOffice Calc). Файл осы беттің жанындағы папкада тұр. <b>ҚАЗ</b> парағын таңда.','Сарғыш ұяшықтарға (H8:H17) <b>формула</b> жаз. Санды қолмен жазба: санға балл берілмейді.','Жинаған балың файлдың жоғарғы жағында (<b>H4</b>) және I бағанында бірден көрінеді.','Бос ұяшыққа 0 жазба: ол өлшенбеген. Ал 0 °C – нақты өлшенген мән.','Ерте аяқтасаң – файлдың төменгі жағындағы <b>★ қосымша тапсырманы</b> (Қ1–Қ3) орында.','Соңында өзіңді бағала (I21:I23), қорытынды жаз (B25) және файлды сақта (Ctrl+S). Сосын осы бетте «Аяқтадым» батырмасын бас.'],
+   open:'Файлды ашу',start:'Тапсырманы бастау',time:'Уақыт: 6 минут. «Тапсырманы бастау» басылғанда таймер қосылады.',
+   tT:'Тапсырмалар (файлдағыдай)',tasks:['Дүйсенбідегі ең жоғары температура','Дүйсенбідегі ең төмен температура','Дүйсенбідегі орташа температура','Апта бойы таңертеңгі ең төмен температура','Апта бойы түстегі ең жоғары температура','Апта бойы кешкі орташа температура','Сенбідегі орташа температура','Сәрсенбідегі ең жоғары температура','Аптаның орташа температурасы','Аптадағы температура айырмасы'],
+   dT:'Дескрипторлар',d:['<b>К1</b> МАКС, МИН, СРЗНАЧ функцияларын дұрыс жазады (1–5, 8)','<b>К2</b> диапазонды саналы таңдайды: бос ұяшық пен 0-дің айырмашылығын ескереді (6–9)','<b>К3</b> функцияларды біріктіріп, нәтижеге сүйеніп қорытынды жасайды (10, қорытынды)'],
+   done:'Аяқтадым',chkT:'Файлдағы жинаған балыңды (H4) таңда',val:'',note6:'Балл тек формула жазылған дұрыс жауапқа беріледі. Қосымша балды мұғалімге ауызша айт.',
+   q:'Жинаған балың:',lv:['🟢 10 / 10','🟡 7–9','🟠 4–6','🔴 0–3, көмек керек'],need:'Нәтижеңді таңда, сосын келесі кезеңге өт.',next:'Келесі кезеңге өту →'},
   s5:{kick:'5-кезең · Жұптық жұмыс',title:'Жаттықтырушының көмекшісі',sec:'Кезеңге 10 минут',stop:'Рефлексия берілді, уақыт тоқтады',
    story:'Жаттықтырушы 8 ойыншының 60 метрге жүгіру уақытын үш рет өлшеді (секундпен). <b>Уақыт неғұрлым аз болса, нәтиже соғұрлым жақсы.</b> Эстафетаға 2 ойыншы таңдау керек.',
    op:'Оператор',opDo:'пернетақтада отырады: тапсырманы оқиды, формуланы тереді, жауапты жазады.',nav:'Штурман',navDo:'формуланы айтып отырады, диапазонды тексереді, «Неге?» деп сұрайды.',
@@ -243,7 +250,7 @@ cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және не
    next:'Келесі кезеңге өту →',need:'Талқылаудан кейін «Жауапты ашу» батырмасын бас.',
    rq:'Рефлексия: сабақтың тақырыбы мен мақсаты саған түсінікті ме?',rl:['🟢 Иә, толық түсінікті','🟡 Жартылай түсінікті','🔴 Түсініксіз, сұрағым бар'],rneed:'Рефлексияны таңда, сосын келесі кезеңге өт.'},
   sum:{title:'1-кезең аяқталды',score:'Тапсырма',light:'Рефлексия'}},
- ru:{st:['1. Повторение','2. Новая тема','3. Объяснение','4. Индивидуально','5. В парах','Этап 6'],sec:'На этап 2 минуты',sec2:'На этап 1 минута',stop2:'Ответ открыт, время остановлено',end:'Время вышло',stop:'Ответ дан, время остановлено',
+ ru:{st:['1. Повторение','2. Новая тема','3. Объяснение','4. Индивидуально','5. В парах','6. Оценивание','Этап 7'],sec:'На этап 2 минуты',sec2:'На этап 1 минута',stop2:'Ответ открыт, время остановлено',end:'Время вышло',stop:'Ответ дан, время остановлено',
   wipe:'Очистить для следующего ученика',wipeQ:'Все ответы будут удалены. Продолжить?',note:'Данные составлены в учебных целях.',
   head:['','A: Ученик','B: Возраст','C: Балл'],yes:'Да',no:'Нет',
   i:{kick:'Этап 1 · Инструкция',title:'Повторение: сопоставь',goal:'<b>Цель:</b> вспомнить функции ЕСЛИ, И, ИЛИ, НЕ.',
@@ -267,7 +274,14 @@ cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және не
    q3:'Можно ли функциями из банка найти <b>наибольший балл</b> в таблице? Почему? Какая функция понадобилась бы для этого?',
    need:'Ответь на все три вопроса: выбери светофор и полностью ответь на два вопроса.',save:'Сохранить ответ',
    saved:'Рефлексия сохранена. Можно перейти к следующему этапу.',next:'Перейти к следующему этапу →'},
-  soon:{title:'Следующий этап',text:'Этот этап ещё готовится. Жди указания учителя.',back:'← Этап 5'},
+  soon:{title:'Следующий этап',text:'Этот этап ещё готовится. Жди указания учителя.',back:'← Этап 6'},
+  s6:{kick:'Этап 6 · Формативное оценивание',title:'10 формул: выполни сам в электронной таблице',sec:'На этап 6 минут',stop:'Проверено, время остановлено',
+   insT:'Инструкция',ins:['Работаешь индивидуально.','Открой файл <b>Бағалау_10_формула.xlsx</b> (Excel или LibreOffice Calc). Файл лежит в папке рядом с этой страницей. Выбери лист <b>РУС</b>.','В оранжевые ячейки (H8:H17) запиши <b>формулы</b>. Не вводи числа вручную: за число балл не даётся.','Набранные баллы сразу видны вверху файла (<b>H4</b>) и в столбце I.','В пустую ячейку не пиши 0: измерения не было. А 0 °C – реальное измерение.','Закончил раньше – выполни <b>★ дополнительное задание</b> внизу файла (Д1–Д3).','В конце оцени себя (I21:I23), напиши вывод (B25) и сохрани файл (Ctrl+S). Затем нажми на этой странице «Готово».'],
+   open:'Открыть файл',start:'Начать задание',time:'Время: 6 минут. Таймер включится при нажатии «Начать задание».',
+   tT:'Задания (как в файле)',tasks:['Наибольшая температура в понедельник','Наименьшая температура в понедельник','Средняя температура в понедельник','Наименьшая утренняя температура за неделю','Наибольшая дневная температура за неделю','Средняя вечерняя температура за неделю','Средняя температура в субботу','Наибольшая температура в среду','Средняя температура за неделю','Перепад температуры за неделю'],
+   dT:'Дескрипторы',d:['<b>К1</b> правильно записывает функции МАКС, МИН, СРЗНАЧ (1–5, 8)','<b>К2</b> осознанно выбирает диапазон: учитывает разницу между пустой ячейкой и 0 (6–9)','<b>К3</b> объединяет функции и делает вывод на основе результата (10, вывод)'],
+   done:'Готово',chkT:'Выбери свой балл из файла (H4)',val:'',note6:'Балл даётся только за верный ответ, записанный формулой. Доп. баллы назови учителю устно.',
+   q:'Твой балл:',lv:['🟢 10 / 10','🟡 7–9','🟠 4–6','🔴 0–3, нужна помощь'],need:'Выбери свой результат, затем переходи к следующему этапу.',next:'Перейти к следующему этапу →'},
   s5:{kick:'Этап 5 · Работа в парах',title:'Помощник тренера',sec:'На этап 10 минут',stop:'Рефлексия дана, время остановлено',
    story:'Тренер трижды измерил время бега на 60 м у 8 игроков (в секундах). <b>Чем меньше время, тем лучше результат.</b> Нужно выбрать 2 игроков в эстафету.',
    op:'Оператор',opDo:'сидит за клавиатурой: читает задание, набирает формулу, записывает ответ.',nav:'Штурман',navDo:'подсказывает формулу, проверяет диапазон, спрашивает «Почему?».',
@@ -334,7 +348,7 @@ function fnOk(i){return S.slots[i]===KEY[i].fn;}
 function score(){var n=0;for(var i=0;i<N;i++){if(fnOk(i))n++;if(resOk(i))n++;}return n;}
 function resTxt(i,v){var t=L();return v===1?t.yes:v===0?t.no:'–';}
 
-function locked(k){return (k>1&&!S.reflDone)||(k>2&&!(S.rev2&&S.refl2!=null))||(k>3&&S.refl3==null)||(k>4&&S.r4==null)||(k>5&&S.r5==null);}
+function locked(k){return (k>1&&!S.reflDone)||(k>2&&!(S.rev2&&S.refl2!=null))||(k>3&&S.refl3==null)||(k>4&&S.r4==null)||(k>5&&S.r5==null)||(k>6&&S.r6==null);}
 function paintHead(){
   var t=L(),h='';
   t.st.forEach(function(n,i){var k=i+1,lock=locked(k);h+='<span '+(lock?'':'data-go="'+k+'" style="cursor:pointer" ')+'class="'+(S.stage===k?'on':'')+(lock?' lock':'')+'">'+(lock?'🔒 ':'')+n+'</span>';});
@@ -345,7 +359,7 @@ function paintHead(){
 }
 function tick(){
   var t=L(),el=$('timer');
-  var c=S.stage===1?{t0:S.t0,end:S.tEnd,sec:STAGE_SEC,lab:t.sec,stop:t.stop}:S.stage===2?{t0:S.t2,end:S.t2End,sec:60,lab:t.sec2,stop:t.stop2}:S.stage===3?{t0:S.t3,end:S.t3End,sec:120,lab:t.s3.sec,stop:t.s3.stop}:S.stage===4?{t0:S.t4,end:S.t4End,sec:480,lab:t.s4.sec,stop:t.s4.stop}:S.stage===5?{t0:S.t5,end:S.t5End,sec:600,lab:t.s5.sec,stop:t.s5.stop}:null;
+  var c=S.stage===1?{t0:S.t0,end:S.tEnd,sec:STAGE_SEC,lab:t.sec,stop:t.stop}:S.stage===2?{t0:S.t2,end:S.t2End,sec:60,lab:t.sec2,stop:t.stop2}:S.stage===3?{t0:S.t3,end:S.t3End,sec:120,lab:t.s3.sec,stop:t.s3.stop}:S.stage===4?{t0:S.t4,end:S.t4End,sec:480,lab:t.s4.sec,stop:t.s4.stop}:S.stage===5?{t0:S.t5,end:S.t5End,sec:600,lab:t.s5.sec,stop:t.s5.stop}:S.stage===6?{t0:S.t6,end:S.t6End,sec:360,lab:t.s6.sec,stop:t.s6.stop}:null;
   if(!c){el.innerHTML='';el.className='timer';return;}
   if(!c.t0){el.innerHTML=Math.floor(c.sec/60)+':'+('0'+c.sec%60).slice(-2)+'<small>'+c.lab+'</small>';el.className='timer';return;}
   var left=c.sec-Math.floor(((c.end||Date.now())-c.t0)/1000);
@@ -606,17 +620,28 @@ function stage5(){
     '<div class="lay" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)"><div>'+sheet5()+'</div><div class="card" style="margin-top:0" id="p5">'+panel5()+'</div></div>';
 }
 function commit5(id,v){var o=s5();o.v[id]=v;save();paint5();}
+function stage6(){
+  var k=L().s6,st=!!S.t6,dn=!!S.d6;
+  var ins='<div class="card" style="margin-top:0"><h2 style="margin-top:0">'+k.insT+'</h2><ol class="steps">'+k.ins.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol><p class="hint">'+k.time+'</p></div>';
+  var tasks='<div class="card"><h2 style="margin-top:0">'+k.tT+'</h2><table class="q"><tr><th>№</th><th></th></tr>'+k.tasks.map(function(x,i){return '<tr><td class="no">'+(i+1)+'</td><td>'+x+'</td></tr>';}).join('')+'</table></div>';
+  var desc='<div class="goal" style="margin-top:14px"><b>'+k.dT+'</b><ul style="margin:6px 0 0;padding-left:20px">'+k.d.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';
+  var act=!st?'<div class="row"><a href="Бағалау_10_формула.xlsx" download><button>📄 '+k.open+'</button></a><button class="go" data-act="st6">'+k.start+' →</button></div>'
+    :!dn?'<div class="row"><a href="Бағалау_10_формула.xlsx" download><button>📄 '+k.open+'</button></a><button class="go" data-act="dn6">'+k.done+'</button></div>'
+    :'<div class="card refl"><p style="margin-top:0;font-weight:700;font-size:20px">'+k.chkT+'</p><p class="hint">'+k.note6+'</p><p style="font-weight:700;margin-bottom:4px">'+k.q+'</p><div class="opts col">'+k.lv.map(function(l,j){return '<button data-lv6="'+j+'" class="'+(S.r6===j?'on':'')+'">'+l+'</button>';}).join('')+'</div></div>'+
+      '<div class="row"><button class="go" data-act="next6"'+(S.r6==null?' disabled':'')+'>'+k.next+'</button>'+(S.r6==null?'<span class="hint">'+k.need+'</span>':'')+'</div>';
+  return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div>'+ins+desc+'</div><div>'+tasks+act+'</div></div>';
+}
 function soon(){
   var t=L(),s=t.soon,sm=t.sum;
   return '<h1>'+s.title+'</h1><div class="card"><p>'+s.text+'</p></div><div class="card"><h2 style="margin-top:0">'+sm.title+'</h2><p>'+sm.score+': <b>'+score()+' / '+(2*N)+'</b> · '+sm.light+': <b>'+(S.refl.lv!==null?t.r.lv[S.refl.lv]:'–')+'</b></p></div>'+
-    '<div class="row"><button data-go="5">'+s.back+'</button></div>';
+    '<div class="row"><button data-go="6">'+s.back+'</button></div>';
 }
 function render(){
   if(S.stage===2&&!S.t2){S.t2=Date.now();save();}
   if(S.stage===3&&!S.t3){S.t3=Date.now();save();}
   if(S.stage===4&&!S.t4){S.t4=Date.now();save();}
   paintHead();
-  var v=S.stage===2?stage2():S.stage===3?stage3():S.stage===4?stage4():S.stage===5?stage5():S.stage>5?soon():S.step==='intro'?intro():task();
+  var v=S.stage===2?stage2():S.stage===3?stage3():S.stage===4?stage4():S.stage===5?stage5():S.stage===6?stage6():S.stage>6?soon():S.step==='intro'?intro():task();
   $('app').innerHTML=v;
   if(S.stage===5&&s5().open)paint5();
 }
@@ -647,6 +672,9 @@ document.addEventListener('click',function(e){
     if(act==='st5'){var kk=a.dataset.k;if(!s5()[kk].t0)s5()[kk].t0=Date.now();save();panel5r();return;}
     if(act==='ans5'){var ka=a.dataset.k,c5=s5().c;if(ka!=='c'||(c5.pick.length===2&&c5.by!==null))lock5(ka);panel5r();return;}
     if(act==='next5'&&S.r5!=null)S.stage=6;
+    if(act==='st6'&&!S.t6)S.t6=Date.now();
+    if(act==='dn6'){S.d6=1;if(!S.t6End)S.t6End=Date.now();}
+    if(act==='next6'&&S.r6!=null)S.stage=7;
     if(act==='back1'){S.stage=1;S.step='task';}
     if(act==='next'&&!reflOk())return;
     save();render();window.scrollTo(0,0);return;}
@@ -660,6 +688,7 @@ document.addEventListener('click',function(e){
   var afn=e.target.closest('[data-afn]');if(afn&&!s5().a.done){s5().a.fn=afn.dataset.afn;save();panel5r();return;}
   var pk=e.target.closest('[data-pick]');if(pk&&!s5().c.sent){var cc=s5().c,ix=+pk.dataset.pick,at=cc.pick.indexOf(ix);if(at>=0)cc.pick.splice(at,1);else{cc.pick.push(ix);if(cc.pick.length>2)cc.pick.shift();}save();panel5r();return;}
   var by=e.target.closest('[data-by]');if(by&&!s5().c.sent){s5().c.by=+by.dataset.by;save();panel5r();return;}
+  var lv6=e.target.closest('[data-lv6]');if(lv6){S.r6=+lv6.dataset.lv6;save();rerender();return;}
   var lv5=e.target.closest('[data-lv5]');if(lv5){S.r5=+lv5.dataset.lv5;if(!S.t5End)S.t5End=Date.now();save();panel5r();return;}
   var t4=e.target.closest('[data-t4]');if(t4&&!t4.disabled){var o4=s4(),j4=+t4.dataset.t4;o4.tab=j4;if(j4>=1&&j4<=3&&!o4.done[j4-1])o4.h=H4.map(function(r){return r[1];});save();rerender();return;}
   if(e.target.dataset&&e.target.dataset.h4!==undefined)return;
