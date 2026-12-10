@@ -131,7 +131,8 @@ var T={
    q:['Бұл сандар кестенің қай бағанынан алынған?','Әр сан нені білдіреді?','1-кезеңдегі функциялармен (ЕСЛИ, И, ИЛИ, НЕ) бұл сандарды таба аламыз ба?','Онда бүгін не үйренеміз? Сабақтың тақырыбы қандай болуы мүмкін?'],
    qT:'Сұрақтар',reveal:'Жауапты ашу',lbl:['ең көп ұпай','ең аз ұпай','орташа ұпай'],avg:'(8 + 5 + 9 + 6 + 7) ÷ 5 = 35 ÷ 5 = 7',
    topic:'Сабақ тақырыбы',topicT:'Статистикалық функциялар',goal:'Оқу мақсаты',res:'Күтілетін нәтижелер: сабақ соңында мен',resL:['ең үлкен, ең кіші және орташа мәнді табатын функцияларды (МАКС, МИН, СРЗНАЧ) тауып, дұрыс жазамын;','диапазонды саналы таңдаймын: бос ұяшық пен 0-дің нәтижеге әсерін түсіндіремін;','нәтижеге сүйеніп, қорытынды жасаймын.'],goalT:'<b>8.2.2.3</b> электрондық кестелерде статистикалық функцияларды (СРЗНАЧ(), МАКС(), МИН()) қолдану',
-   next:'Келесі кезеңге өту →',need:'Талқылаудан кейін «Жауапты ашу» батырмасын бас.'},
+   next:'Келесі кезеңге өту →',need:'Талқылаудан кейін «Жауапты ашу» батырмасын бас.',
+   rq:'Рефлексия: сабақтың тақырыбы мен мақсаты саған түсінікті ме?',rl:['🟢 Иә, толық түсінікті','🟡 Жартылай түсінікті','🔴 Түсініксіз, сұрағым бар'],rneed:'Рефлексияны таңда, сосын келесі кезеңге өт.'},
   sum:{title:'1-кезең аяқталды',score:'Тапсырма',light:'Рефлексия'}},
  ru:{st:['1. Повторение','2. Новая тема','Этап 3'],sec:'На этап 2 минуты',sec2:'На этап 1 минута',stop2:'Ответ открыт, время остановлено',end:'Время вышло',stop:'Ответ дан, время остановлено',
   wipe:'Очистить для следующего ученика',wipeQ:'Все ответы будут удалены. Продолжить?',note:'Данные составлены в учебных целях.',
@@ -162,7 +163,8 @@ var T={
    q:['Из какого столбца таблицы взяты эти числа?','Что означает каждое число?','Можно ли найти эти числа функциями этапа 1 (ЕСЛИ, И, ИЛИ, НЕ)?','Что мы сегодня изучим? Какой может быть тема урока?'],
    qT:'Вопросы',reveal:'Открыть ответ',lbl:['наибольший балл','наименьший балл','средний балл'],avg:'(8 + 5 + 9 + 6 + 7) ÷ 5 = 35 ÷ 5 = 7',
    topic:'Тема урока',topicT:'Статистические функции',goal:'Цель обучения',res:'Ожидаемые результаты: к концу урока я',resL:['нахожу и правильно записываю функции, которые находят наибольшее, наименьшее и среднее значение (МАКС, МИН, СРЗНАЧ);','осознанно выбираю диапазон: объясняю, как пустая ячейка и 0 влияют на результат;','делаю вывод на основе результата.'],goalT:'<b>8.2.2.3</b> использовать статистические функции (СРЗНАЧ(), МАКС(), МИН()) в электронных таблицах',
-   next:'Перейти к следующему этапу →',need:'После обсуждения нажми «Открыть ответ».'},
+   next:'Перейти к следующему этапу →',need:'После обсуждения нажми «Открыть ответ».',
+   rq:'Рефлексия: понятны ли тебе тема и цель урока?',rl:['🟢 Да, полностью понятно','🟡 Понятно частично','🔴 Непонятно, есть вопрос'],rneed:'Выбери рефлексию, затем переходи к следующему этапу.'},
   sum:{title:'Этап 1 завершён',score:'Задание',light:'Рефлексия'}}
 };
 var $=function(id){return document.getElementById(id);};
@@ -179,7 +181,7 @@ function fnOk(i){return S.slots[i]===KEY[i].fn;}
 function score(){var n=0;for(var i=0;i<N;i++){if(fnOk(i))n++;if(resOk(i))n++;}return n;}
 function resTxt(i,v){var t=L();return v===1?t.yes:v===0?t.no:'—';}
 
-function locked(k){return (k>1&&!S.reflDone)||(k>2&&!S.rev2);}
+function locked(k){return (k>1&&!S.reflDone)||(k>2&&!(S.rev2&&S.refl2!=null));}
 function paintHead(){
   var t=L(),h='';
   t.st.forEach(function(n,i){var k=i+1,lock=locked(k);h+='<span '+(lock?'':'data-go="'+k+'" style="cursor:pointer" ')+'class="'+(S.stage===k?'on':'')+(lock?' lock':'')+'">'+(lock?'🔒 ':'')+n+'</span>';});
@@ -263,7 +265,8 @@ function stage2(){
   var cards='<div class="nums">'+V.map(function(v,i){return '<div class="numc'+(r?' open':'')+'"><b>'+v+'</b>'+(r?'<span>'+k.lbl[i]+'</span><em>'+F[i]+'</em>':'')+'</div>';}).join('')+'</div>'+(r?'<p class="hint" style="margin-top:6px">'+k.lbl[2]+': '+k.avg+'</p>':'');
   var ans=r?'<div class="goal" style="margin-top:16px"><p style="margin:0 0 6px"><b>'+k.topic+':</b> <span style="font-size:24px;font-weight:700;color:#B4501A">'+k.topicT+'</span></p><p style="margin:0 0 8px"><b>'+k.goal+':</b> '+k.goalT+'</p><p style="margin:0"><b>'+k.res+':</b></p><ul style="margin:4px 0 0;padding-left:22px">'+k.resL.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>':'';
   return '<p class="kick">'+k.kick+'</p><h1>'+k.title+'</h1><div class="lay"><div>'+xl()+'<h2>'+k.nums+'</h2>'+cards+'</div><div><h2 style="margin-top:0">'+k.qT+'</h2><ol class="qs">'+k.q.map(function(q){return '<li>'+q+'</li>';}).join('')+'</ol>'+ans+
-    '<div class="row">'+(r?'<button class="go" data-act="next2">'+k.next+'</button>':'<button class="go" data-act="rev2">'+k.reveal+'</button><span class="hint">'+k.need+'</span>')+'</div></div></div>';
+    (r?'<div class="card refl"><p style="margin-top:0;font-weight:700;font-size:21px">'+k.rq+'</p><div class="opts col">'+k.rl.map(function(l,j){return '<button data-lv2="'+j+'" class="'+(S.refl2===j?'on':'')+'">'+l+'</button>';}).join('')+'</div></div>':'')+
+    '<div class="row">'+(r?'<button class="go" data-act="next2"'+(S.refl2==null?' disabled':'')+'>'+k.next+'</button>'+(S.refl2==null?'<span class="hint">'+k.rneed+'</span>':''):'<button class="go" data-act="rev2">'+k.reveal+'</button><span class="hint">'+k.need+'</span>')+'</div></div></div>';
 }
 function soon(){
   var t=L(),s=t.soon,sm=t.sum;
@@ -291,7 +294,7 @@ document.addEventListener('click',function(e){
     if(act==='refl')S.step='refl';
     if(act==='next'&&reflOk()){S.reflDone=true;S.stage=2;if(!S.t2)S.t2=Date.now();}
     if(act==='rev2'){S.rev2=true;if(!S.t2End)S.t2End=Date.now();}
-    if(act==='next2'&&S.rev2)S.stage=3;
+    if(act==='next2'&&S.rev2&&S.refl2!=null)S.stage=3;
     if(act==='back1'){S.stage=1;S.step='task';}
     if(act==='next'&&!reflOk())return;
     save();render();window.scrollTo(0,0);return;}
@@ -299,6 +302,7 @@ document.addEventListener('click',function(e){
   var c=e.target.closest('.bank [data-chip]');if(c&&!S.checked){sel=sel===c.dataset.chip?null:c.dataset.chip;rerender();return;}
   var sl=e.target.closest('[data-slot]');if(sl&&sel){place(sel,+sl.dataset.slot);return;}
   var yn=e.target.closest('[data-yn]');if(yn&&!S.checked){var p=yn.dataset.yn.split(':');S.res[+p[0]]=+p[1];save();rerender();return;}
+  var lv2=e.target.closest('[data-lv2]');if(lv2){S.refl2=+lv2.dataset.lv2;save();rerender();return;}
   var lv=e.target.closest('[data-lv]');if(lv){S.refl.lv=+lv.dataset.lv;save();rerender();return;}
 });
 document.addEventListener('input',function(e){
