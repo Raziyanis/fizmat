@@ -100,6 +100,7 @@ footer button{min-height:30px;font-size:13px;padding:0 10px;color:#9AA0A6;border
 .ss td.hdr{padding:0 6px;font-weight:700;font-size:13px;background:#FAFAFA;text-align:center}
 .ss input{width:100%;height:35px;border:0;padding:0 6px;font:16px Arial;text-align:right;background:transparent;outline:none}
 .ss td.tg{background:#FFF6EE}
+.ss td.refsel{outline:2px dashed #B4501A;outline-offset:-3px;background:#FDF1E7}
 .ss td.tg input{color:#B4501A;font-weight:700}
 .ss td.ok5{background:#FDF1E7}
 .ss td.bad{outline:2px solid #B4501A;outline-offset:-2px;background:#FFFFFF}
@@ -231,7 +232,7 @@ var T={
    op:'Оператор',opDo:'пернетақтада отырады: тапсырманы оқиды, формуланы тереді, жауапты жазады.',nav:'Штурман',navDo:'формуланы айтып отырады, диапазонды тексереді, «Неге?» деп сұрайды.',
    insT:'Нұсқаулық',ins:['Екеуің бір компьютерде отырасыңдар. Рөлді бөліңдер: біреуің – <b>Оператор</b>, екіншің – <b>Штурман</b>.',
     'Кестедегі <b>боялған ұяшықтарға</b> формула жазыңдар: <b>E, F, G</b> бағандарына әр ойыншының МАКС, МИН, СРЗНАЧ мәні; <b>10-12-жолдарға</b> әр жүгірістің МАКС, МИН, СРЗНАЧ мәні.',
-    'Ұяшықты басып, формуланы теріңдер (мысалы, <code>=МАКС(B2:D2)</code>) да <b>Enter</b> басыңдар. Ұяшықта мән шығады, формула жолында формула көрінеді.',
+    'Ұяшықты басып, формуланы теріңдер (мысалы, <code>=МАКС(B2:D2)</code>) да <b>Enter</b> басыңдар. Ұяшықта мән шығады, формула жолында формула көрінеді. Excel-дегідей: <code>=МАКС(</code> деп теріп, ұяшықты бассаңдар, оның адресі қосылады; тышқанмен сүйресеңдер – диапазон (<code>B2:D2</code>).',
     'Бір жолды жазған соң <b>«Төмен көшіру»</b> не <b>«Оңға көшіру»</b> батырмасын басыңдар: формула Excel-дегі автотолтыру сияқты көшеді.',
     'Сосын оң жақтағы <b>A, B, C тапсырмаларын</b> орындаңдар: әр тапсырмаға 2 минуттан. «Жауап беру» басылған соң жауапты өзгертуге болмайды. Кестедегі кез келген санды өзгертуге болады (B2:D9): формулалар бірден қайта есептейді. Өзгертіп көріп, нәтиже қалай өзгеретінін зерттеңдер.',
     'Соңында жұппен бірге рефлексияны таңдаңдар.'],
@@ -335,7 +336,7 @@ cSend:'Шешімді бекіту',cNeed:'Екі ойыншыны және не
    op:'Оператор',opDo:'сидит за клавиатурой: читает задание, набирает формулу, записывает ответ.',nav:'Штурман',navDo:'подсказывает формулу, проверяет диапазон, спрашивает «Почему?».',
    insT:'Инструкция',ins:['Вы работаете вдвоём за одним компьютером. Распределите роли: один – <b>Оператор</b>, другой – <b>Штурман</b>.',
     'Запишите формулы в <b>закрашенные ячейки</b>: в столбцы <b>E, F, G</b> – МАКС, МИН, СРЗНАЧ каждого игрока; в <b>строки 10-12</b> – МАКС, МИН, СРЗНАЧ каждого забега.',
-    'Нажмите на ячейку, наберите формулу (например, <code>=МАКС(B2:D2)</code>) и нажмите <b>Enter</b>. В ячейке появится значение, в строке формул – формула.',
+    'Нажмите на ячейку, наберите формулу (например, <code>=МАКС(B2:D2)</code>) и нажмите <b>Enter</b>. В ячейке появится значение, в строке формул – формула. Как в Excel: наберите <code>=МАКС(</code> и нажмите на ячейку – добавится её адрес; протяните мышью – диапазон (<code>B2:D2</code>).',
     'Записав одну строку, нажмите <b>«Копировать вниз»</b> или <b>«Копировать вправо»</b>: формула скопируется, как при автозаполнении в Excel.',
     'Затем выполните <b>задания A, B, C</b> справа: на каждое задание по 2 минуты. После нажатия «Ответить» ответ изменить нельзя. Любое число в таблице можно менять (B2:D9): формулы сразу пересчитаются. Меняйте и исследуйте, как меняется результат.',
     'В конце выберите рефлексию вместе.'],
@@ -685,11 +686,11 @@ function rowStat(r,fn){var ns=['B','C','D'].map(function(c){return liveV(c+r);})
 function near(a,b,tol){var x=num(a);return x!==null&&b!==null&&Math.abs(x-b)<=tol;}
 function sheet5(){
   var k=L().s5,o=s5(),h='<tr><th class="rh"></th>'+COLS.split('').map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>';
-  h+='<tr><th class="rh">1</th>'+k.hd.map(function(x){return '<td class="hdr">'+x+'</td>';}).join('')+'</tr>';
+  h+='<tr><th class="rh">1</th>'+k.hd.map(function(x,j){return '<td class="hdr" data-td="'+COLS.charAt(j)+'1">'+x+'</td>';}).join('')+'</tr>';
   for(var r=2;r<=12;r++){h+='<tr><th class="rh">'+r+'</th>';
     COLS.split('').forEach(function(c){var id=c+r;
-      if(c==='A'){h+='<td class="lb">'+(r<=9?RUN[r-2][0]:k.hd[r-6])+'</td>';return;}
-      if(!editable(id)){h+='<td></td>';return;}
+      if(c==='A'){h+='<td class="lb" data-td="'+id+'">'+(r<=9?RUN[r-2][0]:k.hd[r-6])+'</td>';return;}
+      if(!editable(id)){h+='<td data-td="'+id+'"></td>';return;}
       var cl=isTg(id)?(ok5(id)?'tg ok5':(o.shown&&!ok5(id)?'tg bad':'tg')):'';
       if(o.tab===1&&(id==='C9'||id==='C6'))cl+=' trap';
       h+='<td class="'+cl+'" data-td="'+id+'"><input data-c5="'+id+'" value="'+esc(show5(id))+'" spellcheck="false" autocomplete="off"></td>';});
@@ -932,6 +933,24 @@ document.addEventListener('focusin',function(e){var t=e.target;if(t.dataset&&t.d
   var nb=document.querySelector('.sheet .nb');if(nb)nb.textContent=id;var fb=document.querySelector('.sheet .fb');if(fb)fb.innerHTML='<i>fx</i>'+esc(t.value);}});
 document.addEventListener('input',function(e){var t=e.target;if(t.dataset&&t.dataset.h4!==undefined){var fb=document.querySelector('.sheet .fb');if(fb)fb.innerHTML='<i>fx</i>'+esc(t.value);}});
 /* 5-кезең кестесі: фокус – формула, Enter – сақтап, төмен өту */
+/* Excel-дегідей сілтеме: формула теріп жатқанда («=», «(», «;», «:», амал белгісінен кейін) басқа ұяшықты басса –
+   адресі қосылады, тышқанмен сүйресе – диапазон. Қатарынан басқа ұяшықты басса, соңғы қосылған адрес ауысады. */
+var pt5=null;
+function canPt5(inp){var v=inp.value;if(v.charAt(0)!=='=')return false;if(pt5&&pt5.inp===inp)return true;return /[=(;:,+\-*\/^&<>]\s*$/.test(v.slice(0,inp.selectionStart));}
+function rng5(a,b){if(!b||a===b)return a;var c1=a.charCodeAt(0),c2=b.charCodeAt(0),r1=+a.slice(1),r2=+b.slice(1);
+  return String.fromCharCode(Math.min(c1,c2))+Math.min(r1,r2)+':'+String.fromCharCode(Math.max(c1,c2))+Math.max(r1,r2);}
+function mark5(ref){[].forEach.call(document.querySelectorAll('.ss td.refsel'),function(x){x.classList.remove('refsel');});if(!ref)return;
+  var q=ref.split(':'),a=q[0],b=q[1]||q[0];for(var c=a.charCodeAt(0);c<=b.charCodeAt(0);c++)for(var r=+a.slice(1);r<=+b.slice(1);r++){var td=document.querySelector('[data-td="'+String.fromCharCode(c)+r+'"]');if(td)td.classList.add('refsel');}}
+function put5(ref){var inp=pt5.inp,v=inp.value;inp.value=v.slice(0,pt5.start)+ref+v.slice(pt5.start+pt5.len);pt5.len=ref.length;var cp=pt5.start+ref.length;try{inp.setSelectionRange(cp,cp);}catch(x){}
+  var fx=$('fx5');if(fx)fx.innerHTML='<i>fx</i>'+esc(inp.value);mark5(ref);}
+document.addEventListener('mousedown',function(e){var td=e.target.closest&&e.target.closest('.ss [data-td]');if(!td)return;var a=document.activeElement;
+  if(!(a&&a.dataset&&a.dataset.c5)||td.dataset.td===a.dataset.c5||!canPt5(a))return;e.preventDefault();
+  if(!pt5||pt5.inp!==a){var p=a.selectionStart,q=a.selectionEnd;a.value=a.value.slice(0,p)+a.value.slice(q);pt5={inp:a,start:p,len:0};}
+  pt5.anchor=td.dataset.td;pt5.drag=true;put5(pt5.anchor);});
+document.addEventListener('mousemove',function(e){if(!pt5||!pt5.drag)return;var td=e.target.closest&&e.target.closest('.ss [data-td]');if(td)put5(rng5(pt5.anchor,td.dataset.td));});
+document.addEventListener('mouseup',function(){if(pt5)pt5.drag=false;});
+document.addEventListener('input',function(e){if(pt5&&e.target===pt5.inp){pt5=null;mark5(null);}},true);
+document.addEventListener('focusout',function(e){if(pt5&&e.target===pt5.inp){pt5=null;mark5(null);}},true);
 document.addEventListener('focusin',function(e){var t=e.target;if(t.dataset&&t.dataset.c5){var o=s5();o.sel=t.dataset.c5;t.value=raw5(o.sel);var fx=$('fx5');if(fx)fx.innerHTML='<i>fx</i>'+esc(t.value);var nb=$('nb5');if(nb)nb.textContent=o.sel;try{t.select();}catch(x){}jf5=t;}});
 var jf5=null;document.addEventListener('mouseup',function(e){if(jf5&&e.target===jf5)e.preventDefault();jf5=null;});
 document.addEventListener('focusout',function(e){var t=e.target;if(t.dataset&&t.dataset.c5){commit5(t.dataset.c5,t.value);}});
