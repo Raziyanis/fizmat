@@ -108,22 +108,35 @@ table{border-collapse:collapse;width:100%}
   function paintCls(){$('cls').innerHTML=CLASSES.map(function(c){return '<button data-c="'+esc(c)+'" class="'+(c===cls?'on':'')+'">'+esc(c)+'</button>';}).join('');}
   function qa(d){var q=d&&d.s7&&d.s7.q;return Array.isArray(q)?q:[];}
   function ans(d,i){var v=qa(d)[i];return typeof v==='number'&&FN[v]?v:null;}
+  /* Дұрыс жауап тақтада (проекторда) алдын ала көрінбейді: оқушылар көшіріп алмасын.
+     Ашық: «Аяқтау» басылса, сұрақ өтіп кетсе (оқушылар өз нәтижесін көреді) немесе мұғалім «👁» басса. */
+  function qNow(){var pq=pend();return pq?pq.n:((st&&st.q)||0);}
+  function rv(){return cls?ls('offTrv_'+cls):null;}
+  function shownQ(j){var n=qNow(),r=rv();return n===6||r==='all'||(n>=1&&n<=5&&j+1<n)||r===j+1;}
+  function qsc(d){var ok=0,n=0,h=0;QKEY.forEach(function(k,j){var v=ans(d,j);if(v===null)return;if(!shownQ(j)){h++;return;}n++;if(v===k)ok++;});return {ok:ok,n:n,h:h};}
   function questions(){
-    var pq=pend(),n=pq?pq.n:(st.q||0),list=st.list,cur=n>=1&&n<=5?n-1:-1;
+    var pq=pend(),n=qNow(),list=st.list,cur=n>=1&&n<=5?n-1:-1;
     var btns=Q.map(function(_,i){return '<button data-ask="'+(i+1)+'" class="'+(n===i+1?'on':'')+'">'+(i+1)+'-сұрақ</button>';}).join('')+
       '<button data-ask="6" class="'+(n===6?'on':'')+'">Аяқтау: жауаптарды көрсету</button><button data-ask="0"'+(n===0?' disabled':'')+'>Жабу</button>';
-    var offNote=net===false?'<p style="font-weight:700;color:#B4501A">Интернет жоқ: оқушылардың бетінде 5 сұрақ бірден ашық тұр. Сұрақты ауызша оқып, дұрыс жауапты осы жерден көресіз.'+(pq?' Таңдаған сұрағыңыз интернет қосылғанда оқушыларға жіберіледі.':'')+'</p>':'';
+    var offNote=net===false?'<p style="font-weight:700;color:#B4501A">Интернет жоқ: оқушылар сұрақтарға өз қарқынымен жауап береді (жауап бергенде келесісі ашылады). Сұрақты ауызша талқылап, дұрыс жауапты «👁» батырмасымен көресіз.'+(pq?' Таңдаған сұрағыңыз интернет қосылғанда оқушыларға жіберіледі.':'')+'</p>':'';
     var body;
     if(cur<0){
-      body=offNote+'<p class="hint">'+(n===6?'Барлық сұрақ аяқталды. Оқушылар дұрыс жауапты көріп тұр.':'Сұрақ әлі ашылған жоқ. Батырманы басыңыз: оқушылардың бетінде сол сұрақ ашылады.')+'</p>'+overview();
+      body=offNote+'<p class="hint">'+(n===6?'Барлық сұрақ аяқталды. Оқушылар дұрыс жауапты көріп тұр.':'Оқушылар сұрақтарға өз қарқынымен жауап береді: жауап бергенде келесісі өзі ашылады. Сұрақ батырмасын бассаңыз, ол сыныппен талқылау үшін бәріне ашылады және оқушы бетінде белгіленеді.')+'</p>'+
+        (n===6||rv()==='all'?overview()+(n===6?'':'<div class="ctl" style="margin-top:8px"><button data-rv="0">🙈 Жауаптарды жасыру</button></div>'):'<div class="ctl" style="margin-top:8px"><button data-rv="all">👁 Дұрыс жауаптар кестесін көрсету</button><span class="hint">Тақтада жасырын тұр.</span></div>');
     }else{
       var by=[[],[],[]],none=[];
       list.forEach(function(s){var v=ans(s.d,cur);if(v===null)none.push(s.name);else by[v].push(s.name);});
       var tot=by[0].length+by[1].length+by[2].length;
+      if(!shownQ(cur)){var pc0=list.length?Math.round(100*tot/list.length):0;
+        body=offNote+'<div class="qbig">'+(cur+1)+'. '+esc(Q[cur])+'</div>'+
+          '<div class="dist" style="grid-template-columns:minmax(0,1fr)"><div><div style="font-weight:700">Жауап берді</div><div class="n">'+tot+' / '+list.length+'</div><div class="bar"><i style="width:'+pc0+'%"></i></div>'+(none.length?'<div class="who">Әлі жауап бермегендер: '+none.map(esc).join(', ')+'</div>':'')+'</div></div>'+
+          '<div class="ctl" style="margin-top:10px"><button class="go" data-rv="'+(cur+1)+'">👁 Дұрыс жауапты және таңдауларды көрсету</button></div>'+
+          '<p class="hint">Дұрыс жауап пен кім қай функцияны таңдағаны жасырын: оқушылар тақтадан көшіріп алмас үшін. Бәрі жауап берген соң ашыңыз немесе келесі сұраққа өтіңіз.</p>';
+      }else
       body=offNote+'<div class="qbig">'+(cur+1)+'. '+esc(Q[cur])+' <span style="color:#B4501A">→ '+FN[QKEY[cur]]+'</span></div><div class="dist">'+FN.map(function(f,j){var c=by[j].length,pc=tot?Math.round(100*c/tot):0;
         return '<div class="'+(j===QKEY[cur]?'key':'')+'"><div style="font-weight:700">'+f+(j===QKEY[cur]?' ✓ дұрыс':'')+'</div><div class="n">'+c+'</div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="who">'+by[j].map(esc).join(', ')+'</div></div>';}).join('')+
         '</div><p class="hint">Жауап берді: '+tot+' / '+list.length+(none.length?' · Жауап бермегендер: '+none.map(esc).join(', '):'')+'</p>'+
-        '<p class="hint">Келесі сұраққа өткенде оқушылар өз жауабының дұрыс-бұрысын көреді. Жауапты ауызша дәлелдеуді сұраңыз: «Неге осы функция?»</p>';
+        '<p class="hint">Оқушылар өз жауабының дұрыс-бұрысын бес сұраққа жауап бергенде немесе сіз келесі сұраққа өткенде көреді. Жауапты ауызша дәлелдеуді сұраңыз: «Неге осы функция?»</p>'+(rv()===cur+1?'<div class="ctl"><button data-rv="0">🙈 Жасыру</button></div>':'');
     }
     return '<div class="card acc"><h2>💬 Ортақ сұрақтар: қай жағдайда қай функция?</h2><div class="ctl">'+btns+'</div>'+body+'</div>';
   }
@@ -138,14 +151,14 @@ table{border-collapse:collapse;width:100%}
     L.forEach(function(s){if(s.d){started++;if(s.d.fin)done++;}});
     var rows=L.map(function(s,i){var d=s.d;if(!d)return '<tr class="none"><td class="c">'+(i+1)+'</td><td>'+esc(s.name)+'</td><td colspan="10">кірмеген</td></tr>';
       var s1=d.s1||{},s4=d.s4||{},s5=d.s5||{},s6=d.s6||{},s7=d.s7||{};
-      var q=qa(d),qok=0,qn=0;QKEY.forEach(function(k,j){var v=ans(d,j);if(v!==null){qn++;if(v===k)qok++;}});
+      var q=qa(d),qs=qsc(d),qok=qs.ok,qn=qs.n;
       var p6=(s6.p||[]);
       return '<tr><td class="c">'+(i+1)+'</td><td>'+esc(s.name)+'</td><td class="c"><b>'+(d.fin?'✓':d.st)+'</b></td>'+
         '<td class="c">'+cell(s1.e)+(s1.sc!=null?' '+s1.sc+'/8':'')+'</td><td class="c">'+cell((d.s2||{}).e)+'</td><td class="c">'+cell((d.s3||{}).e)+'</td>'+
         '<td class="c">'+cell(s4.e)+(s4.g!=null?' '+s4.g+'/9':'')+'</td>'+
         '<td class="c">'+cell(s5.e)+(s5.f!=null?' '+s5.f+'/33':'')+(s5.a!=null?' · A '+s5.a+'/4':'')+(s5.b!=null?' · B '+s5.b+'/3':'')+'</td>'+
         '<td class="c">'+(s6.sum!=null?'<b>'+s6.sum+'/10</b>':'–')+(p6.length?' <span class="hint">('+[0,1,2].map(function(j){return p6[j]==null||p6[j]===''?'–':p6[j];}).join('/')+(p6[3]?' +'+p6[3]:'')+')</span>':'')+'</td>'+
-        '<td class="c">'+cell(s7.e)+'</td><td class="c">'+(qn?'<span class="'+(qok===qn?'ok':'')+'">'+qok+'/'+qn+'</span>':'–')+'</td><td class="c hint">'+ago(d.t)+'</td></tr>';}).join('');
+        '<td class="c">'+cell(s7.e)+'</td><td class="c">'+(qn?'<span class="'+(qok===qn?'ok':'')+'">'+qok+'/'+qn+'</span>':'')+(qs.h?' ✎'+qs.h:'')+(qn||qs.h?'':'–')+'</td><td class="c hint">'+ago(d.t)+'</td></tr>';}).join('');
     return '<div class="card"><h2>Оқушылар</h2><div class="sumrow"><span>Кірді: <b>'+started+' / '+L.length+'</b></span><span>Аяқтады: <b>'+done+'</b></span></div>'+
       '<div class="scroll"><table class="dt"><tr><th>№</th><th>Оқушы</th><th>Кезең</th><th>1. Қайталау</th><th>2</th><th>3</th><th>4. Жеке</th><th>5. Жұп</th><th>6. Бағалау</th><th>7</th><th>Сұрақтар</th><th>Жаңарту</th></tr>'+rows+'</table></div>'+
       '<p class="hint">'+(net===false?'<b style="color:#B4501A">Кесте интернет болған соңғы сәттегі күйде тұр.</b> Оқушының қазіргі жұмысын оның бетіндегі «📋 Нәтижем» батырмасынан көресіз. ':'')+'Интернет жоқ компьютерлердің нәтижесі байланыс қалпына келгенде өзі жіберіледі. 🟢🟡🔴 – кезеңдегі рефлексия.</p></div>';
@@ -162,7 +175,7 @@ table{border-collapse:collapse;width:100%}
     var rows=K6.map(function(k,i){var by=[[],[],[]],no=0;L.forEach(function(s){var lv=s.d&&s.d.s6&&(s.d.s6.lv||[])[i],j=LV.indexOf(lv);if(j<0)no++;else by[j].push(s.name);});
       return '<tr><td class="c"><b>'+k[0]+'</b></td>'+by.map(function(b){return '<td><b>'+b.length+'</b> <span class="hint">'+b.map(esc).join(', ')+'</span></td>';}).join('')+'<td class="c">'+no+'</td></tr>';}).join('');
     return '<div class="card acc"><h2>Күтілетін нәтижелер бойынша деңгей</h2><div class="scroll"><table class="dt"><tr><th>Критерий</th><th>Жоғары</th><th>Орта</th><th>Төмен</th><th>Әлі жоқ</th></tr>'+rows+'</table></div></div>';}
-  function qtxt(d){var out=[],ok=0,n=0;QKEY.forEach(function(k,j){var v=ans(d,j);if(v===null)return;n++;if(v===k)ok++;out.push((j+1)+') '+FN[v]+(v===k?' ✓':' ✗'));});return n?out.join(', ')+' · <b>'+ok+'/'+n+'</b>':'';}
+  function qtxt(d){var out=[],ok=0,n=0;QKEY.forEach(function(k,j){var v=ans(d,j);if(v===null)return;if(!shownQ(j)){out.push((j+1)+') ✎ жауап берді');return;}n++;if(v===k)ok++;out.push((j+1)+') '+FN[v]+(v===k?' ✓':' ✗'));});return out.length?out.join(', ')+(n?' · <b>'+ok+'/'+n+'</b>':''):'';}
   function num(v,m){return v==null||v===''?'':'<b>'+v+'</b> / '+m;}
   var COLS={
     1:[['Балл',function(d){return num(d.s1&&d.s1.sc,8);}],['Рефлексия',function(d){return remo(1,(d.s1||{}).e);}]],
@@ -254,7 +267,8 @@ table{border-collapse:collapse;width:100%}
     if(e.target.closest('[data-pc]')&&cls){if(confirm('Жұптар өшіріледі. Жалғастырамыз ба?')){ls('offTp_'+cls,null);paint();}return;}
     if(e.target.closest('[data-rs]')){toBoard({reset:1});return;}
     if(e.target.closest('[data-fs]')){var de=document.documentElement;if(document.fullscreenElement){document.exitFullscreen();}else{var f=de.requestFullscreen||de.webkitRequestFullscreen;if(f)f.call(de);}return;}
-    var a=e.target.closest('[data-ask]');if(a&&cls){ls('offTq_'+cls,{n:+a.dataset.ask});paint();if(!busy)call('offAsk',[+a.dataset.ask]);return;}
+    var r7=e.target.closest('[data-rv]');if(r7&&cls){var x=r7.dataset.rv;ls('offTrv_'+cls,x==='0'?null:x==='all'?'all':+x);paint();return;}
+    var a=e.target.closest('[data-ask]');if(a&&cls){ls('offTrv_'+cls,null);ls('offTq_'+cls,{n:+a.dataset.ask});paint();if(!busy)call('offAsk',[+a.dataset.ask]);return;}
     if(e.target.closest('[data-reset]')&&cls){if(net!==true){alert('Тазалау үшін интернет керек.');return;}if(confirm(cls+' сыныбының интернетсіз сабақ нәтижесі тазаланады. Кестедегі ескі парақ сақталады (атауына күн қосылады). Жалғастырамыз ба?'))call('offReset');}
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('pov').hidden)$('pov').hidden=true;});
