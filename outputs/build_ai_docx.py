@@ -20,7 +20,7 @@ st.paragraph_format.space_after = Pt(6)
 st.paragraph_format.line_spacing = 1.15
 t = doc.add_heading(TITLE, level=0)
 t.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = doc.add_paragraph().add_run(NOTE); r.italic = True; r.font.size = Pt(10)
+# note removed from the exam text
 doc.add_heading("Кіріспе", level=1)
 for p in INTRO:
     doc.add_paragraph(p).alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
